@@ -1,0 +1,221 @@
+{
+  "schema_version": "2.0.0",
+  "name": "Personalized Nutrition Target Engine",
+  "locale": "tr-TR",
+  "description": "Yetişkinler için tahmini enerji ve makro hedeflerini bireysel girdilerden hesaplamak üzere kullanılan yapılandırma.",
+  "important": {
+    "json_is_configuration_not_executable": true,
+    "calculation_engine_file": "nutrition_calculator.py",
+    "scope": "Yalnızca 18 yaş ve üzerindeki, özel tıbbi beslenme gereksinimi bulunmayan yetişkinler için genel tahmin.",
+    "not_medical_advice": "Sonuçlar tıbbi öneri veya diyet reçetesi değildir. Gerçek ihtiyaçlar kişiye ve zamana göre değişebilir."
+  },
+  "inputs": {
+    "age_years": {
+      "type": "integer",
+      "required": true,
+      "minimum": 1,
+      "maximum": 100
+    },
+    "height_cm": {
+      "type": "number",
+      "required": true,
+      "minimum": 100,
+      "maximum": 230
+    },
+    "weight_kg": {
+      "type": "number",
+      "required": true,
+      "minimum": 20,
+      "maximum": 300
+    },
+    "sex_for_equation": {
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "female",
+        "male"
+      ],
+      "description": "Mifflin-St Jeor denkleminin katsayısı için kullanılır. Kullanıcı bu seçimi yapmak istemezse kesin sayı üretmek yerine profesyonel değerlendirmeye yönlendirin."
+    },
+    "activity_level": {
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "sedentary",
+        "light",
+        "moderate",
+        "high",
+        "very_high"
+      ]
+    },
+    "goal": {
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "maintain",
+        "fat_loss",
+        "muscle_gain"
+      ]
+    },
+    "training_days_per_week": {
+      "type": "integer",
+      "required": false,
+      "minimum": 0,
+      "maximum": 7
+    },
+    "medical_flags": {
+      "type": "array",
+      "required": false,
+      "allowed": [
+        "pregnancy",
+        "breastfeeding",
+        "eating_disorder_or_concern",
+        "kidney_disease",
+        "liver_disease",
+        "diabetes_or_glucose_lowering_medicine",
+        "cancer_or_active_treatment",
+        "malabsorption_or_gastrointestinal_disease",
+        "bariatric_surgery",
+        "unintentional_weight_change",
+        "other_medical_diet"
+      ]
+    }
+  },
+  "validation": {
+    "reject_missing_required_fields": true,
+    "reject_out_of_range_values": true,
+    "reject_unknown_enum_values": true,
+    "do_not_infer_missing_sex_or_activity": true,
+    "bmi_is_context_only_not_a_goal_selector": true,
+    "height_weight_units": "cm and kg"
+  },
+  "safety": {
+    "age_under_18": {
+      "status": "professional_guidance_required",
+      "calculate_calories": false,
+      "calculate_macro_gram_targets": false,
+      "message_tr": "18 yaş altındaysan büyüme ve gelişim devam ettiği için yetişkin kalori ve makro hesaplaması sana uygun değildir. Kişisel hedefleri ebeveyninle birlikte doktor veya çocuk-ergen diyetisyeniyle belirle."
+    },
+    "medical_flags_nonempty": {
+      "status": "professional_guidance_required",
+      "calculate_calories": false,
+      "calculate_macro_gram_targets": false,
+      "message_tr": "Belirttiğin sağlık veya fizyolojik durum nedeniyle otomatik hedef üretmek güvenli değil. Doktor veya diyetisyenle kişisel değerlendirme yap."
+    },
+    "very_high_activity": {
+      "status": "estimate_with_caution",
+      "message_tr": "Çok yüksek aktivite düzeyinde genel aktivite katsayıları hatalı tahmin verebilir. Spor diyetisyeni değerlendirmesi daha uygundur."
+    }
+  },
+  "energy": {
+    "equation": "Mifflin-St Jeor",
+    "resting_energy_kcal": {
+      "male": "10 * weight_kg + 6.25 * height_cm - 5 * age_years + 5",
+      "female": "10 * weight_kg + 6.25 * height_cm - 5 * age_years - 161"
+    },
+    "activity_multipliers": {
+      "sedentary": 1.2,
+      "light": 1.375,
+      "moderate": 1.55,
+      "high": 1.725,
+      "very_high": 1.9
+    },
+    "goal_adjustment": {
+      "maintain": 0.0,
+      "fat_loss": -0.1,
+      "muscle_gain": 0.05
+    },
+    "round_to_nearest_kcal": 50,
+    "no_automatic_extreme_deficit_or_surplus": true,
+    "do_not_apply_activity_multiplier_twice": true,
+    "note": "Aktivite katsayıları yaklaşık başlangıç değerleridir. Günlük hareket ve egzersiz aynı aktivite düzeyinde birlikte değerlendirilmelidir."
+  },
+  "macros": {
+    "kcal_per_gram": {
+      "protein": 4,
+      "carbohydrate": 4,
+      "fat": 9
+    },
+    "adult_amdr_energy_percent": {
+      "carbohydrate": [
+        45,
+        65
+      ],
+      "fat": [
+        20,
+        35
+      ],
+      "protein": [
+        10,
+        35
+      ]
+    },
+    "protein_g_per_kg": {
+      "maintain": [
+        1.2,
+        1.6
+      ],
+      "fat_loss": [
+        1.2,
+        1.6
+      ],
+      "muscle_gain": [
+        1.6,
+        2.0
+      ]
+    },
+    "fat_energy_percent": {
+      "maintain": 30,
+      "fat_loss": 30,
+      "muscle_gain": 30
+    },
+    "calculation_order": [
+      "Protein gramını ilgili hedef aralığının orta noktasından hesapla.",
+      "Yağ gramını hedef kalorinin %30'u üzerinden hesapla.",
+      "Karbonhidratı kalan kaloriden hesapla.",
+      "Makro kalorilerinin toplamını hedef kaloriyle karşılaştır.",
+      "Karbonhidrat, yağ veya protein yüzdesi yetişkin AMDR aralıklarının dışındaysa sonucu normal hedef gibi sunma; profesyonel değerlendirmeye yönlendir."
+    ],
+    "round_grams_to_integer": true,
+    "note": "Bu oranlar yetişkinler için genel referanslardır; tıbbi durumlarda veya özel spor gereksinimlerinde kişiselleştirme gerekir."
+  },
+  "activity_definitions": {
+    "sedentary": "Çoğunlukla oturarak geçen gün; planlı egzersiz çok az.",
+    "light": "Hafif günlük hareket ve haftada yaklaşık 1-3 hafif egzersiz.",
+    "moderate": "Haftada yaklaşık 3-5 gün orta yoğunlukta egzersiz.",
+    "high": "Haftada yaklaşık 6-7 gün yoğun egzersiz veya hareketli iş.",
+    "very_high": "Çok yoğun antrenman ve/veya çok fiziksel iş."
+  },
+  "goal_definitions": {
+    "maintain": "Tahmini enerji dengesini koruma.",
+    "fat_loss": "Yetişkinler için küçük ve ölçülü enerji açığına dayalı başlangıç tahmini.",
+    "muscle_gain": "Direnç antrenmanı ve yeterli toparlanmayla birlikte küçük enerji fazlası başlangıç tahmini."
+  },
+  "result_fields": [
+    "status",
+    "message_tr",
+    "estimated_resting_energy_kcal",
+    "estimated_maintenance_energy_kcal",
+    "daily_calorie_target_kcal",
+    "protein_g",
+    "fat_g",
+    "carbohydrate_g",
+    "macro_calorie_check_kcal",
+    "method",
+    "disclaimer"
+  ],
+  "sources": [
+    {
+      "title": "Mifflin-St Jeor equation reference",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK278991/"
+    },
+    {
+      "title": "National Academies Dietary Reference Intakes - AMDR",
+      "url": "https://www.nationalacademies.org/read/27957/chapter/5"
+    },
+    {
+      "title": "NIDDK - Take Charge of Your Health: A Guide for Teenagers",
+      "url": "https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers"
+    }
+  ]
+}
