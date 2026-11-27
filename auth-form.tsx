@@ -1,0 +1,177 @@
+'use client'
+
+import { useState, type FormEvent } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
+
+import { createClient } from '@/lib/supabase/client'
+
+type AuthFormProps = {
+  mode: 'sign-in' | 'sign-up'
+  nextPath: string
+}
+
+function getAuthMessage(error: unknown, mode: AuthFormProps['mode']) {
+  const details = typeof error === 'object' && error !== null
+    ? error as { code?: string; message?: string; status?: number; name?: string }
+    : {}
+  const code = details.code ?? ''
+  const message = details.message ?? ''
+
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
+    return 'The email or password is incorrect.'
+  }
+  if (code === 'email_not_confirmed') {
+    return 'Confirm your email from the link we sent, then sign in.'
+  }
+  if (code === 'weak_password') {
+    return 'Choose a stronger password with at least 8 characters.'
+  }
+  if (code === 'over_email_send_rate_limit' || details.status === 429) {
+    return 'Too many email requests. Wait a little and try again.'
+  }
+  if (code === 'email_address_invalid') {
+    return 'Enter a valid email address. Example and test email domains are not accepted.'
+  }
+  if (code === 'email_address_not_authorized' || code === 'email_not_authorized') {
+    return 'This project cannot send confirmation emails to that address yet. Use an email address authorized for this project, or configure a custom email provider.'
+  }
+  if (details.name === 'AuthRetryableFetchError' || /failed to fetch|network request failed/i.test(message)) {
+    return 'We could not reach the account service. Check your connection and try again.'
+  }
+  if (mode === 'sign-up' && (code === 'user_already_exists' || /already registered/i.test(message))) {
+    return 'If you already have an account, sign in to continue.'
+  }
+
+  return mode === 'sign-in'
+    ? 'We could not sign you in. Check your details and try again.'
+    : 'We could not create your account. Please try again, or use the sign-in page if you already registered.'
+}
+
+export function AuthForm({ mode, nextPath }: AuthFormProps) {
+  const router = useRouter()
+  const isSignUp = mode === 'sign-up'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmationSent, setConfirmationSent] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+
+    try {
+      const supabase = createClient()
+
+      if (isSignUp) {
+        const response = await fetch('/api/auth/sign-up', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password, nextPath }),
+        })
+
+        if (!response.ok) {
+          const result = await response.json().catch(() => null)
+          setError(result?.error ?? 'We could not create your account. Please try again.')
+          return
+        }
+
+        setConfirmationSent(true)
+        return
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+
+      if (signInError) {
+        const details = signInError as { code?: string }
+        if (details.code === 'email_not_confirmed') {
+          const response = await fetch('/api/auth/sign-up', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email.trim(), password, nextPath }),
+          })
+
+          if (response.ok) {
+            setConfirmationSent(true)
+            return
+          }
+
+          const result = await response.json().catch(() => null)
+          setError(result?.error ?? getAuthMessage(signInError, mode))
+          return
+        }
+
+        setError(getAuthMessage(signInError, mode))
+        return
+      }
+      router.replace(nextPath)
+      router.refresh()
+    } catch (authError) {
+      setError(getAuthMessage(authError, mode))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (confirmationSent) {
+    return (
+      <div className="rounded-2xl border border-[#35412c] bg-[#151a16] p-5 text-sm leading-6 text-[#d8ded5]" role="status">
+        <p className="font-bold text-[#b7ff2a]">Check your inbox</p>
+        <p className="mt-2">We sent a secure link to {email}. Open it to verify your email and continue to your account.</p>
+        <Link href={`/auth/sign-in?next=${encodeURIComponent(nextPath)}`} className="mt-4 inline-flex font-bold text-[#b7ff2a] hover:text-[#d1ff78]">Go to sign in</Link>
+      </div>
+    )
+  }
+
+  return (
+    <main className="fitmenu-shell mx-auto flex min-h-screen max-w-lg items-center bg-[#090b0a] px-5 py-12 text-[#f4f7f2]">
+      <section className="w-full rounded-[1.75rem] border border-[#293029] bg-[#111412] p-6 shadow-2xl sm:p-8" aria-labelledby="auth-heading">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#aeb7aa] transition hover:text-white">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Back to FitMenu
+        </Link>
+        <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-[#b7ff2a]">FitMenu account</p>
+        <h1 id="auth-heading" className="mt-2 text-3xl font-black tracking-[-0.05em]">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="mt-3 text-sm leading-6 text-[#aeb7aa]">
+          {isSignUp ? 'Create an account to connect your purchase to your personal Pro dashboard.' : 'Sign in to view your FitMenu account and Pro features.'}
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-4">
+          <label className="grid gap-2 text-sm font-semibold" htmlFor="email">
+            Email
+            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
+              <Mail aria-hidden="true" className="size-4 text-[#91a17f]" />
+              <input id="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176]" placeholder="you@example.com" />
+            </span>
+          </label>
+          <label className="grid gap-2 text-sm font-semibold" htmlFor="password">
+            Password
+            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
+              <LockKeyhole aria-hidden="true" className="size-4 text-[#91a17f]" />
+              <input id="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176]" placeholder="At least 8 characters" />
+            </span>
+          </label>
+
+          {error && <p className="text-sm text-[#ff9a8e]" role="alert">{error}</p>}
+
+          <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-bold text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a] disabled:cursor-wait disabled:opacity-60">
+            {busy ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
+            {busy ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-sm text-[#aeb7aa]">
+          {isSignUp ? 'Already have an account?' : 'New to FitMenu?'}{' '}
+          <Link href={`${isSignUp ? '/auth/sign-in' : '/auth/sign-up'}?next=${encodeURIComponent(nextPath)}`} className="font-bold text-[#b7ff2a] hover:text-[#d1ff78]">
+            {isSignUp ? 'Sign in' : 'Create an account'}
+          </Link>
+        </p>
+      </section>
+    </main>
+  )
+}
