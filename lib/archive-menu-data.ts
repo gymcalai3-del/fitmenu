@@ -1,4 +1,4 @@
-import archiveDatabase from './calori-restaurant-nutrition-us-all.json'
+import archiveDatabase from '@/calori-restaurant-nutrition-us-all.json'
 
 export type ArchiveMenuItem = {
   id: string
