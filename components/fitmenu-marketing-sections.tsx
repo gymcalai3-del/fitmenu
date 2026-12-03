@@ -1,6 +1,8 @@
 import { ArrowRight, Check, Sparkles } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
 import { archiveMenuItemCount } from '@/lib/archive-menu-data'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 
 const featureRows = [
   { feature: 'Restaurant menus, calories, and basic macros', free: 'Browse free', pro: 'Browse free' },
@@ -68,15 +70,57 @@ export function FitMenuPricing() {
       </div>
 
       <ul className="mt-6 grid items-stretch gap-4 lg:grid-cols-3">
-        <li className="list-none">
-          <article className="flex h-full flex-col rounded-2xl border border-[#daddd6] bg-white p-5">
-            <p className="text-xs font-black uppercase tracking-[0.15em] text-[#60685d]">FitMenu Free</p>
-            <p className="mt-2 text-3xl font-black tracking-[-0.05em]">$0 <span className="text-sm font-semibold text-[#60685d]">forever</span></p>
-            <p className="mt-2 text-sm leading-6 text-[#555c54]">Everything you need to find a meal that fits—without a subscription.</p>
-            <ul className="mt-4 flex flex-col gap-3 text-sm text-[#363c35]">
-              {featureRows.filter((row) => row.free !== '—').map((row) => <li key={row.feature} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#52731c]" /><span>{row.feature}: <strong>{row.free}</strong></span></li>)}
-            </ul>
-          </article>
+        <li className="list-none h-full flex flex-col">
+          <Card className="relative flex h-full flex-col justify-between rounded-2xl border border-[#daddd6] dark:border-border bg-white dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-sm">
+            <CardHeader className="p-0">
+              <div className="flex flex-col gap-3 self-stretch">
+                <span className="text-xs font-black uppercase tracking-[0.15em] text-[#60685d] dark:text-muted-foreground">
+                  FitMenu Free
+                </span>
+                <CardTitle className="text-2xl font-black tracking-tight text-[#17251c] dark:text-foreground">
+                  Free forever
+                </CardTitle>
+                <CardDescription className="text-sm font-normal text-[#555c54] dark:text-muted-foreground">
+                  Everything you need to find a meal that fits—without a subscription.
+                </CardDescription>
+              </div>
+            </CardHeader>
+
+            <CardContent className="flex flex-col flex-1 gap-5 p-0 mt-6">
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl sm:text-5xl font-black text-[#17251c] dark:text-foreground tracking-[-0.06em]">
+                  $0
+                </span>
+                <span className="text-muted-foreground text-sm font-semibold">
+                  / forever
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-transparent bg-[#f7f8f5] dark:bg-muted/30 px-3 py-2 text-xs leading-5 text-[#555c54] dark:text-muted-foreground">
+                <p className="font-medium">No credit card required. Free search & menu browsing.</p>
+              </div>
+
+              <Separator className="bg-[#daddd6] dark:bg-border my-1" />
+
+              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#363c35] dark:text-muted-foreground">
+                {featureRows.filter((row) => row.free !== '—').map((row) => (
+                  <li key={row.feature} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white">
+                      <Check className="size-2.5" strokeWidth={3.5} />
+                    </span>
+                    <span className="leading-snug">{row.feature}: <strong>{row.free}</strong></span>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href="#menu"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#c9d0c4] bg-[#f7f8f5] dark:bg-muted/40 text-[#17251c] dark:text-foreground hover:bg-[#eaece5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] text-sm font-black transition"
+              >
+                Browse menu free <ArrowRight className="size-4" />
+              </a>
+            </CardContent>
+          </Card>
         </li>
         <FitMenuPricingPlans />
       </ul>
