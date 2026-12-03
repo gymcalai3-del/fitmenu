@@ -199,10 +199,11 @@ export async function POST(request: NextRequest) {
 
     // 4. Call Gemini API
     const modelsToTry = [
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
-      'gemini-1.5-flash-latest',
+      'gemini-3.5-flash-lite',
+      'gemini-flash-lite-latest',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash',
+      'gemini-flash-latest',
     ]
 
     let parsedResult: any = null
@@ -248,7 +249,8 @@ export async function POST(request: NextRequest) {
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
         if (text) {
           const cleanedText = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
-          parsedResult = JSON.parse(cleanedText)
+          const parsed = JSON.parse(cleanedText)
+          parsedResult = Array.isArray(parsed) ? (parsed[0] ?? {}) : parsed
           break
         }
       } catch (geminiCallError) {
