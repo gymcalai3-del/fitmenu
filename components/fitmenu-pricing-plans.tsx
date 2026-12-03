@@ -1,4 +1,8 @@
-import { ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Flame, Sparkles } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { ShineBorder } from '@/components/ui/shine-border'
 
 const monthlyPrice = 5.99
 const annualPrice = 34.99
@@ -18,29 +22,139 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
   const isYearly = billing === 'yearly'
   const checkoutHref = isYearly ? '/api/pro/checkout?billing=yearly' : '/api/pro/checkout'
 
+  if (isYearly) {
+    return (
+      <li className="relative list-none [perspective:1000px] h-full flex flex-col">
+        <ShineBorder
+          borderWidth={2}
+          duration={4}
+          gradient="from-[#b7ff2a] via-[#3b82f6] to-[#10b981]"
+          className="w-full flex-1"
+        >
+          <Card className="relative flex h-full flex-col justify-between rounded-2xl border-0 ring-0 bg-[#f1f7e7] dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-none">
+            <CardHeader className="p-0">
+              <div className="flex flex-col gap-3 self-stretch">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-[0.15em] text-[#28583d] dark:text-[#b7ff2a]">
+                    FitMenu Pro · Annual
+                  </span>
+                  <Badge className="py-1 px-3 text-xs font-bold leading-5 w-fit h-7 flex items-center gap-1.5 bg-[#b7ff2a] text-[#111312] border-0 hover:bg-[#b7ff2a]">
+                    <Flame className="size-3.5 fill-[#111312]" /> Recommend
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl font-black tracking-tight text-[#17251c] dark:text-foreground">
+                  A year of Pro
+                </CardTitle>
+                <CardDescription className="text-sm font-normal text-[#455449] dark:text-muted-foreground">
+                  Scale your health with full Pro access, personalized targets, and photo analysis.
+                </CardDescription>
+              </div>
+            </CardHeader>
+
+            <CardContent className="flex flex-col flex-1 gap-5 p-0 mt-6">
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl sm:text-5xl font-black text-[#17251c] dark:text-foreground tracking-[-0.06em]">
+                  ${annualPrice.toFixed(2)}
+                </span>
+                <span className="text-muted-foreground text-sm font-semibold">
+                  / year
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-[#d9e6c2] bg-white/80 dark:bg-muted/40 px-3 py-2 text-xs leading-5 text-[#344b12] dark:text-muted-foreground">
+                <p className="font-bold">About ${(annualPrice / 12).toFixed(2)}/month, billed once yearly.</p>
+                <p className="mt-0.5">{annualDiscount}% savings compared to monthly billing.</p>
+              </div>
+
+              <Separator className="bg-[#daddd6] dark:bg-border my-1" />
+
+              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#363c35] dark:text-muted-foreground">
+                {features.map((feature, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white">
+                      <Check className="size-2.5" strokeWidth={3.5} />
+                    </span>
+                    <span className="leading-snug">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={checkoutHref}
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-black text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] shadow-md shadow-[#b7ff2a]/20"
+              >
+                Choose annual plan <ArrowRight className="size-4" />
+              </a>
+            </CardContent>
+          </Card>
+        </ShineBorder>
+      </li>
+    )
+  }
+
   return (
-    <li className="relative list-none [perspective:1000px]">
-      <article className={`relative flex h-full flex-col overflow-hidden rounded-2xl border p-5 pt-8 text-[#17251c] shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg ${isYearly ? 'border-[#b7d76f] bg-[#f1f7e7] shadow-[#b7ff2a]/20' : 'border-[#daddd6] bg-white'}`}>
-        {isYearly && <span className="absolute right-4 top-0 z-10 inline-flex items-center gap-1 rounded-b-lg bg-[#b7ff2a] px-2.5 py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#17251c] shadow-sm"><Sparkles aria-hidden="true" className="size-3" />Recommended</span>}
-        <div className="flex flex-1 flex-col">
-          <p className="text-xs font-black uppercase tracking-[0.15em] text-[#28583d]">FitMenu Pro · {isYearly ? 'Annual' : 'Monthly'}</p>
-          <h3 className="mt-2 text-lg font-black tracking-tight">{isYearly ? 'A year of Pro' : 'Pro, month to month'}</h3>
-          <p className="mt-4 flex items-baseline gap-1" aria-label={isYearly ? '$34.99 per year' : '$5.99 per month'}>
-            <span className="text-4xl font-black tracking-[-0.06em]">${isYearly ? annualPrice.toFixed(2) : monthlyPrice.toFixed(2)}</span>
-            <span className="text-sm font-semibold text-[#60685d]">/ {isYearly ? 'year' : 'month'}</span>
-          </p>
-          {isYearly ? <div className="mt-2 rounded-xl border border-[#d9e6c2] bg-white/75 px-3 py-2.5 text-sm leading-5 text-[#344b12]"><p className="font-bold">About ${(annualPrice / 12).toFixed(2)}/month, billed once yearly at $34.99.</p><p className="mt-1">No free trial. Save ${annualSavings.toFixed(2)} per year compared with monthly billing.</p></div> : <p className="mt-2 min-h-[3.75rem] text-sm leading-6 text-[#455449]">Try Pro free for 3 days, then $5.99 per month. Cancel anytime.</p>}
-          <ul className="mt-5 flex flex-col gap-3 text-sm text-[#363c35]">{features.map((feature) => <li key={feature} className="flex items-start gap-2"><span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white"><Check aria-hidden="true" className="size-2.5" strokeWidth={3.5} /></span><span>{feature}</span></li>)}</ul>
-          {isYearly && <p className="mt-4 text-sm font-bold text-[#344b12]">{annualDiscount}% savings—don&apos;t miss out on this annual offer.</p>}
-          <a href={checkoutHref} className={`mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isYearly ? 'bg-[#b7ff2a] text-[#111312] hover:bg-[#d1ff78] focus-visible:ring-[#577c18]' : 'border border-[#c9d0c4] bg-white text-[#17251c] hover:border-[#789a37] hover:bg-[#f7f8f5] focus-visible:ring-[#577c18]'}`}>
-            {isYearly ? 'Choose annual plan' : 'Start 3-day free trial'}<ArrowRight aria-hidden="true" className="size-4" />
+    <li className="relative list-none [perspective:1000px] h-full flex flex-col">
+      <Card className="relative flex h-full flex-col justify-between rounded-2xl border border-[#daddd6] dark:border-border bg-white dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+        <CardHeader className="p-0">
+          <div className="flex flex-col gap-3 self-stretch">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-[0.15em] text-[#60685d] dark:text-muted-foreground">
+                FitMenu Pro · Monthly
+              </span>
+            </div>
+            <CardTitle className="text-2xl font-black tracking-tight text-[#17251c] dark:text-foreground">
+              Pro, month to month
+            </CardTitle>
+            <CardDescription className="text-sm font-normal text-[#455449] dark:text-muted-foreground">
+              Flexible monthly subscription. Try Pro free with our 3-day trial.
+            </CardDescription>
+          </div>
+        </CardHeader>
+
+        <CardContent className="flex flex-col flex-1 gap-5 p-0 mt-6">
+          <div className="flex items-baseline gap-1">
+            <span className="text-4xl sm:text-5xl font-black text-[#17251c] dark:text-foreground tracking-[-0.06em]">
+              ${monthlyPrice.toFixed(2)}
+            </span>
+            <span className="text-muted-foreground text-sm font-semibold">
+              / month
+            </span>
+          </div>
+
+          <div className="rounded-xl border border-transparent bg-[#f7f8f5] dark:bg-muted/30 px-3 py-2 text-xs leading-5 text-[#555c54] dark:text-muted-foreground">
+            <p className="font-medium">Try Pro free for 3 days, then $5.99/month. Cancel anytime.</p>
+          </div>
+
+          <Separator className="bg-[#daddd6] dark:bg-border my-1" />
+
+          <ul className="flex flex-col gap-3 flex-1 text-sm text-[#363c35] dark:text-muted-foreground">
+            {features.map((feature, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white">
+                  <Check className="size-2.5" strokeWidth={3.5} />
+                </span>
+                <span className="leading-snug">{feature}</span>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={checkoutHref}
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#c9d0c4] bg-white text-[#17251c] hover:border-[#789a37] hover:bg-[#f7f8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] text-sm font-black transition"
+          >
+            Start 3-day free trial <ArrowRight className="size-4" />
           </a>
-        </div>
-      </article>
+        </CardContent>
+      </Card>
     </li>
   )
 }
 
 export function FitMenuPricingPlans() {
-  return <><PricePlanCard billing="yearly" /><PricePlanCard billing="monthly" /></>
+  return (
+    <>
+      <PricePlanCard billing="yearly" />
+      <PricePlanCard billing="monthly" />
+    </>
+  )
 }
