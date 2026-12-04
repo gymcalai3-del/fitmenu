@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 type ProPageProps = {
-  searchParams: Promise<{ checkout?: string }>
+  searchParams: Promise<{ checkout?: string; error?: string }>
 }
 
 export default async function ProPage({ searchParams }: ProPageProps) {
@@ -29,6 +29,7 @@ export default async function ProPage({ searchParams }: ProPageProps) {
       initialIsAdmin={isAdmin}
       userEmail={user?.email ?? null}
       checkoutReturned={checkoutReturned}
+      checkoutError={resolvedParams.error === 'checkout'}
     />
   )
 }

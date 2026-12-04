@@ -13,6 +13,7 @@ type DashboardProps = {
   initialIsAdmin: boolean
   userEmail: string | null
   checkoutReturned: boolean
+  checkoutError: boolean
 }
 
 async function fetchProAccess(): Promise<ProAccessResponse> {
@@ -26,7 +27,7 @@ const proFeatures = [
   { icon: Sparkles, title: 'Meal photo nutrition analysis', description: 'Upload a meal photo to get an estimated breakdown of calories, protein, carbohydrates, fat, and selected vitamins.' },
 ]
 
-export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkoutReturned }: DashboardProps) {
+export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkoutReturned, checkoutError }: DashboardProps) {
   const { data, error, isLoading, mutate } = useSWR('fitmenu-pro-access', fetchProAccess, {
     fallbackData: { isPro: initialIsPro, isAdmin: initialIsAdmin },
     revalidateOnFocus: true,
@@ -61,6 +62,7 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
           </button>
         </div>
 
+        {checkoutError && <p className="mt-6 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">Secure checkout is temporarily unavailable. No payment was taken. Please try again later.</p>}
         {isLoading && !active && <p className="mt-6 text-sm text-[#aeb7aa]" role="status">Checking your Pro access…</p>}
         {error && !active && <p className="mt-6 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">We could not check your subscription. Refresh and try again.</p>}
 

@@ -20,7 +20,7 @@ type BillingPlan = 'monthly' | 'yearly'
 
 function PricePlanCard({ billing }: { billing: BillingPlan }) {
   const isYearly = billing === 'yearly'
-  const checkoutHref = isYearly ? '/api/pro/checkout?billing=yearly' : '/api/pro/checkout'
+  const checkoutHref = `/api/pro/checkout?billing=${billing}`
 
   if (isYearly) {
     return (
