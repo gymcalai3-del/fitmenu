@@ -6,7 +6,7 @@ import { Separator } from '@/components/ui/separator'
 
 const featureRows = [
   { feature: 'Restaurant menus, calories, and basic macros', free: 'Browse free', pro: 'Browse free' },
-  { feature: 'AI meal photo analysis & calorie estimates', free: '1 free scan / day', pro: 'Up to 10 scans / day' },
+  { feature: 'AI meal photo analysis & calorie estimates', free: '1 free scan / week', pro: 'Up to 10 scans / day' },
   { feature: 'Advanced nutrition details and serving sizes', free: '—', pro: 'Unlock all published nutrition details' },
   { feature: 'Daily calorie and protein diary', free: '—', pro: 'Set targets and log meals from menus or photos' },
 ]

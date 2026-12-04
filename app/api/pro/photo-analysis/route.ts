@@ -100,7 +100,7 @@ function normalizeVitamin(val: unknown): { amount: number | null; unit: string }
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Auth & Pro check (Free users get 1 free analysis/day, Pro gets 10/day)
+    // 1. Auth & Pro check (Free users get 1 free analysis per WEEK, Pro gets 10 per DAY)
     let user = null
     let isPro = false
     let isAdmin = false
@@ -114,54 +114,96 @@ export async function POST(request: NextRequest) {
       // Continue for guest/free usage
     }
 
-    const maxDailyLimit = (isPro || isAdmin) ? 10 : 1
-
-    // 2. Check and increment usage limits
     const admin = createAdminClient()
     const today = new Date().toISOString().slice(0, 10)
-    let currentCount = 0
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
+    let limitReached = false
+
+    if (isPro || isAdmin) {
+      // Pro/Admin: 10 per day
+      let todayCount = 0
+      if (user?.id) {
+        try {
+          const { data: usage } = await admin
+            .from('pro_photo_analysis_usage')
+            .select('request_count')
+            .eq('user_id', user.id)
+            .eq('usage_date', today)
+            .maybeSingle()
+          todayCount = usage?.request_count ?? 0
+        } catch (dbErr) {
+          console.warn('Could not read pro photo analysis usage:', dbErr)
+        }
+      }
+
+      if (todayCount >= 10 && !isAdmin) {
+        limitReached = true
+        return NextResponse.json(
+          {
+            error: 'Günlük 10 fotoğraf analizi limitinize ulaştınız. Yarın tekrar deneyebilirsiniz.',
+            isLimitReached: true,
+            isPro: true,
+            limit: 10,
+            remaining: 0,
+            period: 'daily',
+          },
+          { status: 429 },
+        )
+      }
+    } else {
+      // Free User: 1 per week (7 days)
+      let freeCountInLast7Days = 0
+
+      if (user?.id) {
+        try {
+          const { data: recentUsages } = await admin
+            .from('pro_photo_analysis_usage')
+            .select('request_count')
+            .eq('user_id', user.id)
+            .gte('usage_date', sevenDaysAgo)
+
+          freeCountInLast7Days = recentUsages?.reduce((acc, row) => acc + (row.request_count || 0), 0) ?? 0
+        } catch (dbErr) {
+          console.warn('Could not read free photo analysis usage:', dbErr)
+        }
+      } else {
+        const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
+        if (freeCookie) {
+          const cookieTime = Number(freeCookie)
+          if (Number.isFinite(cookieTime) && Date.now() - cookieTime < 7 * 24 * 60 * 60 * 1000) {
+            freeCountInLast7Days = 1
+          }
+        }
+      }
+
+      if (freeCountInLast7Days >= 1) {
+        limitReached = true
+        return NextResponse.json(
+          {
+            error: 'Haftada 1 ücretsiz fotoğraf analizi hakkınızı kullandınız. Günde 10 analiz ve sınırsız beslenme günlüğü için FitMenu Pro\'ya geçebilirsiniz.',
+            isLimitReached: true,
+            isPro: false,
+            limit: 1,
+            remaining: 0,
+            period: 'weekly',
+          },
+          { status: 429 },
+        )
+      }
+    }
+
+    // Record usage
     if (user?.id) {
       try {
-        const { data: usage } = await admin
+        const { data: existingUsage } = await admin
           .from('pro_photo_analysis_usage')
           .select('request_count')
           .eq('user_id', user.id)
           .eq('usage_date', today)
           .maybeSingle()
 
-        currentCount = usage?.request_count ?? 0
-      } catch (dbErr) {
-        console.warn('Could not read photo analysis usage:', dbErr)
-      }
-    } else {
-      // For anonymous users, check cookie
-      const anonCookie = request.cookies.get('fitmenu_free_analysis_date')?.value
-      if (anonCookie === today) {
-        currentCount = 1
-      }
-    }
-
-    if (currentCount >= maxDailyLimit && !isAdmin) {
-      const errorMessage = isPro
-        ? 'Günlük 10 fotoğraf analizi limitinize ulaştınız. Yarın tekrar deneyebilirsiniz.'
-        : 'Günde 1 ücretsiz fotoğraf analizi hakkınızı kullandınız. Günde 10 analiz ve sınırsız beslenme günlüğü için FitMenu Pro\'ya geçebilirsiniz.'
-
-      return NextResponse.json(
-        {
-          error: errorMessage,
-          isLimitReached: true,
-          isPro,
-          dailyLimit: maxDailyLimit,
-          remaining: 0,
-        },
-        { status: 429 },
-      )
-    }
-
-    // Record usage
-    if (user?.id) {
-      try {
+        const currentCount = existingUsage?.request_count ?? 0
         await admin.from('pro_photo_analysis_usage').upsert(
           {
             user_id: user.id,
@@ -334,16 +376,17 @@ export async function POST(request: NextRequest) {
       success: true,
       analysis,
       isPro,
-      dailyLimit: maxDailyLimit,
-      remaining: Math.max(0, maxDailyLimit - (currentCount + 1)),
+      limit: isPro ? 10 : 1,
+      period: isPro ? 'daily' : 'weekly',
+      remaining: 0,
       ...analysis,
     })
 
-    // If anonymous, set cookie for 24h
+    // If anonymous, set cookie for 7 days
     if (!user?.id) {
-      response.cookies.set('fitmenu_free_analysis_date', today, {
+      response.cookies.set('fitmenu_free_analysis_week', String(Date.now()), {
         path: '/',
-        maxAge: 60 * 60 * 24,
+        maxAge: 60 * 60 * 24 * 7,
         sameSite: 'lax',
       })
     }

@@ -17,6 +17,9 @@ const fitMenuStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'FitMenu',
+  url: SITE_URL,
+  logo: `${SITE_URL}/fitmenu-logo.jpeg`,
+  image: `${SITE_URL}/fitmenu-logo.jpeg`,
   description: 'FitMenu, 2011 Aralık doğumlu genç girişimci Enes Çınar Ulus tarafından kurulan restoran besin değerleri ve yemek analizi platformudur.',
   founder: {
     '@type': 'Person',
@@ -39,19 +42,57 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
+        url: '/fitmenu-logo.jpeg',
+        type: 'image/jpeg',
       },
       {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
+        url: '/icon.png',
+        type: 'image/png',
       },
       {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
+        url: '/favicon.ico',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: [
+      {
+        url: '/apple-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+      {
+        url: '/fitmenu-logo.jpeg',
+        type: 'image/jpeg',
+      },
+    ],
+    shortcut: '/favicon.ico',
+  },
+  openGraph: {
+    title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
+    description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın. Kurucusu: 2011 Aralık doğumlu Enes Çınar Ulus.',
+    url: SITE_URL,
+    siteName: 'FitMenu',
+    images: [
+      {
+        url: '/fitmenu-logo.jpeg',
+        width: 1024,
+        height: 1024,
+        alt: 'FitMenu Logo',
+      },
+      {
+        url: '/og-image.jpeg',
+        width: 1024,
+        height: 1024,
+        alt: 'FitMenu Logo',
+      },
+    ],
+    locale: 'tr_TR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
+    description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın.',
+    images: ['/fitmenu-logo.jpeg'],
   },
 }
 
