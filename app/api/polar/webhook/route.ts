@@ -9,15 +9,17 @@ export async function POST(request: NextRequest) {
     const webhookSecret = process.env.POLAR_WEBHOOK_SECRET
     const body = await request.text()
 
-    if (webhookSecret) {
-      const headers = Object.fromEntries(request.headers.entries())
-      const wh = new Webhook(webhookSecret)
-      try {
-        wh.verify(body, headers)
-      } catch (err) {
-        console.error('Polar webhook verification failed:', err)
-        return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 400 })
-      }
+    if (!webhookSecret) {
+      console.error('Polar webhook secret is not configured')
+      return NextResponse.json({ error: 'Webhook is not configured.' }, { status: 503 })
+    }
+    const headers = Object.fromEntries(request.headers.entries())
+    const wh = new Webhook(webhookSecret)
+    try {
+      wh.verify(body, headers)
+    } catch (err) {
+      console.error('Polar webhook verification failed:', err)
+      return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 400 })
     }
 
     const payload = JSON.parse(body)
