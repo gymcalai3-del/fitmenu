@@ -21,8 +21,8 @@ const ALLOWED_MIME_TYPES = new Set([
 function buildSystemPrompt(targetLanguage: string) {
   const isTr = targetLanguage.toLowerCase().startsWith('tr')
   const langInstruction = isTr
-    ? 'Tüm açıklama ve metin alanlarını (mealName, scoreNote, balance, balanceNote, estimateNote) akıcı, profesyonel ve doğal Türkçe yaz.'
-    : `Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate, professional ${targetLanguage} using standard culinary and nutrition terminology.`
+    ? 'Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate Turkish.'
+    : `Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate, professional English using standard culinary and nutrition terminology.`
 
   return `You are an expert sports nutritionist and food analysis assistant.
 Analyze the provided meal photo carefully, estimate portions, ingredients, calories, macros, vitamins, and overall nutritional balance.
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
         limitReached = true
         return NextResponse.json(
           {
-            error: 'Günlük 10 fotoğraf analizi limitinize ulaştınız. Yarın tekrar deneyebilirsiniz.',
+            error: 'You have reached your daily limit of 10 photo analyses. You can try again tomorrow.',
             isLimitReached: true,
             isPro: true,
             limit: 10,
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
         limitReached = true
         return NextResponse.json(
           {
-            error: 'Haftada 1 ücretsiz fotoğraf analizi hakkınızı kullandınız. Günde 10 analiz ve sınırsız beslenme günlüğü için FitMenu Pro\'ya geçebilirsiniz.',
+            error: 'You have used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 analyses per day and unlimited daily diary tracking.',
             isLimitReached: true,
             isPro: false,
             limit: 1,
@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
       body = await request.json()
     } catch {
       return NextResponse.json(
-        { error: 'Geçersiz istek gövdesi.' },
+        { error: 'Invalid request body.' },
         { status: 400 },
       )
     }
@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
     if (!mimeType || !ALLOWED_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
         {
-          error: 'Desteklenmeyen görsel formatı. Lütfen JPEG, PNG veya WEBP fotoğraf seçin.',
+          error: 'Unsupported image format. Please select a JPEG, PNG, or WebP photo.',
         },
         { status: 400 },
       )
@@ -241,7 +241,7 @@ export async function POST(request: NextRequest) {
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       return NextResponse.json(
-        { error: 'Görsel verisi bulunamadı.' },
+        { error: 'Image data not found.' },
         { status: 400 },
       )
     }
@@ -249,7 +249,7 @@ export async function POST(request: NextRequest) {
     const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
     if (!cleanBase64) {
       return NextResponse.json(
-        { error: 'Görsel verisi boş.' },
+        { error: 'Image data is empty.' },
         { status: 400 },
       )
     }
@@ -257,14 +257,13 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'AI analiz servisi anahtarı (GEMINI_API_KEY) yapılandırılmamış.' },
+        { error: 'AI analysis service key (GEMINI_API_KEY) is not configured.' },
         { status: 500 },
       )
     }
 
-    // Determine target language (from client locale, or Accept-Language header)
-    const acceptLang = request.headers.get('accept-language') || 'tr'
-    const targetLanguage = locale || (acceptLang.startsWith('tr') ? 'Turkish' : 'English')
+    // Determine target language (default to English)
+    const targetLanguage = locale || 'English'
     const systemPrompt = buildSystemPrompt(targetLanguage)
 
     // 4. Call Gemini API with official vision models
@@ -333,7 +332,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            'Yemek fotoğrafı analiz edilirken AI servisine ulaşılamadı. Lütfen tekrar deneyin.',
+            'Could not reach AI service while analyzing meal photo. Please try again.',
         },
         { status: 502 },
       )
@@ -399,7 +398,7 @@ export async function POST(request: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : 'Fotoğraf işlenirken beklenmeyen bir hata oluştu.',
+            : 'An unexpected error occurred while processing the photo.',
       },
       { status: 500 },
     )
