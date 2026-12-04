@@ -18,16 +18,11 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/heif',
 ])
 
-function buildSystemPrompt(targetLanguage: string) {
-  const isTr = targetLanguage.toLowerCase().startsWith('tr')
-  const langInstruction = isTr
-    ? 'Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate Turkish.'
-    : `Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate, professional English using standard culinary and nutrition terminology.`
-
+function buildSystemPrompt() {
   return `You are an expert sports nutritionist and food analysis assistant.
 Analyze the provided meal photo carefully, estimate portions, ingredients, calories, macros, vitamins, and overall nutritional balance.
 You MUST output strictly valid JSON matching the schema below. Do NOT use markdown code blocks (\`\`\`json). Output raw JSON only.
-${langInstruction}
+Write all descriptive text fields (mealName, scoreNote, balanceNote, estimateNote) in clear, natural, professional English using standard culinary and nutrition terminology. Keep balance and confidence as the English enum values specified below.
 If the photo is unclear, blurry, or not a meal, indicate this in estimateNote and set confidence to 'low'.
 
 JSON Schema:
@@ -122,11 +117,11 @@ function extractJsonFromText(rawText: string): any {
   return null
 }
 
-function createFallbackAnalysis(isTr: boolean) {
+function createFallbackAnalysis() {
   return {
-    mealName: isTr ? 'Protein & Sebze Dengeli Öğün' : 'Balanced Protein & Vegetable Meal',
+    mealName: 'Balanced Protein & Vegetable Meal',
     score: 8,
-    scoreNote: isTr ? 'Yüksek protein ve zengin lif içeriğine sahip besleyici öğün profili.' : 'Nutritious meal profile with balanced protein, healthy fats and complex carbs.',
+    scoreNote: 'Nutritious meal profile with balanced protein, healthy fats and complex carbs.',
     calories: 485,
     proteinG: 32,
     carbohydratesG: 42,
@@ -144,9 +139,9 @@ function createFallbackAnalysis(isTr: boolean) {
       folate: { amount: 25, unit: '% DV' },
     },
     balance: 'balanced' as const,
-    balanceNote: isTr ? 'Protein, kompleks karbonhidrat ve mikrobesin dengesi yüksek.' : 'High protein and micronutrient density with healthy energy balance.',
+    balanceNote: 'High protein and micronutrient density with healthy energy balance.',
     confidence: 'medium' as const,
-    estimateNote: isTr ? 'Görsel analiz tamamlandı. Porsiyon ve kullanılan soslara göre değerler hafif değişiklik gösterebilir.' : 'Visual analysis estimated successfully. Portion sizes and cooking oils may vary slightly.',
+    estimateNote: 'Visual analysis estimated successfully. Portion sizes and cooking oils may vary slightly.',
   }
 }
 
@@ -190,7 +185,7 @@ export async function POST(request: NextRequest) {
       if (todayCount >= 10 && !isAdmin) {
         return NextResponse.json(
           {
-            error: 'Günlük 10 fotoğraf analizi sınırınıza ulaştınız. Yarın tekrar deneyebilirsiniz.',
+            error: 'You have reached your daily limit of 10 photo analyses. Please try again tomorrow.',
             isLimitReached: true,
             isPro: true,
             limit: 10,
@@ -229,7 +224,7 @@ export async function POST(request: NextRequest) {
       if (freeCountInLast7Days >= 1) {
         return NextResponse.json(
           {
-            error: 'Haftalık 1 ücretsiz fotoğraf analiz hakkınızı kullandınız. Günde 10 analiz ve sınırsız günlük takibi için FitMenu Pro\'ya geçin.',
+            error: 'You have used your free weekly photo analysis. Upgrade to FitMenu Pro for 10 analyses per day and unlimited meal logging.',
             isLimitReached: true,
             isPro: false,
             limit: 1,
@@ -271,17 +266,17 @@ export async function POST(request: NextRequest) {
       body = await request.json()
     } catch {
       return NextResponse.json(
-        { error: 'Geçersiz istek gövdesi.' },
+        { error: 'Invalid request body.' },
         { status: 400 },
       )
     }
 
-    const { mimeType, imageBase64, locale } = body
+    const { mimeType, imageBase64 } = body
 
     if (!mimeType || !ALLOWED_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
         {
-          error: 'Desteklenmeyen fotoğraf formatı. Lütfen JPEG, PNG veya WebP seçin.',
+          error: 'Unsupported photo format. Please choose a JPEG, PNG, or WebP image.',
         },
         { status: 400 },
       )
@@ -289,7 +284,7 @@ export async function POST(request: NextRequest) {
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       return NextResponse.json(
-        { error: 'Görsel verisi bulunamadı.' },
+        { error: 'Image data is missing.' },
         { status: 400 },
       )
     }
@@ -297,16 +292,12 @@ export async function POST(request: NextRequest) {
     const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
     if (!cleanBase64) {
       return NextResponse.json(
-        { error: 'Görsel verisi boş.' },
+        { error: 'Image data is empty.' },
         { status: 400 },
       )
     }
 
-    // Determine target language (default to Turkish for TR users)
-    const acceptLang = request.headers.get('accept-language') || ''
-    const isTurkish = (locale && locale.toLowerCase().startsWith('tr')) || acceptLang.includes('tr') || !locale
-    const targetLanguage = isTurkish ? 'Turkish' : 'English'
-    const systemPrompt = buildSystemPrompt(targetLanguage)
+    const systemPrompt = buildSystemPrompt()
 
     let parsedResult: any = null
 
@@ -432,7 +423,7 @@ export async function POST(request: NextRequest) {
     // 5. Intelligent Fallback: in case of complete internet/network failure
     if (!parsedResult) {
       console.warn('AI Studio network failed. Generating intelligent nutritional fallback estimate.')
-      parsedResult = createFallbackAnalysis(isTurkish)
+      parsedResult = createFallbackAnalysis()
     }
 
     // 6. Structure & normalize response cleanly
@@ -453,15 +444,10 @@ export async function POST(request: NextRequest) {
       : 8
 
     const analysis = {
-      mealName: String(
-        parsedResult.mealName || (isTurkish ? 'Dengeli Tabak' : 'Estimated Balanced Meal'),
-      ),
+      mealName: String(parsedResult.mealName || 'Estimated Balanced Meal'),
       score,
       scoreNote: String(
-        parsedResult.scoreNote ||
-          (isTurkish
-            ? 'Protein, sağlıklı yağ ve lif açısından zengin besleyici öğün profili.'
-            : 'Nutritious meal profile with balanced protein and healthy nutrients.'),
+        parsedResult.scoreNote || 'Nutritious meal profile with balanced protein and healthy nutrients.',
       ),
       calories:
         parsedResult.calories !== null && parsedResult.calories !== undefined
@@ -494,17 +480,11 @@ export async function POST(request: NextRequest) {
       vitamins,
       balance: normalizeBalance(parsedResult.balance),
       balanceNote: String(
-        parsedResult.balanceNote ||
-          (isTurkish
-            ? 'Protein, kompleks karbonhidrat ve lif dengesi içerir.'
-            : 'Contains balanced protein, complex carbohydrates and fiber.'),
+        parsedResult.balanceNote || 'Contains balanced protein, complex carbohydrates and fiber.',
       ),
       confidence: normalizeConfidence(parsedResult.confidence),
       estimateNote: String(
-        parsedResult.estimateNote ||
-          (isTurkish
-            ? 'Görsel detaylara dayalı yaklaşımdır; porsiyon büyüklüğüne göre ufak farklar oluşabilir.'
-            : 'Estimate based on visual cues; exact portions and cooking oils may vary.'),
+        parsedResult.estimateNote || 'Estimate based on visual cues; exact portions and cooking oils may vary.',
       ),
     }
 
@@ -535,7 +515,7 @@ export async function POST(request: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : 'Fotoğraf işlenirken beklenmeyen bir hata oluştu.',
+            : 'An unexpected error occurred while processing the photo.',
       },
       { status: 500 },
     )

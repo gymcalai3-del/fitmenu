@@ -78,7 +78,7 @@ async function decodeMealPhoto(file: File): Promise<DecodedMealPhoto> {
       const element = new Image()
       element.decoding = 'async'
       element.onload = () => resolve(element)
-      element.onerror = () => reject(new Error('Tarayıcı bu fotoğrafı açamadı. Lütfen JPEG veya PNG formatında bir fotoğraf seçin.'))
+      element.onerror = () => reject(new Error('Your browser could not open this photo. Please choose a JPEG or PNG image.'))
       element.src = objectUrl
     })
 
@@ -96,7 +96,7 @@ async function decodeMealPhoto(file: File): Promise<DecodedMealPhoto> {
     }
   } catch {
     URL.revokeObjectURL(objectUrl)
-    throw new Error('Görsel formatı okunamadı. Lütfen JPEG, PNG veya WebP fotoğrafı seçin.')
+    throw new Error('The image format could not be read. Please choose a JPEG, PNG, or WebP image.')
   }
 }
 
@@ -123,14 +123,14 @@ async function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number): Pro
 }
 
 async function compressMealPhoto(file: File) {
-  if (!file || file.size === 0) throw new Error('Lütfen analiz için bir fotoğraf seçin.')
-  if (file.size > MAX_SOURCE_BYTES) throw new Error('Fotoğraf boyutu 50 MB sınırını aşıyor. Lütfen daha küçük bir fotoğraf seçin.')
+  if (!file || file.size === 0) throw new Error('Please choose a photo to analyze.')
+  if (file.size > MAX_SOURCE_BYTES) throw new Error('The photo exceeds the 50 MB limit. Please choose a smaller photo.')
 
   const decoded = await decodeMealPhoto(file)
   try {
     const sourceEdge = Math.max(decoded.width, decoded.height)
     if (!decoded.width || !decoded.height || !Number.isFinite(sourceEdge)) {
-      throw new Error('Fotoğraf boyutları okunamadı. Lütfen farklı bir görsel deneyin.')
+      throw new Error('The photo dimensions could not be read. Please try a different image.')
     }
 
     let scale = Math.min(1, MAX_IMAGE_EDGE / sourceEdge)
@@ -139,7 +139,7 @@ async function compressMealPhoto(file: File) {
     let height = 0
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d', { alpha: false })
-    if (!context) throw new Error('Tarayıcınız görseli işleyemedi. Lütfen tekrar deneyin.')
+    if (!context) throw new Error('Your browser could not process the image. Please try again.')
 
     while (sourceEdge * scale >= Math.min(sourceEdge, 240)) {
       width = Math.max(1, Math.round(decoded.width * scale))
@@ -165,7 +165,7 @@ async function compressMealPhoto(file: File) {
     }
 
     if (!compressed) {
-      throw new Error('Fotoğraf sıkıştırılamadı. Lütfen başka bir fotoğraf seçin.')
+      throw new Error('The photo could not be compressed. Please choose another photo.')
     }
 
     const bytes = new Uint8Array(await compressed.arrayBuffer())
@@ -195,13 +195,13 @@ function MacroValue({ label, value, unit }: { label: string; value: number | nul
 }
 
 const vitaminLabels = [
-  ['vitaminA', 'A Vitamini'],
-  ['vitaminC', 'C Vitamini'],
-  ['vitaminD', 'D Vitamini'],
-  ['vitaminE', 'E Vitamini'],
-  ['vitaminK', 'K Vitamini'],
-  ['vitaminB12', 'B12 Vitamini'],
-  ['folate', 'Folat / B9'],
+  ['vitaminA', 'Vitamin A'],
+  ['vitaminC', 'Vitamin C'],
+  ['vitaminD', 'Vitamin D'],
+  ['vitaminE', 'Vitamin E'],
+  ['vitaminK', 'Vitamin K'],
+  ['vitaminB12', 'Vitamin B12'],
+  ['folate', 'Folate / B9'],
 ] as const
 
 function normalizeAnalysisResponse(raw: any): MealAnalysis {
@@ -246,9 +246,9 @@ function normalizeAnalysisResponse(raw: any): MealAnalysis {
   const score = Number.isFinite(scoreNum) ? Math.min(10, Math.max(1, Math.round(scoreNum > 10 ? scoreNum / 10 : scoreNum))) : 8
 
   return {
-    mealName: data.mealName || 'Tahmini Öğün',
+    mealName: data.mealName || 'Estimated meal',
     score,
-    scoreNote: data.scoreNote || 'Öğün besin yoğunluğu ve makro besin dengesi analizi.',
+    scoreNote: data.scoreNote || 'An estimate of the meal’s nutrient density and macronutrient balance.',
     calories: data.calories !== null && data.calories !== undefined ? Number(data.calories) : 450,
     proteinG: data.proteinG !== null && data.proteinG !== undefined ? Number(data.proteinG) : 28,
     carbohydratesG: data.carbohydratesG !== null && data.carbohydratesG !== undefined ? Number(data.carbohydratesG) : 40,
@@ -258,9 +258,9 @@ function normalizeAnalysisResponse(raw: any): MealAnalysis {
     sodiumMg: data.sodiumMg !== null && data.sodiumMg !== undefined ? Number(data.sodiumMg) : 480,
     vitamins,
     balance: bal,
-    balanceNote: data.balanceNote || 'Genel besin bileşimi ve enerji dengesi.',
+    balanceNote: data.balanceNote || 'An estimate of the meal’s overall nutritional composition and energy balance.',
     confidence: conf,
-    estimateNote: data.estimateNote || 'Görsel analize dayalı tahmindir. Gerçek porsiyon ve gizli yağlar hafif değişiklik gösterebilir.',
+    estimateNote: data.estimateNote || 'This estimate is based on the photo. Actual portions and added fats may vary.',
   }
 }
 
@@ -308,7 +308,7 @@ export function MealPhotoAnalyzer({
           body: JSON.stringify({
             mimeType: 'image/jpeg',
             imageBase64: targetPhoto.base64,
-            locale: 'tr',
+            locale: 'en',
           }),
         })
 
@@ -320,11 +320,11 @@ export function MealPhotoAnalyzer({
         if (!response.ok) {
           if (response.status === 401) setAccessPrompt('sign-in')
           if (response.status === 429 || response.status === 403) setAccessPrompt('pro')
-          throw new Error(data?.error ?? 'Fotoğraf analiz servisi yanıt vermedi. Lütfen tekrar deneyin.')
+          throw new Error(data?.error ?? 'The photo analysis service did not respond. Please try again.')
         }
 
         if (!data) {
-          throw new Error('Analiz servisi boş yanıt döndürdü. Lütfen fotoğrafı yeniden yükleyin.')
+          throw new Error('The analysis service returned an empty response. Please upload the photo again.')
         }
 
         if (typeof data.remaining === 'number') {
@@ -337,10 +337,10 @@ export function MealPhotoAnalyzer({
         if (!isMountedRef.current) return
         setError(
           analysisError instanceof TypeError
-            ? 'Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.'
+            ? 'Could not connect to the server. Please check your internet connection and try again.'
             : analysisError instanceof Error
             ? analysisError.message
-            : 'Fotoğraf analiz edilirken bir hata oluştu.',
+            : 'Something went wrong while analyzing the photo.',
         )
       } finally {
         if (isMountedRef.current) {
@@ -372,7 +372,7 @@ export function MealPhotoAnalyzer({
         setError(
           selectionError instanceof Error
             ? selectionError.message
-            : 'Fotoğraf işlenirken bir hata oluştu.',
+            : 'Something went wrong while processing the photo.',
         )
       }
     },
@@ -407,11 +407,11 @@ export function MealPhotoAnalyzer({
         fatG: result.fatG ?? undefined,
       })
       if (isMountedRef.current) {
-        setStatusMessage('Öğün başarıyla bugünkü günlüğe eklendi!')
+        setStatusMessage("Meal added to today's log!")
       }
     } catch (logError) {
       if (isMountedRef.current) {
-        setError(logError instanceof Error ? logError.message : 'Bu öğün günlüğe eklenemedi.')
+        setError(logError instanceof Error ? logError.message : 'This meal could not be added to your log.')
       }
     } finally {
       if (isMountedRef.current) {
@@ -429,16 +429,16 @@ export function MealPhotoAnalyzer({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Görsel Analiz</span>
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Photo Analysis</span>
               <span className="rounded-full border border-[#35412c] bg-[#151a16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4ff86]">
-                {isPro ? 'Pro: Günde 10 Tarama' : 'Ücretsiz: Haftada 1 Tarama'}
+                {isPro ? 'Pro: 10 scans per day' : 'Free: 1 scan per week'}
               </span>
             </div>
             <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
-              Yapay Zeka ile Yemek & Kalori Fotoğraf Analizi
+              AI Food & Calorie Photo Analysis
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#aeb7aa]">
-              Tabağınızın fotoğrafını çekin veya galerinizden yükleyin. Yapay zeka saniyeler içinde porsiyonu, kaloriyi, proteini, karbonhidratı, yağı ve vitamin dengesini hesaplasın.
+              Take a photo of your meal or upload one from your gallery. AI estimates portions, calories, protein, carbohydrates, fat, and vitamins in seconds.
             </p>
           </div>
         </div>
@@ -448,7 +448,7 @@ export function MealPhotoAnalyzer({
             href="#pricing"
             className="inline-flex items-center gap-2 rounded-xl border border-[#35412c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#b7ff2a] transition hover:bg-[#1a221c]"
           >
-            <span>Günde 10 Tarama için Pro&apos;ya Geçin</span>
+            <span>Upgrade to Pro for 10 scans per day</span>
             <span aria-hidden="true">→</span>
           </a>
         )}
@@ -458,7 +458,7 @@ export function MealPhotoAnalyzer({
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
             <Camera aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-            <span className="min-w-0 flex-1">Fotoğraf Çek</span>
+            <span className="min-w-0 flex-1">Take a photo</span>
             <input
               ref={cameraInputRef}
               className="sr-only"
@@ -466,29 +466,29 @@ export function MealPhotoAnalyzer({
               accept="image/*"
               capture="environment"
               onChange={handlePhotoInputChange}
-              aria-label="Kamera ile yemek fotoğrafı çek"
+              aria-label="Take a photo of your meal"
             />
           </label>
           <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
             <ImagePlus aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-            <span className="min-w-0 flex-1">Galeriden Yükle</span>
+            <span className="min-w-0 flex-1">Upload from gallery</span>
             <input
               ref={galleryInputRef}
               className="sr-only"
               type="file"
               accept="image/*"
               onChange={handlePhotoInputChange}
-              aria-label="Galeriden yemek fotoğrafı seç"
+              aria-label="Choose a meal photo from your gallery"
             />
           </label>
         </div>
 
         <p className="mt-2 text-xs leading-5 text-[#aeb7aa]">
           {photo
-            ? `Fotoğraf hazır · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
+            ? `Photo ready · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
             : isPro
-            ? 'FitMenu Pro üyeleri günde 10 adet yüksek çözünürlüklü yapay zeka fotoğraf analizi hakkına sahiptir.'
-            : 'Ücretsiz planda haftada 1 fotoğraf taraması dahildir. Günde 10 tarama için Pro\'ya yükseltin.'}
+            ? 'FitMenu Pro members can analyze 10 high-resolution photos per day.'
+            : 'The free plan includes 1 photo scan per week. Upgrade to Pro for 10 scans per day.'}
         </p>
 
         {photo && (
@@ -497,15 +497,15 @@ export function MealPhotoAnalyzer({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photo.preview}
-                alt="Analiz edilen yemek fotoğrafı"
+                alt="Meal photo selected for analysis"
                 className="max-h-56 w-full object-contain"
               />
             </div>
             <div className="flex flex-col justify-between">
               <div>
-                <h4 className="text-sm font-bold text-[#f4f7f2]">Fotoğraf Durumu</h4>
+                <h4 className="text-sm font-bold text-[#f4f7f2]">Photo status</h4>
                 <p className="mt-1 text-xs leading-5 text-[#aeb7aa]">
-                  Görsel yapay zeka vizyon modeline iletildi. Porsiyon büyüklüğü, besin değerleri ve makro oranları hesaplanıyor.
+                  Your photo is ready for analysis. The results are estimates based on visible portion sizes and ingredients.
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -518,12 +518,12 @@ export function MealPhotoAnalyzer({
                   {busy ? (
                     <>
                       <LoaderCircle className="mr-2 size-4 animate-spin" />
-                      <span>Analiz Ediliyor…</span>
+                      <span>Analyzing…</span>
                     </>
                   ) : (
                     <>
                       <RefreshCw className="mr-2 size-4" />
-                      <span>Yeniden Analiz Et</span>
+                      <span>Analyze again</span>
                     </>
                   )}
                 </Button>
@@ -536,16 +536,16 @@ export function MealPhotoAnalyzer({
           <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">
             <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8e82]" />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-[#ffdeda]">Analiz Bildirimi</p>
+              <p className="font-semibold text-[#ffdeda]">Analysis notice</p>
               <p className="mt-1 text-xs leading-5 text-[#ffc5be]">{error}</p>
               {accessPrompt === 'sign-in' && (
                 <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
-                  Giriş Yaparak Devam Et
+                  Sign in to continue
                 </a>
               )}
               {accessPrompt === 'pro' && (
                 <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="#pricing">
-                  FitMenu Pro Planlarını İncele & Günde 10 Taramayı Aç
+                  Explore FitMenu Pro for 10 scans per day
                 </a>
               )}
             </div>
@@ -556,11 +556,11 @@ export function MealPhotoAnalyzer({
           <div className="mt-5 rounded-2xl border border-[#35412c] bg-[#0b0e0c] p-4 sm:p-6" aria-live="polite">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#91a45c]">Tespit Edilen Öğün</p>
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#91a45c]">Identified meal</p>
                 <h3 className="mt-1 text-xl font-black text-[#f4f7f2]">{result.mealName}</h3>
               </div>
               <span className="rounded-full border border-[#566d33] bg-[#151a16] px-3 py-1 text-xs font-semibold text-[#d4ff86]">
-                {result.confidence === 'high' ? 'Yüksek Doğruluk' : result.confidence === 'low' ? 'Tahmini' : 'Orta Doğruluk'}
+                {result.confidence === 'high' ? 'High confidence' : result.confidence === 'low' ? 'Low confidence' : 'Medium confidence'}
               </span>
             </div>
 
@@ -571,25 +571,25 @@ export function MealPhotoAnalyzer({
                   <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">/ 10</span>
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#f4f7f2]">Öğün Kalite Puanı</p>
+                  <p className="text-sm font-bold text-[#f4f7f2]">Meal quality score</p>
                   <p className="mt-1 text-sm leading-5 text-[#aeb7aa]">{result.scoreNote}</p>
                 </div>
               </div>
             )}
 
             <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <MacroValue label="Kalori" value={result.calories} unit="kcal" />
+              <MacroValue label="Calories" value={result.calories} unit="kcal" />
               <MacroValue label="Protein" value={result.proteinG} unit="g" />
-              <MacroValue label="Karbonhidrat" value={result.carbohydratesG} unit="g" />
-              <MacroValue label="Yağ" value={result.fatG} unit="g" />
-              <MacroValue label="Lif" value={result.fiberG} unit="g" />
-              <MacroValue label="Şeker" value={result.sugarG} unit="g" />
-              <MacroValue label="Sodyum" value={result.sodiumMg} unit="mg" />
+              <MacroValue label="Carbohydrates" value={result.carbohydratesG} unit="g" />
+              <MacroValue label="Fat" value={result.fatG} unit="g" />
+              <MacroValue label="Fiber" value={result.fiberG} unit="g" />
+              <MacroValue label="Sugar" value={result.sugarG} unit="g" />
+              <MacroValue label="Sodium" value={result.sodiumMg} unit="mg" />
             </dl>
 
             {result.vitamins && (
               <div className="mt-4 border-t border-[#293029] pt-4">
-                <h4 className="text-sm font-bold text-[#f4f7f2]">Tahmini Vitamin ve Mineraller (% Günlük Değer)</h4>
+                <h4 className="text-sm font-bold text-[#f4f7f2]">Estimated vitamins (% Daily Value)</h4>
                 <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {vitaminLabels.map(([key, label]) => {
                     const vit = result.vitamins[key]
@@ -609,12 +609,12 @@ export function MealPhotoAnalyzer({
             <div className="mt-4 rounded-xl border border-[#293029] bg-[#101310] p-4">
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b7ff2a]">
                 {result.balance === 'balanced'
-                  ? 'Çok Dengeli'
+                  ? 'Balanced'
                   : result.balance === 'mixed'
-                  ? 'Dengeli & Çeşitli'
+                  ? 'Mixed balance'
                   : result.balance === 'less-balanced'
-                  ? 'Geliştirilebilir Denge'
-                  : 'Karma'}
+                  ? 'Less balanced'
+                  : 'Uncertain'}
               </p>
               <p className="mt-1 text-sm leading-6 text-[#d8ded5]">{result.balanceNote}</p>
             </div>
@@ -634,12 +634,12 @@ export function MealPhotoAnalyzer({
                   {loggingResult ? (
                     <>
                       <LoaderCircle className="mr-2 size-4 animate-spin" />
-                      <span>Ekleniyor…</span>
+                      <span>Adding…</span>
                     </>
                   ) : (
                     <>
                       <Upload className="mr-2 size-4" />
-                      <span>Bugünkü Günlüğe Ekle</span>
+                      <span>Add to today&apos;s log</span>
                     </>
                   )}
                 </Button>
@@ -654,9 +654,9 @@ export function MealPhotoAnalyzer({
 
             {result.calories !== null && !isPro && (
               <div className="mt-4 rounded-xl border border-[#35412c] bg-[#151a16] p-4 text-xs text-[#aeb7aa]">
-                <p className="font-semibold text-[#f4f7f2]">Günlük öğün günlüğü takibi ve günde 10 fotoğraf analizi için FitMenu Pro&apos;ya katılın.</p>
+                <p className="font-semibold text-[#f4f7f2]">Join FitMenu Pro for meal logging and 10 photo analyses per day.</p>
                 <a href="#pricing" className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#b7ff2a] underline underline-offset-4">
-                  Pro Planlarını İncele →
+                  Explore Pro plans →
                 </a>
               </div>
             )}
