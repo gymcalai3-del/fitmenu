@@ -1,13 +1,13 @@
 {
   "schema_version": "2.0.0",
   "name": "Personalized Nutrition Target Engine",
-  "locale": "tr-TR",
-  "description": "Yetişkinler için tahmini enerji ve makro hedeflerini bireysel girdilerden hesaplamak üzere kullanılan yapılandırma.",
+  "locale": "en-US",
+  "description": "Configuration used to calculate estimated energy and macro targets for adults from individual inputs.",
   "important": {
     "json_is_configuration_not_executable": true,
     "calculation_engine_file": "nutrition_calculator.py",
-    "scope": "Yalnızca 18 yaş ve üzerindeki, özel tıbbi beslenme gereksinimi bulunmayan yetişkinler için genel tahmin.",
-    "not_medical_advice": "Sonuçlar tıbbi öneri veya diyet reçetesi değildir. Gerçek ihtiyaçlar kişiye ve zamana göre değişebilir."
+    "scope": "General estimate only for adults aged 18 and older with no special medical dietary requirements.",
+    "not_medical_advice": "Results are not medical advice or a dietary prescription. Actual needs vary by individual and over time."
   },
   "inputs": {
     "age_years": {
@@ -35,7 +35,7 @@
         "female",
         "male"
       ],
-      "description": "Mifflin-St Jeor denkleminin katsayısı için kullanılır. Kullanıcı bu seçimi yapmak istemezse kesin sayı üretmek yerine profesyonel değerlendirmeye yönlendirin."
+      "description": "Used for the Mifflin-St Jeor equation coefficient. If the user prefers not to select, refer to professional guidance rather than generating an arbitrary number."
     },
     "activity_level": {
       "type": "string",
@@ -94,17 +94,17 @@
       "status": "professional_guidance_required",
       "calculate_calories": false,
       "calculate_macro_gram_targets": false,
-      "message_tr": "18 yaş altındaysan büyüme ve gelişim devam ettiği için yetişkin kalori ve makro hesaplaması sana uygun değildir. Kişisel hedefleri ebeveyninle birlikte doktor veya çocuk-ergen diyetisyeniyle belirle."
+      "message": "Adult calorie and macro calculations are not suitable for individuals under 18 due to ongoing growth and development. Please determine personal targets with a parent and doctor or pediatric dietitian."
     },
     "medical_flags_nonempty": {
       "status": "professional_guidance_required",
       "calculate_calories": false,
       "calculate_macro_gram_targets": false,
-      "message_tr": "Belirttiğin sağlık veya fizyolojik durum nedeniyle otomatik hedef üretmek güvenli değil. Doktor veya diyetisyenle kişisel değerlendirme yap."
+      "message": "Due to the indicated health or physiological condition, automated target calculation is not recommended. Please seek individualized assessment from a doctor or registered dietitian."
     },
     "very_high_activity": {
       "status": "estimate_with_caution",
-      "message_tr": "Çok yüksek aktivite düzeyinde genel aktivite katsayıları hatalı tahmin verebilir. Spor diyetisyeni değerlendirmesi daha uygundur."
+      "message": "At very high activity levels, standard activity multipliers may yield inaccurate estimates. A consultation with a sports dietitian is recommended."
     }
   },
   "energy": {
@@ -128,7 +128,7 @@
     "round_to_nearest_kcal": 50,
     "no_automatic_extreme_deficit_or_surplus": true,
     "do_not_apply_activity_multiplier_twice": true,
-    "note": "Aktivite katsayıları yaklaşık başlangıç değerleridir. Günlük hareket ve egzersiz aynı aktivite düzeyinde birlikte değerlendirilmelidir."
+    "note": "Activity multipliers are approximate baseline values. Daily routine movement and scheduled workouts should be evaluated together."
   },
   "macros": {
     "kcal_per_gram": {
@@ -170,30 +170,30 @@
       "muscle_gain": 30
     },
     "calculation_order": [
-      "Protein gramını ilgili hedef aralığının orta noktasından hesapla.",
-      "Yağ gramını hedef kalorinin %30'u üzerinden hesapla.",
-      "Karbonhidratı kalan kaloriden hesapla.",
-      "Makro kalorilerinin toplamını hedef kaloriyle karşılaştır.",
-      "Karbonhidrat, yağ veya protein yüzdesi yetişkin AMDR aralıklarının dışındaysa sonucu normal hedef gibi sunma; profesyonel değerlendirmeye yönlendir."
+      "Calculate protein grams from the midpoint of the target range.",
+      "Calculate fat grams based on 30% of target calories.",
+      "Calculate carbohydrates from the remaining calories.",
+      "Compare the sum of macro calories to the target calorie total.",
+      "If the carbohydrate, fat, or protein percentage falls outside adult AMDR ranges, refer to professional guidance rather than presenting as a standard target."
     ],
     "round_grams_to_integer": true,
-    "note": "Bu oranlar yetişkinler için genel referanslardır; tıbbi durumlarda veya özel spor gereksinimlerinde kişiselleştirme gerekir."
+    "note": "These ratios are general references for adults; personalization is required for medical conditions or specific athletic demands."
   },
   "activity_definitions": {
-    "sedentary": "Çoğunlukla oturarak geçen gün; planlı egzersiz çok az.",
-    "light": "Hafif günlük hareket ve haftada yaklaşık 1-3 hafif egzersiz.",
-    "moderate": "Haftada yaklaşık 3-5 gün orta yoğunlukta egzersiz.",
-    "high": "Haftada yaklaşık 6-7 gün yoğun egzersiz veya hareketli iş.",
-    "very_high": "Çok yoğun antrenman ve/veya çok fiziksel iş."
+    "sedentary": "Mostly sitting throughout the day; little to no planned exercise.",
+    "light": "Light daily movement and approximately 1-3 light workouts per week.",
+    "moderate": "Moderate-intensity exercise approximately 3-5 days per week.",
+    "high": "Intense exercise approximately 6-7 days per week or active physical work.",
+    "very_high": "Very intense athletic training and/or heavy physical labor."
   },
   "goal_definitions": {
-    "maintain": "Tahmini enerji dengesini koruma.",
-    "fat_loss": "Yetişkinler için küçük ve ölçülü enerji açığına dayalı başlangıç tahmini.",
-    "muscle_gain": "Direnç antrenmanı ve yeterli toparlanmayla birlikte küçük enerji fazlası başlangıç tahmini."
+    "maintain": "Maintaining estimated energy balance.",
+    "fat_loss": "Initial baseline estimate based on a moderate, measured energy deficit.",
+    "muscle_gain": "Initial baseline estimate based on a small energy surplus combined with resistance training."
   },
   "result_fields": [
     "status",
-    "message_tr",
+    "message",
     "estimated_resting_energy_kcal",
     "estimated_maintenance_energy_kcal",
     "daily_calorie_target_kcal",

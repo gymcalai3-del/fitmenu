@@ -209,7 +209,11 @@ export function ProDailyDiary({ isPro, email, data, loading, error, saving, onSa
               <div className="text-right"><p className="text-2xl font-black tracking-tight text-[#b7ff2a]">{calorieTarget === null ? 'No target' : caloriesLogged > calorieTarget ? `${(caloriesLogged - calorieTarget).toLocaleString()} over` : `${remaining.toLocaleString()} kcal left`}</p><p className="mt-1 text-xs text-[#aeb7aa]">Daily target {calorieTarget?.toLocaleString() ?? 'not available'} kcal</p></div>
             </div>
             {profile.status === 'estimate' && <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#293029]" role="progressbar" aria-label="Daily calorie goal progress" aria-valuemin={0} aria-valuemax={calorieTarget ?? 0} aria-valuenow={Math.min(caloriesLogged, calorieTarget ?? 0)}><div className="h-full rounded-full bg-[#b7ff2a] transition-[width]" style={{ width: `${progress}%` }} /></div>}
-            <p className={`mt-3 rounded-xl border px-3 py-2 text-xs leading-5 ${profile.status === 'estimate' ? 'border-[#2d704c] bg-[#102219] text-[#d5f7e2]' : 'border-[#806b35] bg-[#251f12] text-[#ffe7a5]'}`} role="status">{profile.message_tr}{profile.caution_tr ? ` ${profile.caution_tr}` : ''}</p>
+            <p className={`mt-3 rounded-xl border px-3 py-2 text-xs leading-5 ${profile.status === 'estimate' ? 'border-[#2d704c] bg-[#102219] text-[#d5f7e2]' : 'border-[#806b35] bg-[#251f12] text-[#ffe7a5]'}`} role="status">
+              {profile.status === 'estimate'
+                ? 'Estimated daily energy and macronutrient targets calculated based on your personal profile and activity level.'
+                : 'Automated target calculation is unavailable for the selected health considerations. Please consult a registered healthcare provider or dietitian.'}
+            </p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-xs text-[#aeb7aa]">Protein</p><p className="mt-1 font-black">{Math.round(data?.totals.proteinG ?? 0)} / {profile.protein_g ?? '—'} g</p></div>
               <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-xs text-[#aeb7aa]">Carbs</p><p className="mt-1 font-black">{Math.round(data?.totals.carbsG ?? 0)} / {profile.carbohydrate_g ?? '—'} g</p></div>

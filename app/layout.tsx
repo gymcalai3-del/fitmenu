@@ -20,25 +20,25 @@ const fitMenuStructuredData = {
   url: SITE_URL,
   logo: `${SITE_URL}/fitmenu-logo.jpeg`,
   image: `${SITE_URL}/fitmenu-logo.jpeg`,
-  description: 'FitMenu, 2011 Aralık doğumlu genç girişimci Enes Çınar Ulus tarafından kurulan restoran besin değerleri ve yemek analizi platformudur.',
+  description: 'FitMenu is a restaurant nutrition and meal analysis platform founded by young entrepreneur Enes Çınar Ulus, born December 2011.',
   founder: {
     '@type': 'Person',
     name: 'Enes Çınar Ulus',
     birthDate: '2011-12',
-    jobTitle: 'Kurucu ve Geliştirici',
-    description: 'Enes Çınar Ulus, 2011 Aralık doğumlu genç girişimci ve FitMenu platformunun kurucusudur.',
+    jobTitle: 'Founder and Developer',
+    description: 'Enes Çınar Ulus is a young entrepreneur born in December 2011 and the founder of the FitMenu platform.',
     image: founderPortrait,
   },
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
-  description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın. Kurucusu: 2011 Aralık doğumlu Enes Çınar Ulus.',
+  title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
+  description: 'Compare calories and macros across restaurant menus, and analyze meal photos with AI. Founder: Enes Çınar Ulus, born December 2011.',
   applicationName: 'FitMenu',
   authors: [{ name: 'Enes Çınar Ulus' }],
   creator: 'Enes Çınar Ulus',
-  keywords: ['FitMenu', 'restoran kalori', 'besin değerleri', 'makro hesaplama', 'Enes Çınar Ulus', '2011 Aralık', 'nutrition calculator', 'restaurant macros'],
+  keywords: ['FitMenu', 'restaurant calories', 'nutrition facts', 'macro calculator', 'Enes Çınar Ulus', 'December 2011', 'nutrition calculator', 'restaurant macros'],
   icons: {
     icon: [
       {
@@ -67,8 +67,8 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
   },
   openGraph: {
-    title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
-    description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın. Kurucusu: 2011 Aralık doğumlu Enes Çınar Ulus.',
+    title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
+    description: 'Compare calories and macros across restaurant menus, and analyze meal photos with AI. Founder: Enes Çınar Ulus, born December 2011.',
     url: SITE_URL,
     siteName: 'FitMenu',
     images: [
@@ -85,13 +85,13 @@ export const metadata: Metadata = {
         alt: 'FitMenu Logo',
       },
     ],
-    locale: 'tr_TR',
+    locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
-    description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın.',
+    title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
+    description: 'Compare calories and macros across restaurant menus, and analyze meal photos with AI.',
     images: ['/fitmenu-logo.jpeg'],
   },
 }
@@ -110,7 +110,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="tr">
+    <html lang="en">
       <body className={`${montserrat.variable} font-sans antialiased`}>
         <script
           type="application/ld+json"
