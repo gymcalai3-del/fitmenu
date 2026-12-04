@@ -274,6 +274,7 @@ export function MealPhotoAnalyzer({
   const [error, setError] = useState('')
   const [accessPrompt, setAccessPrompt] = useState<'sign-in' | 'pro' | null>(null)
   const [statusMessage, setStatusMessage] = useState('')
+  const [remainingScans, setRemainingScans] = useState<number | null>(null)
   
   const isMountedRef = useRef(true)
   const cameraInputRef = useRef<HTMLInputElement>(null)
@@ -310,12 +311,16 @@ export function MealPhotoAnalyzer({
 
       if (!response.ok) {
         if (response.status === 401) setAccessPrompt('sign-in')
-        if (response.status === 403) setAccessPrompt('pro')
+        if (response.status === 429 || response.status === 403) setAccessPrompt('pro')
         throw new Error(data?.error ?? 'Fotoğraf analizi servisi yanıt vermedi. Lütfen tekrar deneyin.')
       }
 
       if (!data) {
         throw new Error('Analiz servisi boş yanıt döndürdü. Lütfen fotoğrafı tekrar yükleyin.')
+      }
+
+      if (typeof data.remaining === 'number') {
+        setRemainingScans(data.remaining)
       }
 
       const normalized = normalizeAnalysisResponse(data)
@@ -363,7 +368,6 @@ export function MealPhotoAnalyzer({
   function handlePhotoInputChange(event: ChangeEvent<HTMLInputElement>) {
     try {
       const file = event.target.files?.[0]
-      // Safely reset file input value using event.target without throwing
       if (event.target) {
         event.target.value = ''
       }
@@ -404,234 +408,247 @@ export function MealPhotoAnalyzer({
 
   return (
     <section id="photo-analysis" className="my-8 scroll-mt-6 rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 sm:p-7" aria-labelledby="photo-analysis-heading">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-[#247449]">
-          <Sparkles aria-hidden="true" className="size-5" />
-        </span>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">FitMenu Pro</p>
-          <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
-            Fotoğraftan Yemek ve Kalori Analizi
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#aeb7aa]">
-            Tabağınızın fotoğrafını çekin veya galerinizden yükleyin. Yapay zeka ile porsiyon, kalori, protein, karbonhidrat, yağ ve vitamin değerlerini saniyeler içinde hesaplayın.
-          </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-[#247449]">
+            <Sparkles aria-hidden="true" className="size-5" />
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Vision</span>
+              <span className="rounded-full border border-[#35412c] bg-[#151a16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4ff86]">
+                {isPro ? 'Pro: Günde 10 Hak' : 'Ücretsiz: Günde 1 Hak'}
+              </span>
+            </div>
+            <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
+              Fotoğraftan Yemek ve Kalori Analizi
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#aeb7aa]">
+              Tabağınızın fotoğrafını çekin veya yükleyin. Yapay zeka ile porsiyon, kalori, protein, karbonhidrat, yağ ve vitamin değerlerini saniyeler içinde hesaplayın.
+            </p>
+          </div>
         </div>
-      </div>
 
-      {!isPro ? (
-        <div className="mt-5 rounded-2xl border border-[#35412c] bg-[#0b0e0c] p-5 text-sm text-[#c5cec0]">
-          <p className="font-semibold text-[#f4f7f2]">FitMenu Pro ile öğünlerinizi fotoğrafla anında takip edin.</p>
-          <p className="mt-1 leading-6 text-[#aeb7aa]">
-            Yapay zeka destekli fotoğraf analizi yalnızca aktif Pro üyelerimize açıktır.
-          </p>
+        {!isPro && (
           <a
             href="#pricing"
-            className="mt-3 inline-flex min-h-10 items-center gap-2 font-bold text-[#b7ff2a] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#35412c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#b7ff2a] transition hover:bg-[#1a221c]"
           >
-            FitMenu Pro&apos;yu Keşfet <span aria-hidden="true">→</span>
+            <span>Günde 10 analiz için Pro&apos;ya geç</span>
+            <span aria-hidden="true">→</span>
           </a>
+        )}
+      </div>
+
+      <div className="mt-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
+            <Camera aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
+            <span className="min-w-0 flex-1">Fotoğraf Çek</span>
+            <input
+              ref={cameraInputRef}
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handlePhotoInputChange}
+              aria-label="Kamerayla yemek fotoğrafı çek"
+            />
+          </label>
+          <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
+            <ImagePlus aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
+            <span className="min-w-0 flex-1">Galeriden Seç</span>
+            <input
+              ref={galleryInputRef}
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoInputChange}
+              aria-label="Galeriden yemek fotoğrafı seç"
+            />
+          </label>
         </div>
-      ) : (
-        <div className="mt-5">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
-              <Camera aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-              <span className="min-w-0 flex-1">Fotoğraf Çek</span>
-              <input
-                ref={cameraInputRef}
-                className="sr-only"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handlePhotoInputChange}
-                aria-label="Kamerayla yemek fotoğrafı çek"
+
+        <p className="mt-2 text-xs leading-5 text-[#aeb7aa]">
+          {photo
+            ? `Fotoğraf hazır · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
+            : isPro
+            ? 'Pro üyeler için günde 10 yüksek çözünürlüklü fotoğraf analizi hakkı.'
+            : 'Ücretsiz planda günde 1 fotoğraf analizi hakkınız vardır. Pro ile günde 10 analiz yapabilirsiniz.'}
+        </p>
+
+        {photo && (
+          <div className="mt-4 grid gap-4 rounded-2xl border border-[#293029] bg-[#0d100e] p-4 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-start">
+            <div className="relative overflow-hidden rounded-xl border border-[#293029] bg-[#000000]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo.preview}
+                alt="Analiz edilen yemek fotoğrafı"
+                className="max-h-56 w-full object-contain"
               />
-            </label>
-            <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
-              <ImagePlus aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-              <span className="min-w-0 flex-1">Galeriden Seç</span>
-              <input
-                ref={galleryInputRef}
-                className="sr-only"
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoInputChange}
-                aria-label="Galeriden yemek fotoğrafı seç"
-              />
-            </label>
-          </div>
-
-          <p className="mt-2 text-xs leading-5 text-[#aeb7aa]">
-            {photo
-              ? `Fotoğraf hazır · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
-              : 'Yüksek çözünürlüklü fotoğraflar tarayıcınızda otomatik optimize edilir. Günde 10 analiz hakkınız vardır.'}
-          </p>
-
-          {photo && (
-            <div className="mt-4 grid gap-4 rounded-2xl border border-[#293029] bg-[#0d100e] p-4 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-start">
-              <div className="relative overflow-hidden rounded-xl border border-[#293029] bg-[#000000]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.preview}
-                  alt="Analiz edilen yemek fotoğrafı"
-                  className="max-h-56 w-full object-contain"
-                />
-              </div>
-              <div className="flex flex-col justify-between">
-                <div>
-                  <h4 className="text-sm font-bold text-[#f4f7f2]">Fotoğraf Durumu</h4>
-                  <p className="mt-1 text-xs leading-5 text-[#aeb7aa]">
-                    Görsel analizi yapay zeka modeline iletildi. Görseldeki porsiyon ve besin yoğunluğu tespit ediliyor.
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void analyzePhoto()}
-                    className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
-                  >
-                    {busy ? (
-                      <>
-                        <LoaderCircle className="mr-2 size-4 animate-spin" />
-                        <span>Analiz ediliyor…</span>
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="mr-2 size-4" />
-                        <span>Yeniden Analiz Et</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </div>
             </div>
-          )}
-
-          {error && (
-            <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">
-              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8e82]" />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-[#ffdeda]">Analiz Hatası</p>
-                <p className="mt-1 text-xs leading-5 text-[#ffc5be]">{error}</p>
-                {accessPrompt === 'sign-in' && (
-                  <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
-                    Giriş Yaparak Devam Et
-                  </a>
-                )}
-                {accessPrompt === 'pro' && (
-                  <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="#pricing">
-                    FitMenu Pro Planlarını İncele
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
-
-          {result && (
-            <div className="mt-5 rounded-2xl border border-[#35412c] bg-[#0b0e0c] p-4 sm:p-6" aria-live="polite">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#91a45c]">Tespit Edilen Öğün</p>
-                  <h3 className="mt-1 text-xl font-black text-[#f4f7f2]">{result.mealName}</h3>
-                </div>
-                <span className="rounded-full border border-[#566d33] bg-[#151a16] px-3 py-1 text-xs font-semibold text-[#d4ff86]">
-                  {result.confidence === 'high' ? 'Yüksek Güven' : result.confidence === 'low' ? 'Düşük Güven' : 'Orta Güven'}
-                </span>
-              </div>
-
-              {result.score !== null && (
-                <div className="mt-4 flex items-center gap-4 rounded-xl border border-[#566d33] bg-[#151a16] p-4">
-                  <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-[#247449]">
-                    <span className="text-2xl font-black leading-none">{result.score}</span>
-                    <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">/ 10</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#f4f7f2]">Öğün Kalite Skoru</p>
-                    <p className="mt-1 text-sm leading-5 text-[#aeb7aa]">{result.scoreNote}</p>
-                  </div>
-                </div>
-              )}
-
-              <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <MacroValue label="Kalori" value={result.calories} unit="kcal" />
-                <MacroValue label="Protein" value={result.proteinG} unit="g" />
-                <MacroValue label="Karbonhidrat" value={result.carbohydratesG} unit="g" />
-                <MacroValue label="Yağ" value={result.fatG} unit="g" />
-                <MacroValue label="Lif" value={result.fiberG} unit="g" />
-                <MacroValue label="Şeker" value={result.sugarG} unit="g" />
-                <MacroValue label="Sodyum" value={result.sodiumMg} unit="mg" />
-              </dl>
-
-              {result.vitamins && (
-                <div className="mt-4 border-t border-[#293029] pt-4">
-                  <h4 className="text-sm font-bold text-[#f4f7f2]">Tahmini Vitamin ve Mineraller (% Günlük Değer)</h4>
-                  <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {vitaminLabels.map(([key, label]) => {
-                      const vit = result.vitamins[key]
-                      return (
-                        <MacroValue
-                          key={key}
-                          label={label}
-                          value={vit?.amount}
-                          unit={vit?.unit || '% DV'}
-                        />
-                      )
-                    })}
-                  </dl>
-                </div>
-              )}
-
-              <div className="mt-4 rounded-xl border border-[#293029] bg-[#101310] p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b7ff2a]">
-                  {result.balance === 'balanced'
-                    ? 'Genel Olarak Dengeli'
-                    : result.balance === 'mixed'
-                    ? 'Kısmen Dengeli'
-                    : result.balance === 'less-balanced'
-                    ? 'Düşük Denge'
-                    : 'Belirsiz'}
+            <div className="flex flex-col justify-between">
+              <div>
+                <h4 className="text-sm font-bold text-[#f4f7f2]">Fotoğraf Durumu</h4>
+                <p className="mt-1 text-xs leading-5 text-[#aeb7aa]">
+                  Görsel analizi yapay zeka modeline iletildi. Görseldeki porsiyon ve besin yoğunluğu tespit ediliyor.
                 </p>
-                <p className="mt-1 text-sm leading-6 text-[#d8ded5]">{result.balanceNote}</p>
               </div>
-
-              {result.estimateNote && (
-                <p className="mt-3 text-xs leading-5 text-[#778176]">{result.estimateNote}</p>
-              )}
-
-              {result.calories !== null && onLogMeal && (
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <Button
-                    type="button"
-                    disabled={loggingResult}
-                    onClick={() => void logAnalyzedMeal()}
-                    className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
-                  >
-                    {loggingResult ? (
-                      <>
-                        <LoaderCircle className="mr-2 size-4 animate-spin" />
-                        <span>Ekleniyor…</span>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="mr-2 size-4" />
-                        <span>Bugünkü Günlüğe Ekle</span>
-                      </>
-                    )}
-                  </Button>
-                  {statusMessage && (
-                    <div className="flex items-center gap-2 text-sm font-medium text-[#d4ff86]">
-                      <CheckCircle2 className="size-4 text-[#b7ff2a]" />
-                      <span>{statusMessage}</span>
-                    </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void analyzePhoto()}
+                  className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
+                >
+                  {busy ? (
+                    <>
+                      <LoaderCircle className="mr-2 size-4 animate-spin" />
+                      <span>Analiz ediliyor…</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="mr-2 size-4" />
+                      <span>Yeniden Analiz Et</span>
+                    </>
                   )}
-                </div>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">
+            <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8e82]" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-[#ffdeda]">Analiz Bilgisi</p>
+              <p className="mt-1 text-xs leading-5 text-[#ffc5be]">{error}</p>
+              {accessPrompt === 'sign-in' && (
+                <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
+                  Giriş Yaparak Devam Et
+                </a>
+              )}
+              {accessPrompt === 'pro' && (
+                <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="#pricing">
+                  FitMenu Pro Planlarını İncele & Günde 10 Analiz Aç
+                </a>
               )}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+
+        {result && (
+          <div className="mt-5 rounded-2xl border border-[#35412c] bg-[#0b0e0c] p-4 sm:p-6" aria-live="polite">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#91a45c]">Tespit Edilen Öğün</p>
+                <h3 className="mt-1 text-xl font-black text-[#f4f7f2]">{result.mealName}</h3>
+              </div>
+              <span className="rounded-full border border-[#566d33] bg-[#151a16] px-3 py-1 text-xs font-semibold text-[#d4ff86]">
+                {result.confidence === 'high' ? 'Yüksek Güven' : result.confidence === 'low' ? 'Düşük Güven' : 'Orta Güven'}
+              </span>
+            </div>
+
+            {result.score !== null && (
+              <div className="mt-4 flex items-center gap-4 rounded-xl border border-[#566d33] bg-[#151a16] p-4">
+                <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-[#247449]">
+                  <span className="text-2xl font-black leading-none">{result.score}</span>
+                  <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">/ 10</span>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#f4f7f2]">Öğün Kalite Skoru</p>
+                  <p className="mt-1 text-sm leading-5 text-[#aeb7aa]">{result.scoreNote}</p>
+                </div>
+              </div>
+            )}
+
+            <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <MacroValue label="Kalori" value={result.calories} unit="kcal" />
+              <MacroValue label="Protein" value={result.proteinG} unit="g" />
+              <MacroValue label="Karbonhidrat" value={result.carbohydratesG} unit="g" />
+              <MacroValue label="Yağ" value={result.fatG} unit="g" />
+              <MacroValue label="Lif" value={result.fiberG} unit="g" />
+              <MacroValue label="Şeker" value={result.sugarG} unit="g" />
+              <MacroValue label="Sodyum" value={result.sodiumMg} unit="mg" />
+            </dl>
+
+            {result.vitamins && (
+              <div className="mt-4 border-t border-[#293029] pt-4">
+                <h4 className="text-sm font-bold text-[#f4f7f2]">Tahmini Vitamin ve Mineraller (% Günlük Değer)</h4>
+                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {vitaminLabels.map(([key, label]) => {
+                    const vit = result.vitamins[key]
+                    return (
+                      <MacroValue
+                        key={key}
+                        label={label}
+                        value={vit?.amount}
+                        unit={vit?.unit || '% DV'}
+                      />
+                    )
+                  })}
+                </dl>
+              </div>
+            )}
+
+            <div className="mt-4 rounded-xl border border-[#293029] bg-[#101310] p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b7ff2a]">
+                {result.balance === 'balanced'
+                  ? 'Genel Olarak Dengeli'
+                  : result.balance === 'mixed'
+                  ? 'Kısmen Dengeli'
+                  : result.balance === 'less-balanced'
+                  ? 'Düşük Denge'
+                  : 'Belirsiz'}
+              </p>
+              <p className="mt-1 text-sm leading-6 text-[#d8ded5]">{result.balanceNote}</p>
+            </div>
+
+            {result.estimateNote && (
+              <p className="mt-3 text-xs leading-5 text-[#778176]">{result.estimateNote}</p>
+            )}
+
+            {result.calories !== null && isPro && onLogMeal && (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  disabled={loggingResult}
+                  onClick={() => void logAnalyzedMeal()}
+                  className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
+                >
+                  {loggingResult ? (
+                    <>
+                      <LoaderCircle className="mr-2 size-4 animate-spin" />
+                      <span>Ekleniyor…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="mr-2 size-4" />
+                      <span>Bugünkü Günlüğe Ekle</span>
+                    </>
+                  )}
+                </Button>
+                {statusMessage && (
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#d4ff86]">
+                    <CheckCircle2 className="size-4 text-[#b7ff2a]" />
+                    <span>{statusMessage}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {result.calories !== null && !isPro && (
+              <div className="mt-4 rounded-xl border border-[#35412c] bg-[#151a16] p-4 text-xs text-[#aeb7aa]">
+                <p className="font-semibold text-[#f4f7f2]">Günlük öğün günlüğü takibi ve günde 10 fotoğraf analizi için FitMenu Pro&apos;ya katılın.</p>
+                <a href="#pricing" className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#b7ff2a] underline underline-offset-4">
+                  Pro Planlarını Keşfet →
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   )
 }

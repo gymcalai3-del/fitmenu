@@ -100,7 +100,7 @@ function normalizeVitamin(val: unknown): { amount: number | null; unit: string }
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Auth & Pro check
+    // 1. Auth & Pro check (Free users get 1 free analysis/day, Pro gets 10/day)
     let user = null
     let isPro = false
     let isAdmin = false
@@ -111,53 +111,68 @@ export async function POST(request: NextRequest) {
       isPro = access.isPro
       isAdmin = access.isAdmin
     } catch {
-      // If auth check fails, treat as unauthenticated
+      // Continue for guest/free usage
     }
 
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Fotoğraf analizi özelliğini kullanmak için lütfen giriş yapın.' },
-        { status: 401 },
-      )
-    }
-
-    if (!isPro && !isAdmin) {
-      return NextResponse.json(
-        { error: 'Fotoğraf analizi özelliği yalnızca FitMenu Pro üyelerine açıktır.' },
-        { status: 403 },
-      )
-    }
+    const maxDailyLimit = (isPro || isAdmin) ? 10 : 1
 
     // 2. Check and increment usage limits
     const admin = createAdminClient()
     const today = new Date().toISOString().slice(0, 10)
+    let currentCount = 0
 
-    try {
-      const { data: usage } = await admin
-        .from('pro_photo_analysis_usage')
-        .select('request_count')
-        .eq('user_id', user.id)
-        .eq('usage_date', today)
-        .maybeSingle()
+    if (user?.id) {
+      try {
+        const { data: usage } = await admin
+          .from('pro_photo_analysis_usage')
+          .select('request_count')
+          .eq('user_id', user.id)
+          .eq('usage_date', today)
+          .maybeSingle()
 
-      const currentCount = usage?.request_count ?? 0
-      if (currentCount >= 10 && !isAdmin) {
-        return NextResponse.json(
-          { error: 'Günlük 10 fotoğraf analizi limitinize ulaştınız. Yarın tekrar deneyebilirsiniz.' },
-          { status: 429 },
-        )
+        currentCount = usage?.request_count ?? 0
+      } catch (dbErr) {
+        console.warn('Could not read photo analysis usage:', dbErr)
       }
+    } else {
+      // For anonymous users, check cookie
+      const anonCookie = request.cookies.get('fitmenu_free_analysis_date')?.value
+      if (anonCookie === today) {
+        currentCount = 1
+      }
+    }
 
-      await admin.from('pro_photo_analysis_usage').upsert(
+    if (currentCount >= maxDailyLimit && !isAdmin) {
+      const errorMessage = isPro
+        ? 'Günlük 10 fotoğraf analizi limitinize ulaştınız. Yarın tekrar deneyebilirsiniz.'
+        : 'Günde 1 ücretsiz fotoğraf analizi hakkınızı kullandınız. Günde 10 analiz ve sınırsız beslenme günlüğü için FitMenu Pro\'ya geçebilirsiniz.'
+
+      return NextResponse.json(
         {
-          user_id: user.id,
-          usage_date: today,
-          request_count: currentCount + 1,
+          error: errorMessage,
+          isLimitReached: true,
+          isPro,
+          dailyLimit: maxDailyLimit,
+          remaining: 0,
         },
-        { onConflict: 'user_id,usage_date' },
+        { status: 429 },
       )
-    } catch (dbErr) {
-      console.warn('Could not record photo analysis usage in db:', dbErr)
+    }
+
+    // Record usage
+    if (user?.id) {
+      try {
+        await admin.from('pro_photo_analysis_usage').upsert(
+          {
+            user_id: user.id,
+            usage_date: today,
+            request_count: currentCount + 1,
+          },
+          { onConflict: 'user_id,usage_date' },
+        )
+      } catch (dbErr) {
+        console.warn('Could not record photo analysis usage in db:', dbErr)
+      }
     }
 
     // 3. Parse and validate request body
@@ -315,11 +330,25 @@ export async function POST(request: NextRequest) {
       estimateNote: String(parsedResult.estimateNote || (targetLanguage === 'Turkish' ? 'Görsel detaylara dayalı yaklaşımdır; gizli yağ ve porsiyon farkı oluşabilir.' : 'Estimate based on visual cues; hidden oils and exact portions may vary.')),
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       analysis,
+      isPro,
+      dailyLimit: maxDailyLimit,
+      remaining: Math.max(0, maxDailyLimit - (currentCount + 1)),
       ...analysis,
     })
+
+    // If anonymous, set cookie for 24h
+    if (!user?.id) {
+      response.cookies.set('fitmenu_free_analysis_date', today, {
+        path: '/',
+        maxAge: 60 * 60 * 24,
+        sameSite: 'lax',
+      })
+    }
+
+    return response
   } catch (error) {
     console.error('Unhandled photo-analysis error:', error)
     return NextResponse.json(
