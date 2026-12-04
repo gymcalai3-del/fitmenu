@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
       if (todayCount >= 10 && !isAdmin) {
         return NextResponse.json(
           {
-            error: 'Günlük 10 fotoğraf analizi sınırınıza ulaştınız. Yarın tekrar deneyebilirsiniz.',
+            error: 'You have reached your daily limit of 10 photo analyses. You can try again tomorrow.',
             isLimitReached: true,
             isPro: true,
             limit: 10,
@@ -229,7 +229,7 @@ export async function POST(request: NextRequest) {
       if (freeCountInLast7Days >= 1) {
         return NextResponse.json(
           {
-            error: 'Haftalık 1 ücretsiz fotoğraf analiz hakkınızı kullandınız. Günde 10 analiz ve sınırsız günlük takibi için FitMenu Pro\'ya geçin.',
+            error: 'You have used your 1 free weekly photo analysis. Upgrade to FitMenu Pro for 10 scans per day and unlimited daily diary tracking.',
             isLimitReached: true,
             isPro: false,
             limit: 1,
@@ -271,7 +271,7 @@ export async function POST(request: NextRequest) {
       body = await request.json()
     } catch {
       return NextResponse.json(
-        { error: 'Geçersiz istek gövdesi.' },
+        { error: 'Invalid request body.' },
         { status: 400 },
       )
     }
@@ -281,7 +281,7 @@ export async function POST(request: NextRequest) {
     if (!mimeType || !ALLOWED_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
         {
-          error: 'Desteklenmeyen fotoğraf formatı. Lütfen JPEG, PNG veya WebP seçin.',
+          error: 'Unsupported photo format. Please select JPEG, PNG, or WebP.',
         },
         { status: 400 },
       )
@@ -289,7 +289,7 @@ export async function POST(request: NextRequest) {
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       return NextResponse.json(
-        { error: 'Görsel verisi bulunamadı.' },
+        { error: 'No image data found.' },
         { status: 400 },
       )
     }
@@ -297,14 +297,13 @@ export async function POST(request: NextRequest) {
     const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
     if (!cleanBase64) {
       return NextResponse.json(
-        { error: 'Görsel verisi boş.' },
+        { error: 'Image data is empty.' },
         { status: 400 },
       )
     }
 
-    // Determine target language (default to Turkish for TR users)
-    const acceptLang = request.headers.get('accept-language') || ''
-    const isTurkish = (locale && locale.toLowerCase().startsWith('tr')) || acceptLang.includes('tr') || !locale
+    // Determine target language (defaults to English)
+    const isTurkish = Boolean(locale && locale.toLowerCase().startsWith('tr'))
     const targetLanguage = isTurkish ? 'Turkish' : 'English'
     const systemPrompt = buildSystemPrompt(targetLanguage)
 
@@ -535,7 +534,7 @@ export async function POST(request: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : 'Fotoğraf işlenirken beklenmeyen bir hata oluştu.',
+            : 'An unexpected error occurred while processing the photo.',
       },
       { status: 500 },
     )

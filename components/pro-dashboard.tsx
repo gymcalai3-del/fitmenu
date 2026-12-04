@@ -5,6 +5,7 @@ import useSWR from 'swr'
 
 import { AccountControls } from '@/components/account-controls'
 import { ArrowLeft, Check, Crown, LoaderCircle, Sparkles } from 'lucide-react'
+import { MealPhotoAnalyzer } from '@/components/meal-photo-analyzer'
 
 type ProAccessResponse = { isPro: boolean; isAdmin: boolean }
 
@@ -85,6 +86,7 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
                 </article>
               ))}
             </div>
+            <MealPhotoAnalyzer isPro={true} />
           </>
         )}
       </section>
