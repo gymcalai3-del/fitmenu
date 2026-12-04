@@ -417,7 +417,7 @@ export function MealPhotoAnalyzer({
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Vision</span>
               <span className="rounded-full border border-[#35412c] bg-[#151a16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4ff86]">
-                {isPro ? 'Pro: Günde 10 Hak' : 'Ücretsiz: Günde 1 Hak'}
+                {isPro ? 'Pro: Günde 10 Hak' : 'Ücretsiz: Haftada 1 Hak'}
               </span>
             </div>
             <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
@@ -474,7 +474,7 @@ export function MealPhotoAnalyzer({
             ? `Fotoğraf hazır · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
             : isPro
             ? 'Pro üyeler için günde 10 yüksek çözünürlüklü fotoğraf analizi hakkı.'
-            : 'Ücretsiz planda günde 1 fotoğraf analizi hakkınız vardır. Pro ile günde 10 analiz yapabilirsiniz.'}
+            : 'Ücretsiz planda haftada 1 fotoğraf analizi hakkınız vardır. Pro ile günde 10 analiz yapabilirsiniz.'}
         </p>
 
         {photo && (
