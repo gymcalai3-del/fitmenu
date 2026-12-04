@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic'
 interface PhotoAnalysisRequest {
   mimeType: string
   imageBase64: string
+  locale?: string
 }
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -17,26 +18,32 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/heif',
 ])
 
-const SYSTEM_PROMPT = `Sen uzman bir diyetisyen ve besin analizi asistanısın.
-Kullanıcının gönderdiği yemek fotoğrafını inceleyerek porsiyon miktarını ve içerikleri tahmin et.
-Yanıtını yalnızca geçerli bir JSON objesi olarak üret. Markdown formatı (\`\`\`json) KULLANMA, yalnızca saf JSON döndür.
-Tüm açıklama ve metin alanlarını (mealName, scoreNote, balance, balanceNote, estimateNote) Türkçe yaz.
-Görseldeki yemek net değilse veya yemek içermiyorsa bunu estimateNote içinde belirt ve confidence değerini 'low' yap.
+function buildSystemPrompt(targetLanguage: string) {
+  const isTr = targetLanguage.toLowerCase().startsWith('tr')
+  const langInstruction = isTr
+    ? 'Tüm açıklama ve metin alanlarını (mealName, scoreNote, balance, balanceNote, estimateNote) akıcı, profesyonel ve doğal Türkçe yaz.'
+    : `Write all descriptive text fields (mealName, scoreNote, balance, balanceNote, estimateNote) in natural, highly accurate, professional ${targetLanguage} using standard culinary and nutrition terminology.`
 
-JSON Şeması:
+  return `You are an expert sports nutritionist and food analysis assistant.
+Analyze the provided meal photo carefully, estimate portions, ingredients, calories, macros, vitamins, and overall nutritional balance.
+You MUST output strictly valid JSON matching the schema below. Do NOT use markdown code blocks (\`\`\`json). Output raw JSON only.
+${langInstruction}
+If the photo is unclear, blurry, or not a meal, indicate this in estimateNote and set confidence to 'low'.
+
+JSON Schema:
 {
-  "mealName": "Yemeğin kısa adı",
-  "score": 8, // 1-10 arası genel besin değeri ve denge skoru
-  "scoreNote": "Puanın kısa gerekçesi",
-  "calories": 450, // Toplam tahmini kalori (kcal)
-  "proteinG": 30, // Tahmini protein (gram)
-  "carbohydratesG": 45, // Tahmini karbonhidrat (gram)
-  "fatG": 15, // Tahmini yağ (gram)
-  "fiberG": 6, // Tahmini lif (gram)
-  "sugarG": 4, // Tahmini şeker (gram)
-  "sodiumMg": 550, // Tahmini sodyum (mg)
+  "mealName": "Short descriptive meal title",
+  "score": 8, // Nutritional score from 1-10
+  "scoreNote": "Brief scientific justification for the score",
+  "calories": 450, // Total estimated calories (kcal)
+  "proteinG": 30, // Estimated protein (grams)
+  "carbohydratesG": 45, // Estimated carbohydrates (grams)
+  "fatG": 15, // Estimated fat (grams)
+  "fiberG": 6, // Estimated fiber (grams)
+  "sugarG": 4, // Estimated sugar (grams)
+  "sodiumMg": 550, // Estimated sodium (mg)
   "vitamins": {
-    "vitaminA": 25, // % DV (Günlük değer yüzdesi)
+    "vitaminA": 25, // % Daily Value
     "vitaminC": 40,
     "vitaminD": 10,
     "vitaminE": 15,
@@ -45,10 +52,11 @@ JSON Şeması:
     "folate": 20
   },
   "balance": "balanced", // 'balanced' | 'mixed' | 'less-balanced' | 'uncertain'
-  "balanceNote": "Öğün dengesi hakkında kısa özet",
+  "balanceNote": "Short concise summary of meal macro & micronutrient balance",
   "confidence": "high", // 'low' | 'medium' | 'high'
-  "estimateNote": "Porsiyon veya görsel netliği notu"
+  "estimateNote": "Note on portion size or visual clarity"
 }`
+}
 
 function normalizeConfidence(val: unknown): 'low' | 'medium' | 'high' {
   if (typeof val === 'string') {
@@ -163,7 +171,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { mimeType, imageBase64 } = body
+    const { mimeType, imageBase64, locale } = body
 
     if (!mimeType || !ALLOWED_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
@@ -197,12 +205,18 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 4. Call Gemini API
+    // Determine target language (from client locale, or Accept-Language header)
+    const acceptLang = request.headers.get('accept-language') || 'tr'
+    const targetLanguage = locale || (acceptLang.startsWith('tr') ? 'Turkish' : 'English')
+    const systemPrompt = buildSystemPrompt(targetLanguage)
+
+    // 4. Call Gemini API with official vision models
     const modelsToTry = [
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest',
-      'gemini-3-flash-preview',
-      'gemini-3.5-flash',
+      'gemini-2.5-flash',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-pro',
+      'gemini-2.5-flash-lite',
       'gemini-flash-latest',
     ]
 
@@ -227,7 +241,7 @@ export async function POST(request: NextRequest) {
                     },
                   },
                   {
-                    text: `${SYSTEM_PROMPT}\n\nBu yemek fotoğrafını dikkatle analiz et ve yalnızca yukarıdaki JSON formatında yanıt ver.`,
+                    text: `${systemPrompt}\n\nAnalyze this food image accurately and return the JSON response now.`,
                   },
                 ],
               },
@@ -284,9 +298,9 @@ export async function POST(request: NextRequest) {
     const score = Number.isFinite(rawScore) ? Math.min(10, Math.max(1, Math.round(rawScore > 10 ? rawScore / 10 : rawScore))) : 7
 
     const analysis = {
-      mealName: String(parsedResult.mealName || 'Tahmini Öğün'),
+      mealName: String(parsedResult.mealName || (targetLanguage === 'Turkish' ? 'Tahmini Öğün' : 'Estimated Meal')),
       score,
-      scoreNote: String(parsedResult.scoreNote || 'Dengeli ve besleyici bir öğün profili.'),
+      scoreNote: String(parsedResult.scoreNote || (targetLanguage === 'Turkish' ? 'Dengeli ve besleyici bir öğün profili.' : 'Balanced and nutritious meal profile.')),
       calories: parsedResult.calories !== null && parsedResult.calories !== undefined ? Math.round(Number(parsedResult.calories) || 0) : null,
       proteinG: parsedResult.proteinG !== null && parsedResult.proteinG !== undefined ? Math.round(Number(parsedResult.proteinG) || 0) : null,
       carbohydratesG: parsedResult.carbohydratesG !== null && parsedResult.carbohydratesG !== undefined ? Math.round(Number(parsedResult.carbohydratesG) || 0) : null,
@@ -296,9 +310,9 @@ export async function POST(request: NextRequest) {
       sodiumMg: parsedResult.sodiumMg !== null && parsedResult.sodiumMg !== undefined ? Math.round(Number(parsedResult.sodiumMg) || 0) : null,
       vitamins,
       balance: normalizeBalance(parsedResult.balance),
-      balanceNote: String(parsedResult.balanceNote || 'Protein, karbonhidrat ve lif dengesi içerir.'),
+      balanceNote: String(parsedResult.balanceNote || (targetLanguage === 'Turkish' ? 'Protein, karbonhidrat ve lif dengesi içerir.' : 'Contains protein, carbohydrate and fiber balance.')),
       confidence: normalizeConfidence(parsedResult.confidence),
-      estimateNote: String(parsedResult.estimateNote || 'Görsel detaylara dayalı yaklaşımdır; gizli yağ ve porsiyon farkı oluşabilir.'),
+      estimateNote: String(parsedResult.estimateNote || (targetLanguage === 'Turkish' ? 'Görsel detaylara dayalı yaklaşımdır; gizli yağ ve porsiyon farkı oluşabilir.' : 'Estimate based on visual cues; hidden oils and exact portions may vary.')),
     }
 
     return NextResponse.json({

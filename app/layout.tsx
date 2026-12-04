@@ -1,17 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/site'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const montserrat = Montserrat({
   subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+  variable: '--font-montserrat',
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  display: 'swap',
 })
 
 const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/60-Y1B6jK58TY0x2yHJOEvztRNNvs8qi3.jpeg'
@@ -38,7 +35,7 @@ export const metadata: Metadata = {
   applicationName: 'FitMenu',
   authors: [{ name: 'Enes Çınar Ulus' }],
   creator: 'Enes Çınar Ulus',
-  keywords: ['FitMenu', 'restoran kalori', 'besin değerleri', 'makro hesaplama', 'Enes Çınar Ulus', '2011 Aralık'],
+  keywords: ['FitMenu', 'restoran kalori', 'besin değerleri', 'makro hesaplama', 'Enes Çınar Ulus', '2011 Aralık', 'nutrition calculator', 'restaurant macros'],
   icons: {
     icon: [
       {
@@ -73,7 +70,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className={`${montserrat.variable} font-sans antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(fitMenuStructuredData).replace(/</g, '\\u003c') }}
