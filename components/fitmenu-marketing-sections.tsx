@@ -1,12 +1,8 @@
-import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowRight, Check, Sparkles, Award, Code, Lightbulb, Compass, MessageSquare } from 'lucide-react'
+import { ArrowRight, Check, Sparkles } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
 import { archiveMenuItemCount } from '@/lib/archive-menu-data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-
-const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/60-Y1B6jK58TY0x2yHJOEvztRNNvs8qi3.jpeg'
 
 const featureRows = [
   { feature: 'Restaurant menus, calories, and basic macros', free: 'Browse free', pro: 'Browse free' },
@@ -17,145 +13,42 @@ const featureRows = [
 
 export function FitMenuHero() {
   return (
-    <section id="top" className="grid gap-8 pb-12 pt-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12 lg:pb-16 lg:pt-10">
-      <div className="py-2 sm:py-4 space-y-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#2b3927] bg-[#121811] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#b7ff2a]">
-          <Sparkles aria-hidden="true" className="size-3.5" />
-          <span>Akıllı Beslenme Platformu</span>
-        </div>
-
-        <h1 className="font-heading max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-6xl lg:text-6xl text-white">
-          Hedefine uygun yemeği <span className="font-light text-[#b7ff2a]">kolayca keşfet.</span>
-        </h1>
-
-        <p className="max-w-xl text-base font-normal leading-relaxed text-[#aebda9] sm:text-lg">
-          Restoran menülerindeki kalori ve makroları ücretsiz karşılaştırın. FitMenu Pro ile yemek fotoğrafından anında yapay zeka kalori analizi yapın ve günlük hedeflerinizi yönetin.
+    <section id="top" className="grid gap-7 pb-10 pt-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
+      <div className="py-2 sm:py-5">
+        <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#b7ff2a]">
+          <Sparkles aria-hidden="true" className="size-3.5" /> Eat smarter, wherever you are
         </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <a
-            href="#menu"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#b7ff2a] px-6 text-sm font-bold text-[#0A0A0A] transition duration-300 hover:scale-[1.02] hover:bg-[#cbfb59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
-            style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-          >
-            Menüleri İncele <ArrowRight aria-hidden="true" className="size-4" />
-          </a>
-          <Link
-            href="/about"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/[0.1] bg-[#121612] px-5 text-sm font-semibold text-[#e1e9df] transition duration-300 hover:border-[#b7ff2a]/40 hover:text-white"
-            style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-          >
-            Kurucumuz & Hikayemiz
-          </Link>
+        <h1 className="max-w-2xl text-[2.75rem] font-black leading-[0.98] tracking-[-0.07em] sm:text-6xl lg:text-7xl">
+          Find food that fits <span className="text-[#b7ff2a]">your goals.</span>
+        </h1>
+        <p className="mt-5 max-w-xl text-base leading-7 text-[#b5c0b4] sm:text-lg">
+          Browse restaurant calories and basic macros for free. FitMenu Pro adds a daily food diary, personalized calorie and macro estimates, advanced menu nutrition, and meal photo estimates.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[#d6dfd2]">
+          <span className="rounded-full border border-[#303a2c] bg-[#111412] px-3 py-2">{String(archiveMenuItemCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} menu items to explore</span>
         </div>
-
-        <div className="flex flex-wrap gap-2 text-xs text-[#8c9c89]">
-          <span className="rounded-full border border-white/[0.06] bg-[#121711] px-3.5 py-1.5">
-            {String(archiveMenuItemCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}+ restoran menüsü
-          </span>
-          <span className="rounded-full border border-white/[0.06] bg-[#121711] px-3.5 py-1.5">
-            Fotoğraftan AI Analiz
-          </span>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="#menu" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-black text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0a] focus-visible:ring-[#b7ff2a]">
+            Find a meal <ArrowRight aria-hidden="true" data-icon="inline-end" />
+          </a>
         </div>
       </div>
 
-      <div className="luxury-card relative overflow-hidden p-6 sm:p-8 lg:p-10 shadow-[0_32px_100px_rgba(0,0,0,0.5)]">
-        <div className="absolute -right-20 -top-20 size-72 rounded-full bg-[#b7ff2a]/[0.05] blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="relative space-y-6">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">
-              Şeffaf Besin Değerleri
-            </p>
-            <span className="rounded-full border border-[#2e3e29] bg-[#151e13] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#b7ff2a]">
-              Ücretsiz Keşif
-            </span>
-          </div>
-
-          <article className="rounded-2xl border border-white/[0.06] bg-[#0A0A0A]/80 p-5 sm:p-6 backdrop-blur-sm">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8e9f89]">Beslenme Özeti</p>
-            <h2 className="mt-2 font-heading text-2xl font-black tracking-[-0.03em] text-white sm:text-3xl">
-              Kalori & Makro Karşılaştırma
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#9fb09c]">
-              Binlerce restoran tabağının kalori, protein, karbonhidrat ve yağ değerlerini saniyeler içinde karşılaştırın.
-            </p>
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl border border-white/[0.06] bg-[#121712] p-3">
-                <p className="text-[10px] uppercase tracking-wider text-[#7e8e7c]">Kalori</p>
-                <p className="mt-1 font-heading text-xs font-bold text-white">Anında Gör</p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#121712] p-3">
-                <p className="text-[10px] uppercase tracking-wider text-[#7e8e7c]">Makrolar</p>
-                <p className="mt-1 font-heading text-xs font-bold text-white">Net Dağılım</p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#121712] p-3">
-                <p className="text-[10px] uppercase tracking-wider text-[#7e8e7c]">Restoran</p>
-                <p className="mt-1 font-heading text-xs font-bold text-white">Geniş Arşiv</p>
-              </div>
+      <div className="relative overflow-hidden rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:p-9">
+        <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[#b7ff2a]/[0.06] blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d4ff86]">Menu nutrition, at a glance</p><span className="rounded-full border border-[#35412c] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#b7ff2a]">Free to explore</span></div>
+          <article className="rounded-2xl border border-[#293029] bg-[#0b0e0c] p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#91a45c]">Your shortlist</p>
+            <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Find the meal that fits.</h2>
+            <p className="mt-2 max-w-md text-sm leading-6 text-[#aeb7aa]">Compare calories, protein, carbs, fat and published nutrition details across thousands of restaurant menu items.</p>
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Calories</p><p className="mt-1 text-sm font-black">Browse free</p></div>
+              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Macros</p><p className="mt-1 text-sm font-black">Compare free</p></div>
+              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Restaurant</p><p className="mt-1 text-sm font-black">Choose yours</p></div>
             </div>
           </article>
-
-          <div className="flex items-center gap-3.5 rounded-2xl border border-[#2b3a27] bg-[#141d13]/70 p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#b7ff2a]/15 font-heading text-sm font-extrabold text-[#b7ff2a]">
-              AI
-            </span>
-            <p className="text-xs sm:text-sm font-medium leading-relaxed text-[#d1ded0]">
-              Fotoğraf yükleyin, FitMenu AI öğününüzün kalori ve vitamin değerlerini anında çıkarsın.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function FitMenuFounderBanner() {
-  return (
-    <section className="my-14 rounded-[2rem] border border-[#243120] bg-gradient-to-br from-[#0e140d] via-[#111710] to-[#0A0A0A] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] sm:p-10">
-      <div className="grid items-center gap-8 lg:grid-cols-[220px_1fr] lg:gap-10">
-        <div className="flex flex-col items-center text-center">
-          <div className="relative size-40 overflow-hidden rounded-2xl border-2 border-[#33462b] bg-[#151d13] shadow-md">
-            <Image
-              src={founderPortrait}
-              alt="Enes Çınar Ulus - FitMenu Kurucusu"
-              fill
-              className="object-cover object-top"
-              sizes="160px"
-            />
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 rounded-full border border-[#2a3a25] bg-[#141d13] px-3 py-1 text-[11px] font-bold text-[#b7ff2a]">
-            <Award className="size-3" />
-            <span>Kurucu</span>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="space-y-1">
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#8e9f89]">
-              FitMenu Arkasındaki Hikaye
-            </p>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-white">
-              ENES ÇINAR ULUS
-            </h2>
-          </div>
-
-          <div className="rounded-2xl border border-[#2b3d26] bg-[#141c12] p-5 shadow-inner">
-            <p className="text-base sm:text-lg font-medium leading-relaxed text-white">
-              &ldquo;15 yaşındaki genç girişimci <strong className="text-[#b7ff2a] font-bold">ENES ÇINAR ULUS</strong> yapmıştır, yıllardır yazılım ve internetten para kazanma şekline uğraşmış, deneme yanılma ile büyük bir tecrübe edinmiştir.&rdquo;
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <p className="text-xs sm:text-sm text-[#9eb09b] max-w-xl">
-              Yapay zeka ve restoran menülerini bir araya getiren FitMenu hakkında daha fazla bilgi almak için hakkımızda sayfasını ziyaret edebilir veya AI asistanımıza sorularınızı iletebilirsiniz.
-            </p>
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#b7ff2a] px-4 py-2 text-xs font-bold text-[#0A0A0A] transition hover:bg-[#cbfb59]"
-            >
-              Hakkında Detayları <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-[#35412c] bg-[#151a16] p-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b7ff2a]/10 text-sm font-black text-[#b7ff2a]">22k</span><p className="text-sm font-semibold leading-5 text-[#d8ded5]">Menu meals and published nutrition data, ready to browse for free.</p></div>
         </div>
       </div>
     </section>
@@ -164,82 +57,102 @@ export function FitMenuFounderBanner() {
 
 export function FitMenuPricing() {
   return (
-    <section id="pricing" className="my-14 scroll-mt-6 rounded-[2rem] border border-white/[0.08] bg-[#0F140E] p-6 text-white shadow-2xl sm:p-10" aria-labelledby="pricing-heading">
-      <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-end sm:justify-between">
+    <section id="pricing" className="my-10 scroll-mt-6 rounded-[1.75rem] bg-[#f7f8f5] p-5 text-[#111312] shadow-xl shadow-black/10 sm:p-8 lg:p-10" aria-labelledby="pricing-heading">
+      <div className="flex flex-col gap-5 border-b border-[#daddd6] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-[#b7ff2a]">
-            Üyelik Planları
-          </p>
-          <h2 id="pricing-heading" className="mt-2 font-heading text-3xl font-black tracking-[-0.03em] sm:text-4xl text-white">
-            Ücretsiz Başlayın. Pro ile Güçlendirin.
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#9cb099]">
-            Ücretsiz planda restoran menüleri ve temel makrolar her zaman elinizin altında. Pro ile fotoğraf analizi, detaylı vitaminler ve günlük takip kilidini açın.
-          </p>
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#526d23]">Your next better choice starts here</p>
+          <h2 id="pricing-heading" className="mt-2 text-3xl font-black tracking-[-0.055em] sm:text-4xl">Start free. Get more from every meal with Pro.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#555c54]">Free includes restaurant menus, calories and basic macros. Pro unlocks advanced nutrition, daily tracking, personalized targets and photo estimates.</p>
         </div>
-        <Link
-          href="/pro"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#b7ff2a] underline decoration-[#4c6629] underline-offset-4 transition hover:text-[#d4ff86] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
-        >
-          Pro Paneli <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        <a href="/pro" className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-bold text-[#344b12] underline decoration-[#a6bd75] underline-offset-4 transition hover:text-[#111312] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#577c18]">
+          Pro dashboard <ArrowRight aria-hidden="true" data-icon="inline-end" />
+        </a>
       </div>
 
-      <ul className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
+      <ul className="mt-6 grid items-stretch gap-4 lg:grid-cols-3">
         <li className="list-none h-full flex flex-col">
-          <Card className="luxury-card relative flex h-full flex-col justify-between p-6 sm:p-7 text-white shadow-sm border border-white/[0.08] bg-[#121712]">
+          <Card className="relative flex h-full flex-col justify-between rounded-2xl border border-[#daddd6] dark:border-border bg-white dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-sm">
             <CardHeader className="p-0">
               <div className="flex flex-col gap-3 self-stretch">
-                <span className="font-heading text-xs font-bold uppercase tracking-[0.15em] text-[#8e9f89]">
+                <span className="text-xs font-black uppercase tracking-[0.15em] text-[#60685d] dark:text-muted-foreground">
                   FitMenu Free
                 </span>
-                <CardTitle className="font-heading text-2xl font-bold tracking-tight text-white">
-                  Her Zaman Ücretsiz
+                <CardTitle className="text-2xl font-black tracking-tight text-[#17251c] dark:text-foreground">
+                  Free forever
                 </CardTitle>
-                <CardDescription className="text-sm font-normal text-[#9eb09a]">
-                  Menü aramak ve kalori değerlerini karşılaştırmak için abonelik gerekmez.
+                <CardDescription className="text-sm font-normal text-[#555c54] dark:text-muted-foreground">
+                  Everything you need to find a meal that fits—without a subscription.
                 </CardDescription>
               </div>
             </CardHeader>
 
             <CardContent className="flex flex-col flex-1 gap-5 p-0 mt-6">
               <div className="flex items-baseline gap-1">
-                <span className="font-heading text-4xl sm:text-5xl font-black text-white tracking-[-0.03em]">
+                <span className="text-4xl sm:text-5xl font-black text-[#17251c] dark:text-foreground tracking-[-0.06em]">
                   $0
                 </span>
-                <span className="text-[#8e9f89] text-sm font-medium">
-                  / sonsuza kadar
+                <span className="text-muted-foreground text-sm font-semibold">
+                  / forever
                 </span>
               </div>
 
-              <div className="rounded-xl border border-white/[0.06] bg-[#151c14] px-3.5 py-2.5 text-xs leading-5 text-[#a8b8a5]">
-                <p className="font-medium">Kredi kartı gerekmez. Anında arama ve menü karşılaştırma.</p>
+              <div className="rounded-xl border border-transparent bg-[#f7f8f5] dark:bg-muted/30 px-3 py-2 text-xs leading-5 text-[#555c54] dark:text-muted-foreground">
+                <p className="font-medium">No credit card required. Free search & menu browsing.</p>
               </div>
 
-              <Separator className="bg-white/[0.08] my-1" />
+              <Separator className="bg-[#daddd6] dark:bg-border my-1" />
 
-              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#b4c4b1]">
+              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#363c35] dark:text-muted-foreground">
                 {featureRows.filter((row) => row.free !== '—').map((row) => (
                   <li key={row.feature} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#273820] text-[#b7ff2a] border border-[#3e5633]">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white">
                       <Check className="size-2.5" strokeWidth={3.5} />
                     </span>
-                    <span className="leading-snug">{row.feature}</span>
+                    <span className="leading-snug">{row.feature}: <strong>{row.free}</strong></span>
                   </li>
                 ))}
               </ul>
 
               <a
                 href="#menu"
-                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#161e14] text-white hover:border-[#b7ff2a]/40 hover:bg-[#1a2417] text-sm font-bold transition duration-300"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#c9d0c4] bg-[#f7f8f5] dark:bg-muted/40 text-[#17251c] dark:text-foreground hover:bg-[#eaece5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] text-sm font-black transition"
               >
-                Menüleri İncele <ArrowRight className="size-4" />
+                Browse menu free <ArrowRight className="size-4" />
               </a>
             </CardContent>
           </Card>
         </li>
         <FitMenuPricingPlans />
       </ul>
+
+      <div className="hidden">
+        <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+          <caption className="sr-only">Features available in FitMenu Free and Pro plans</caption>
+          <thead>
+            <tr className="border-b-2 border-[#cdd2c8] text-xs font-black uppercase tracking-[0.12em] text-[#50574e]">
+              <th scope="col" className="w-[55%] px-3 py-4">Feature</th>
+              <th scope="col" className="px-3 py-4">Free</th>
+              <th scope="col" className="px-3 py-4 text-[#344b12]">FitMenu Pro <span className="ml-1 normal-case tracking-normal">$5.99/mo or $34.99/yr</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {featureRows.map((row) => (
+              <tr key={row.feature} className="border-b border-[#daddd6] last:border-b-0">
+                <th scope="row" className="px-3 py-4 font-semibold text-[#21251f]">{row.feature}</th>
+                <td className="px-3 py-4 text-[#555c54]">{row.free === '—' ? <span aria-label="Available with FitMenu Pro">—</span> : row.free}</td>
+                <td className="px-3 py-4 font-semibold text-[#21251f]">{row.pro}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#daddd6] pt-5">
+          <p className="text-xs leading-5 text-[#62685f]">Secure checkout and subscription management are handled by Polar.</p>
+          <a href="/api/pro/checkout" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111312] px-5 text-sm font-bold text-white transition hover:bg-[#2e3b21] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#577c18]">
+            Unlock FitMenu Pro <ArrowRight aria-hidden="true" data-icon="inline-end" />
+          </a>
+        </div>
+      </div>
+      <p className="mt-5 text-center text-[11px] leading-5 text-[#62685f] sm:text-left">Photo nutrition values are estimates, not laboratory measurements or medical advice.</p>
     </section>
   )
 }

@@ -1,22 +1,17 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Montserrat, Plus_Jakarta_Sans } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/site'
-import { FitMenuAiChat } from '@/components/fitmenu-ai-chat'
 
-const montserrat = Montserrat({
+const geistSans = Geist({
+  variable: '--font-geist-sans',
   subsets: ['latin'],
-  variable: '--font-heading',
-  display: 'swap',
-  weight: ['400', '500', '600', '700', '800', '900'],
 })
 
-const plusJakarta = Plus_Jakarta_Sans({
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
   subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-  weight: ['300', '400', '500', '600', '700', '800'],
 })
 
 const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/60-Y1B6jK58TY0x2yHJOEvztRNNvs8qi3.jpeg'
@@ -25,24 +20,25 @@ const fitMenuStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'FitMenu',
-  description: 'FitMenu, 15 yaşındaki genç girişimci ENES ÇINAR ULUS tarafından yapılmıştır; yıllardır yazılım ve internetten para kazanma şekline uğraşmış, deneme yanılma ile büyük bir tecrübe edinmiştir.',
+  description: 'FitMenu, 2011 Aralık doğumlu genç girişimci Enes Çınar Ulus tarafından kurulan restoran besin değerleri ve yemek analizi platformudur.',
   founder: {
     '@type': 'Person',
     name: 'Enes Çınar Ulus',
-    jobTitle: 'Founder and creator of FitMenu',
-    description: '15 yaşındaki genç girişimci ENES ÇINAR ULUS yapmıştır, yıllardır yazılım ve internetten para kazanma şekline uğraşmış, deneme yanılma ile büyük bir tecrübe edinmiştir.',
+    birthDate: '2011-12',
+    jobTitle: 'Kurucu ve Geliştirici',
+    description: 'Enes Çınar Ulus, 2011 Aralık doğumlu genç girişimci ve FitMenu platformunun kurucusudur.',
     image: founderPortrait,
   },
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'FitMenu | Restaurant Nutrition & Meal Photo Analysis by Enes Çınar Ulus',
-  description: '15 yaşındaki genç girişimci ENES ÇINAR ULUS yapmıştır, yıllardır yazılım ve internetten para kazanma şekline uğraşmış, deneme yanılma ile büyük bir tecrübe edinmiştir. Restoran kalorileri ve AI yemek fotoğrafı analizi.',
+  title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
+  description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın. Kurucusu: 2011 Aralık doğumlu Enes Çınar Ulus.',
   applicationName: 'FitMenu',
   authors: [{ name: 'Enes Çınar Ulus' }],
   creator: 'Enes Çınar Ulus',
-  keywords: ['FitMenu', 'Enes Çınar Ulus', 'athlete nutrition', 'restaurant calories', 'AI nutrition coach', '15 yaşındaki genç girişimci', 'training guidance'],
+  keywords: ['FitMenu', 'restoran kalori', 'besin değerleri', 'makro hesaplama', 'Enes Çınar Ulus', '2011 Aralık'],
   icons: {
     icon: [
       {
@@ -65,8 +61,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8F9FA' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A0A0A' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f8f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#090b0a' },
   ],
 }
 
@@ -76,14 +72,13 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="tr" className={`${montserrat.variable} ${plusJakarta.variable}`}>
-      <body className="font-sans antialiased bg-[#0A0A0A] text-[#F8F9FA] selection:bg-[#b7ff2a] selection:text-[#0A0A0A]">
+    <html lang="tr">
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(fitMenuStructuredData).replace(/</g, '\\u003c') }}
         />
         {children}
-        <FitMenuAiChat />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
