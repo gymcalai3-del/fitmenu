@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
         const status = data.status === 'active' || data.status === 'trialing' ? 'active' : data.status || 'active'
         const currentPeriodEnd = data.current_period_end ? new Date(data.current_period_end).toISOString() : null
 
-        await admin.from('pro_subscriptions').upsert(
+        const { error } = await admin.from('pro_subscriptions').upsert(
           {
             user_id: userId,
             polar_customer_id: data.customer_id || data.customer?.id || null,
@@ -51,17 +51,19 @@ export async function POST(request: NextRequest) {
           },
           { onConflict: 'user_id' },
         )
+        if (error) throw error
       } else if (
         eventType === 'subscription.revoked' ||
         eventType === 'subscription.canceled'
       ) {
-        await admin
+        const { error } = await admin
           .from('pro_subscriptions')
           .update({
-            status: 'canceled',
+            status: eventType === 'subscription.revoked' ? 'revoked' : 'canceled',
             updated_at: new Date().toISOString(),
           })
           .eq('user_id', userId)
+        if (error) throw error
       }
     }
 
