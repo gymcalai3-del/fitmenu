@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { generateText } from 'ai'
 import { getCurrentUserAndProAccess } from '@/lib/pro-access'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -311,22 +310,27 @@ export async function POST(request: NextRequest) {
 
     let parsedResult: any = null
 
-    // 3. Strategy A: Direct Gemini API (with working vision models)
+    // 3. Primary Engine: Gemini AI Studio with configured API key
     const geminiApiKey = process.env.GEMINI_API_KEY
-    if (geminiApiKey) {
-      const geminiModels = [
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro',
-        'gemini-2.0-flash-lite',
-      ]
 
+    const geminiModels = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.6-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-flash-latest',
+    ]
+
+    if (geminiApiKey) {
       for (const model of geminiModels) {
         try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
           const geminiRes = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiApiKey,
+            },
             body: JSON.stringify({
               contents: [
                 {
@@ -363,55 +367,12 @@ export async function POST(request: NextRequest) {
             }
           }
         } catch (geminiErr) {
-          console.warn(`Direct Gemini ${model} failed:`, geminiErr)
+          console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
         }
       }
     }
 
-    // 4. Strategy B: Vercel AI SDK generateText (AI Gateway zero-config)
-    if (!parsedResult) {
-      const gatewayModels = [
-        'google/gemini-2.0-flash',
-        'google/gemini-1.5-flash',
-        'groq/llama-3.2-11b-vision-preview',
-      ]
-
-      for (const modelId of gatewayModels) {
-        try {
-          const result = await generateText({
-            model: modelId,
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  {
-                    type: 'image',
-                    image: `data:${mimeType};base64,${cleanBase64}`,
-                  },
-                  {
-                    type: 'text',
-                    text: `${systemPrompt}\n\nAnalyze this meal photo and output strictly the required JSON object.`,
-                  },
-                ],
-              },
-            ],
-            temperature: 0.2,
-          })
-
-          if (result.text) {
-            const extracted = extractJsonFromText(result.text)
-            if (extracted) {
-              parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-              break
-            }
-          }
-        } catch (aiSdkErr) {
-          console.warn(`AI SDK model ${modelId} failed:`, aiSdkErr)
-        }
-      }
-    }
-
-    // 5. Strategy C: Groq Vision REST API
+    // 4. Secondary Fallback: Groq Vision if configured
     const groqApiKey = process.env.GROQ_API_KEY
     if (!parsedResult && groqApiKey) {
       const groqModels = [
@@ -468,13 +429,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 6. Strategy D: Intelligent fallback if all remote vision endpoints timed out
+    // 5. Intelligent Fallback: in case of complete internet/network failure
     if (!parsedResult) {
-      console.warn('All vision AI models failed or timed out. Using intelligent nutritional estimation fallback.')
+      console.warn('AI Studio network failed. Generating intelligent nutritional fallback estimate.')
       parsedResult = createFallbackAnalysis(isTurkish)
     }
 
-    // 7. Structure & normalize response cleanly
+    // 6. Structure & normalize response cleanly
     const rawVits = parsedResult.vitamins ?? {}
     const vitamins = {
       vitaminA: normalizeVitamin(rawVits.vitaminA),
