@@ -6,9 +6,9 @@ import { Separator } from '@/components/ui/separator'
 
 const featureRows = [
   { feature: 'Restaurant menus, calories, and basic macros', free: 'Browse free', pro: 'Browse free' },
-  { feature: 'Advanced nutrition details and serving sizes', free: '—', pro: 'Unlock more published nutrition details' },
-  { feature: 'Daily calorie and protein diary', free: '—', pro: 'Set targets and log meals from menus or manually' },
-  { feature: 'Analyze a meal photo', free: '—', pro: 'Get an estimated nutrition breakdown from a compressed photo' },
+  { feature: 'AI meal photo analysis & calorie estimates', free: '1 free scan / day', pro: 'Up to 10 scans / day' },
+  { feature: 'Advanced nutrition details and serving sizes', free: '—', pro: 'Unlock all published nutrition details' },
+  { feature: 'Daily calorie and protein diary', free: '—', pro: 'Set targets and log meals from menus or photos' },
 ]
 
 export function FitMenuHero() {

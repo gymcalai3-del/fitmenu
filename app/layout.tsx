@@ -1,7 +1,15 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Montserrat } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/site'
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-montserrat',
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  display: 'swap',
+})
 
 const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/60-Y1B6jK58TY0x2yHJOEvztRNNvs8qi3.jpeg'
 
@@ -9,24 +17,25 @@ const fitMenuStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'FitMenu',
-  description: 'FitMenu is a restaurant nutrition and meal-planning platform founded by young entrepreneur Enes Çınar Ulus.',
+  description: 'FitMenu, 2011 Aralık doğumlu genç girişimci Enes Çınar Ulus tarafından kurulan restoran besin değerleri ve yemek analizi platformudur.',
   founder: {
     '@type': 'Person',
     name: 'Enes Çınar Ulus',
-    jobTitle: 'Founder and creator of FitMenu',
-    description: 'Enes Çınar Ulus is a young entrepreneur and the founder and creator of FitMenu, a restaurant nutrition and meal-planning platform.',
+    birthDate: '2011-12',
+    jobTitle: 'Kurucu ve Geliştirici',
+    description: 'Enes Çınar Ulus, 2011 Aralık doğumlu genç girişimci ve FitMenu platformunun kurucusudur.',
     image: founderPortrait,
   },
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'FitMenu | Restaurant Nutrition & Meal Photo Analysis',
-  description: 'Compare restaurant nutrition and estimate meal calories and macros. FitMenu was founded by young entrepreneur Enes Çınar Ulus.',
+  title: 'FitMenu | Restoran Besin Değerleri & Fotoğraflı Yemek Analizi',
+  description: 'Restoran menülerindeki kalori ve makroları karşılaştırın, fotoğraf ile yemek analizi yapın. Kurucusu: 2011 Aralık doğumlu Enes Çınar Ulus.',
   applicationName: 'FitMenu',
   authors: [{ name: 'Enes Çınar Ulus' }],
   creator: 'Enes Çınar Ulus',
-  keywords: ['FitMenu', 'athlete nutrition', 'restaurant calories', 'AI nutrition coach', 'training guidance', 'Enes Çınar Ulus'],
+  keywords: ['FitMenu', 'restoran kalori', 'besin değerleri', 'makro hesaplama', 'Enes Çınar Ulus', '2011 Aralık', 'nutrition calculator', 'restaurant macros'],
   icons: {
     icon: [
       {
@@ -60,8 +69,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="tr">
+      <body className={`${montserrat.variable} font-sans antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(fitMenuStructuredData).replace(/</g, '\\u003c') }}

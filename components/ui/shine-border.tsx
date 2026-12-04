@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/* ============================= */
-/* ShineBorder (Reusable Wrapper) */
-/* ============================= */
+/* ============================================== */
+/* ShineBorder with Thin Neon Rainbow Light Flow  */
+/* ============================================== */
 
 export type ShineBorderProps = {
   children: ReactNode;
@@ -16,28 +16,47 @@ export type ShineBorderProps = {
 export const ShineBorder = ({
   children,
   className,
-  borderWidth = 2,
+  borderWidth = 1.75,
   duration = 4,
-  gradient = "from-[#b7ff2a] via-[#3b82f6] to-[#10b981]",
 }: ShineBorderProps) => {
   return (
     <div
-      className={cn("relative rounded-2xl h-full", className)}
-      style={{ padding: borderWidth }}
+      className={cn("relative rounded-2xl h-full p-[2px] transition-all", className)}
     >
-      {/* Animated Gradient Layer */}
-      <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
+      {/* Outer Subtle Neon Rainbow Glow */}
+      <div
+        className="absolute -inset-[1px] rounded-2xl opacity-60 blur-[6px] pointer-events-none overflow-hidden"
+        aria-hidden="true"
+      >
         <div
-          className={cn(
-            "absolute -inset-[150%] blur-sm animate-spin [background-image:conic-gradient(from_0deg,var(--tw-gradient-stops))] bg-conic",
-            gradient
-          )}
-          style={{ animationDuration: `${duration}s` }}
+          className="absolute -inset-[250%] animate-spin pointer-events-none"
+          style={{
+            background:
+              'conic-gradient(from 0deg, #ff0055, #ff5500, #ffcc00, #33ff33, #00ffff, #0077ff, #aa00ff, #ff00aa, #ff0055)',
+            animationDuration: `${duration}s`,
+            animationTimingFunction: 'linear',
+          }}
         />
       </div>
 
-      {/* Content Layer */}
-      <div className="relative rounded-2xl bg-white dark:bg-card text-card-foreground h-full overflow-hidden">
+      {/* Thin Crisp Rotating Neon Rainbow Border Line */}
+      <div
+        className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none p-[1.5px]"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute -inset-[250%] animate-spin pointer-events-none"
+          style={{
+            background:
+              'conic-gradient(from 0deg, #ff0055, #ff5500, #ffcc00, #33ff33, #00ffff, #0077ff, #aa00ff, #ff00aa, #ff0055)',
+            animationDuration: `${duration}s`,
+            animationTimingFunction: 'linear',
+          }}
+        />
+      </div>
+
+      {/* Content Container */}
+      <div className="relative rounded-[14px] bg-white dark:bg-card text-card-foreground h-full overflow-hidden z-10">
         {children}
       </div>
     </div>

@@ -14,18 +14,18 @@ export function LegalPage({ title, eyebrow, description, sections }: LegalPagePr
     <main className="fitmenu-shell min-h-screen bg-[#090b0a] text-[#f4f7f2]">
       <div className="mx-auto min-h-screen max-w-5xl px-5 pb-16 sm:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#293029] py-5 sm:py-6">
-          <Link href="/" className="text-xl font-black tracking-[-0.04em]" aria-label="FitMenu home">Fit<span className="text-[#b7ff2a]">Menu</span></Link>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[#aeb7aa]" aria-label="Company pages">
-            <Link href="/about" className="transition hover:text-[#b7ff2a]">About</Link>
-            <Link href="/privacy" className="transition hover:text-[#b7ff2a]">Privacy</Link>
-            <Link href="/terms" className="transition hover:text-[#b7ff2a]">Terms</Link>
+          <Link href="/" className="text-xl font-black tracking-[-0.04em]" aria-label="FitMenu ana sayfa">Fit<span className="text-[#b7ff2a]">Menu</span></Link>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[#aeb7aa]" aria-label="Kurumsal sayfalar">
+            <Link href="/about" className="transition hover:text-[#b7ff2a]">Hakkında</Link>
+            <Link href="/privacy" className="transition hover:text-[#b7ff2a]">Gizlilik</Link>
+            <Link href="/terms" className="transition hover:text-[#b7ff2a]">Kullanım</Link>
           </nav>
         </header>
 
         <article className="mx-auto max-w-3xl py-12 sm:py-16">
           <header className="border-b border-[#293029] pb-8 sm:pb-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b7ff2a]">{eyebrow}</p>
-            <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] sm:text-5xl">{title}</h1>
+            <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{title}</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[#b5c0b4]">{description}</p>
           </header>
 
@@ -39,7 +39,7 @@ export function LegalPage({ title, eyebrow, description, sections }: LegalPagePr
           </div>
 
           <footer className="mt-8 border-t border-[#293029] pt-6">
-            <Link href="/" className="inline-flex min-h-10 items-center text-sm font-semibold text-[#b7ff2a] underline decoration-[#566d33] underline-offset-4 transition hover:text-[#d1ff78]">Back to FitMenu</Link>
+            <Link href="/" className="inline-flex min-h-10 items-center text-sm font-semibold text-[#b7ff2a] underline decoration-[#566d33] underline-offset-4 transition hover:text-[#d1ff78]">FitMenu Ana Sayfaya Dön</Link>
           </footer>
         </article>
       </div>
