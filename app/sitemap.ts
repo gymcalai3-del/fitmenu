@@ -18,6 +18,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     ...restaurantUrls,
+    ...archiveRestaurantOptions.filter((restaurant) => archiveMenuItems.some((item) => item.restaurantId === restaurant.id && item.calories !== null && item.calories <= 500)).map((restaurant) => ({
+      url: `${SITE_URL}/restaurants/${restaurant.slug}/under-500-calories`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    })),
     ...menuUrls,
   ]
 }

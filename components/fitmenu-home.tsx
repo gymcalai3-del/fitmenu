@@ -12,7 +12,7 @@ import { MealPhotoAnalyzer } from '@/components/meal-photo-analyzer'
 import { ProDailyDiary, type DailyDiaryResponse, type DiaryEntryInput, type ProfileInput } from '@/components/pro-daily-diary'
 import { archiveMenuItemCount, type ArchiveMenuItem } from '@/lib/archive-menu-data'
 
-type ArchiveOption = { id: string; name: string }
+type ArchiveOption = { id: string; name: string; slug: string }
 type ArchiveResponse = { items: Array<ArchiveMenuItem & { macroPreview?: boolean }>; totalMatches: number; truncated: boolean }
 
 type FitMenuHomeProps = {
@@ -183,6 +183,11 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           {favoriteItems.length === 0 ? <div className="rounded-3xl border border-dashed border-[#293029] bg-[#151816] p-8 text-center"><Heart aria-hidden="true" className="mx-auto mb-3 text-[#8aa24f]" /><p className="font-bold">Your favorites are waiting.</p><p className="mt-1 text-sm text-[#aeb7aa]">Tap the heart on any meal to save it here.</p></div> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{favoriteItems.map((item) => <div key={item.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#293029] bg-[#151816] p-4"><div className="min-w-0"><p className="truncate text-xs font-bold uppercase tracking-[0.12em] text-[#91a45c]">{item.restaurant}</p><p className="mt-1 truncate font-black">{item.title}</p><p className="mt-1 text-sm text-[#aeb7aa]">{item.calories === null ? 'Calories unavailable' : `${item.calories} kcal`} · {item.protein !== null ? `${item.protein}g protein` : 'Macros not reported'}</p></div><button type="button" aria-label={`Remove ${item.title} from favorites`} onClick={() => setSavedItems((current) => current.filter((saved) => saved.id !== item.id))} className="rounded-full p-2 text-[#b7ff2a] transition hover:bg-[#b7ff2a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"><Heart size={18} fill="currentColor" /></button></div>)}</div>}
         </section>}
 
+        <section className="mt-12 border-t border-[#293029] pt-8" aria-labelledby="restaurant-directory-heading">
+          <h2 id="restaurant-directory-heading" className="text-2xl font-black tracking-[-0.04em]">Browse restaurant nutrition</h2>
+          <p className="mt-2 text-sm leading-6 text-[#aeb7aa]">Explore restaurant menus, calories, and nutrition facts.</p>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-3">{archiveRestaurants.map((option) => <li key={option.id}><a href={`/restaurants/${option.slug}`} className="text-sm font-semibold text-[#d4ff86] underline underline-offset-4">{option.name}</a></li>)}</ul>
+        </section>
         {!isPro && <FitMenuPricing />}
         <FitMenuFooter />
       </div>
