@@ -35,7 +35,6 @@ export function FitMenuHero() {
       </div>
 
       <div className="relative overflow-hidden rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:p-9">
-        <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[#b7ff2a]/[0.06] blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d4ff86]">Menu nutrition, at a glance</p><span className="rounded-full border border-[#35412c] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#b7ff2a]">Free to explore</span></div>
           <article className="rounded-2xl border border-[#293029] bg-[#0b0e0c] p-5 sm:p-6">

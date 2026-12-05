@@ -12,7 +12,7 @@ import { MealPhotoAnalyzer } from '@/components/meal-photo-analyzer'
 import { ProDailyDiary, type DailyDiaryResponse, type DiaryEntryInput, type ProfileInput } from '@/components/pro-daily-diary'
 import { archiveMenuItemCount, type ArchiveMenuItem } from '@/lib/archive-menu-data'
 
-type ArchiveOption = { id: string; name: string }
+type ArchiveOption = { id: string; name: string; slug: string }
 type ArchiveResponse = { items: Array<ArchiveMenuItem & { macroPreview?: boolean }>; totalMatches: number; truncated: boolean }
 
 type FitMenuHomeProps = {
@@ -120,7 +120,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
       <div className="mx-auto min-h-screen max-w-6xl px-5 pb-12 sm:px-8">
         <header className="flex items-center justify-between gap-3 py-5 sm:py-6">
           <a href="#top" className="flex items-center gap-3" aria-label="FitMenu home">
-            <img src="/fitmenu-logo.jpeg" alt="FitMenu logo" className="size-11 rounded-xl object-cover ring-1 ring-[#b7ff2a]/40" />
+            <img src="/fitmenu-logo.jpeg" alt="" className="size-11 rounded-xl object-cover ring-1 ring-primary/40" />
             <span className="text-xl font-black tracking-[-0.04em]">Fit<span className="text-[#b7ff2a]">Menu</span></span>
           </a>
           <AccountControls email={userEmail} isPro={isPro} isAdmin={isAdmin} />

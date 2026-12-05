@@ -12,10 +12,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const restaurant = getArchiveRestaurant(restaurantSlug)
   if (!restaurant) return {}
 
-  return {
-    title: `${restaurant.name} Calories & Menu Nutrition | FitMenu`,
-    description: `Explore published nutrition information, calories, and macros for ${restaurant.name} menu items.`,
-  }
+  const title = `${restaurant.name} Calories & Menu Nutrition | FitMenu`
+  const description = `Explore published nutrition information, calories, and macros for ${restaurant.name} menu items.`
+  const url = `/restaurants/${restaurant.slug}`
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } }
 }
 
 export default async function RestaurantPage({ params }: Props) {

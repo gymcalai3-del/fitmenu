@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const calStr = item.calories !== null ? `${item.calories} Calories` : 'Nutrition'
 
-  return {
-    title: `${item.title} - ${restaurant.name} (${calStr}) | FitMenu`,
-    description: `Full nutrition facts for ${item.title} at ${restaurant.name}. Calories, protein, carbs, fat, fiber, and sodium.`,
-  }
+  const title = `${item.title} - ${restaurant.name} (${calStr}) | FitMenu`
+  const description = `Explore available nutrition facts for ${item.title} at ${restaurant.name}${item.calories !== null ? `, including ${item.calories} calories` : ''}.`
+  const url = `/restaurants/${restaurant.slug}/${item.seoSlug}`
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } }
 }
 
 export default async function MenuItemPage({ params }: Props) {
