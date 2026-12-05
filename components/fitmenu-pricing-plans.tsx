@@ -28,7 +28,6 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
         <ShineBorder
           borderWidth={2}
           duration={4}
-          gradient="from-[#b7ff2a] via-[#3b82f6] to-[#10b981]"
           className="w-full flex-1"
         >
           <Card className="relative flex h-full flex-col justify-between rounded-2xl border-0 ring-0 bg-[#f1f7e7] dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-none">
