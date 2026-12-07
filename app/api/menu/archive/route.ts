@@ -6,17 +6,20 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
   const maxCaloriesParam = searchParams.get('maxCalories')
+  const minProteinParam = searchParams.get('minProtein')
   const restaurantParam = searchParams.get('restaurant')
   const limitParam = searchParams.get('limit')
 
   const maxCalories = maxCaloriesParam ? parseInt(maxCaloriesParam, 10) : 3000
+  const minProtein = minProteinParam ? parseInt(minProteinParam, 10) : 0
   const restaurant = restaurantParam && restaurantParam !== 'all' ? restaurantParam : null
   const limit = limitParam ? parseInt(limitParam, 10) : 60
 
   const safeMax = Number.isNaN(maxCalories) || maxCalories <= 0 ? 3000 : maxCalories
+  const safeMinProtein = Number.isNaN(minProtein) || minProtein < 0 ? 0 : Math.min(minProtein, 300)
   const safeLimit = Number.isNaN(limit) || limit <= 0 ? 60 : Math.min(limit, 200)
 
-  const result = searchArchiveMenu(restaurant, safeMax, safeLimit)
+  const result = searchArchiveMenu(restaurant, safeMax, safeMinProtein, safeLimit)
 
   return NextResponse.json(result)
 }

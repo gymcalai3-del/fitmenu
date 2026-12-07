@@ -102,11 +102,12 @@ export function getArchiveMenuItemBySeoSlug(restaurantSlug: string, itemSlug: st
   return archiveMenuItems.find((item) => item.restaurantId === restaurant.id && item.seoSlug === itemSlug) ?? null
 }
 
-export function searchArchiveMenu(restaurantId: string | null, maxCalories: number, limit = 60) {
+export function searchArchiveMenu(restaurantId: string | null, maxCalories: number, minProtein = 0, limit = 60) {
   const matching = archiveMenuItems.filter((item) =>
     (!restaurantId || item.restaurantId === restaurantId)
     && item.calories !== null
-    && item.calories <= maxCalories,
+    && item.calories <= maxCalories
+    && (minProtein <= 0 || (item.protein !== null && item.protein >= minProtein)),
   )
   const itemsByRestaurant = new Map<string, ArchiveMenuItem[]>()
   for (const item of matching) {
