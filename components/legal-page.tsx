@@ -1,6 +1,7 @@
+import type React from 'react'
 import Link from 'next/link'
 
-export type LegalSection = { heading: string; content: string }
+export type LegalSection = { heading: string; content: React.ReactNode }
 
 type LegalPageProps = {
   title: string
@@ -33,7 +34,7 @@ export function LegalPage({ title, eyebrow, description, sections }: LegalPagePr
             {sections.map(({ heading, content }) => (
               <section key={heading} className="grid gap-3 py-7 sm:grid-cols-[minmax(9rem,0.65fr)_minmax(0,1.35fr)] sm:gap-8">
                 <h2 className="text-base font-bold text-[#f4f7f2]">{heading}</h2>
-                <p className="text-sm leading-7 text-[#b5c0b4]">{content}</p>
+                <div className="text-sm leading-7 text-[#b5c0b4]">{content}</div>
               </section>
             ))}
           </div>
