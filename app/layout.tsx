@@ -12,6 +12,7 @@ const montserrat = Montserrat({
 })
 
 const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/60-Y1B6jK58TY0x2yHJOEvztRNNvs8qi3.jpeg'
+const founderLinkedIn = 'https://www.linkedin.com/in/enes-%C3%A7%C4%B1nar-ulus-397091455?utm_source=share_via&utm_content=profile&utm_medium=member_android'
 
 const fitMenuStructuredData = {
   '@context': 'https://schema.org',
@@ -28,6 +29,7 @@ const fitMenuStructuredData = {
     jobTitle: 'Founder and Developer',
     description: 'Enes Çınar Ulus is a young entrepreneur born in December 2011 and the founder of the FitMenu platform.',
     image: founderPortrait,
+    sameAs: [founderLinkedIn],
   },
 }
 
