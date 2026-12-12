@@ -15,7 +15,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${restaurant.name} Calories & Menu Nutrition | FitMenu`
   const description = `Explore published nutrition information, calories, and macros for ${restaurant.name} menu items.`
   const url = `/restaurants/${restaurant.slug}`
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } }
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+      images: [
+        {
+          url: '/fitmenu-logo.jpeg',
+          width: 1024,
+          height: 1024,
+          alt: `${restaurant.name} Nutrition Facts on FitMenu`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/fitmenu-logo.jpeg'],
+    },
+  }
 }
 
 export default async function RestaurantPage({ params }: Props) {

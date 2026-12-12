@@ -15,7 +15,10 @@ export function LegalPage({ title, eyebrow, description, sections }: LegalPagePr
     <main className="fitmenu-shell min-h-screen bg-[#090b0a] text-[#f4f7f2]">
       <div className="mx-auto min-h-screen max-w-5xl px-5 pb-16 sm:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#293029] py-5 sm:py-6">
-          <Link href="/" className="text-xl font-black tracking-[-0.04em]" aria-label="FitMenu home">Fit<span className="text-[#b7ff2a]">Menu</span></Link>
+          <Link href="/" className="flex items-center gap-2.5 text-xl font-black tracking-[-0.04em]" aria-label="FitMenu home">
+            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#b7ff2a]/40" />
+            <span>Fit<span className="text-[#b7ff2a]">Menu</span></span>
+          </Link>
           <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[#aeb7aa]" aria-label="Company pages">
             <Link href="/about" className="transition hover:text-[#b7ff2a]">About</Link>
             <Link href="/privacy" className="transition hover:text-[#b7ff2a]">Privacy</Link>

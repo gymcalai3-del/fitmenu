@@ -12,7 +12,15 @@ function NutritionValue({ label, value, unit }: { label: string; value: number |
 }
 
 function PageHeader() {
-  return <header className="flex items-center justify-between gap-4 border-b border-[#293029] py-5"><Link href="/" className="text-xl font-black tracking-[-0.04em]" aria-label="FitMenu home">Fit<span className="text-[#b7ff2a]">Menu</span></Link><Link href="/#menu" className="text-sm font-semibold text-[#d4ff86] underline underline-offset-4">Search meals</Link></header>
+  return (
+    <header className="flex items-center justify-between gap-4 border-b border-[#293029] py-5">
+      <Link href="/" className="flex items-center gap-2.5 text-xl font-black tracking-[-0.04em]" aria-label="FitMenu home">
+        <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#b7ff2a]/40" />
+        <span>Fit<span className="text-[#b7ff2a]">Menu</span></span>
+      </Link>
+      <Link href="/#menu" className="text-sm font-semibold text-[#d4ff86] underline underline-offset-4">Search meals</Link>
+    </header>
+  )
 }
 
 function PageFooter() {
