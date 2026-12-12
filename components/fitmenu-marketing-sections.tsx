@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
 import { archiveMenuItemCount } from '@/lib/archive-menu-data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -34,20 +34,74 @@ export function FitMenuHero() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:p-9">
-        <div className="relative flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d4ff86]">Menu nutrition, at a glance</p><span className="rounded-full border border-[#35412c] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#b7ff2a]">Free to explore</span></div>
-          <article className="rounded-2xl border border-[#293029] bg-[#0b0e0c] p-5 sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#91a45c]">Your shortlist</p>
-            <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Find the meal that fits.</h2>
-            <p className="mt-2 max-w-md text-sm leading-6 text-[#aeb7aa]">Compare calories, protein, carbs, fat and published nutrition details across thousands of restaurant menu items.</p>
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Calories</p><p className="mt-1 text-sm font-black">Browse free</p></div>
-              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Macros</p><p className="mt-1 text-sm font-black">Compare free</p></div>
-              <div className="rounded-xl border border-[#293029] bg-[#111412] p-3"><p className="text-[10px] uppercase tracking-wider text-[#aeb7aa]">Restaurant</p><p className="mt-1 text-sm font-black">Choose yours</p></div>
+      {/* Smart Meal Swap Comparison Card */}
+      <div className="relative overflow-hidden rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.35)] sm:p-7">
+        <div className="flex flex-col gap-3.5">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#b7ff2a]">
+              <Sparkles aria-hidden="true" className="size-3" /> Smart Swap Example
+            </span>
+            <span className="text-xs font-semibold text-[#879188]">Chick-fil-A</span>
+          </div>
+
+          {/* Top Box: Standard Order */}
+          <div className="rounded-2xl border border-[#293029] bg-[#0c0f0d] p-4 transition sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#ff8a7d]">
+                <span className="size-2 rounded-full bg-[#ff5c4c]" aria-hidden="true" /> Standard Order
+              </span>
+              <span className="text-[11px] font-medium text-[#737e72]">High calorie</span>
             </div>
-          </article>
-          <div className="flex items-center gap-3 rounded-xl border border-[#35412c] bg-[#151a16] p-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b7ff2a]/10 text-sm font-black text-[#b7ff2a]">22k</span><p className="text-sm font-semibold leading-5 text-[#d8ded5]">Menu meals and published nutrition data, ready to browse for free.</p></div>
+            <h3 className="mt-2 text-base font-bold text-[#e1e7de] sm:text-lg">
+              Chick-fil-A Sandwich + Medium Fries
+            </h3>
+            <p className="mt-2 text-sm font-semibold text-[#9ea99b]">
+              <span className="font-bold text-[#f4f7f2]">960 kcal</span> <span className="text-[#414d3e]">•</span> <span className="font-bold text-[#f4f7f2]">32g</span> Protein
+            </p>
+          </div>
+
+          {/* Middle Divider: Savings Badge */}
+          <div className="relative my-0.5 flex items-center justify-center">
+            <div className="absolute inset-x-0 h-px bg-[#293029]" aria-hidden="true" />
+            <div className="relative flex items-center gap-1.5 rounded-full border border-[#4d632c] bg-[#151d13] px-3.5 py-1 text-xs font-bold text-[#b7ff2a] shadow-sm">
+              <ArrowDown aria-hidden="true" className="size-3.5 shrink-0 stroke-[2.5]" />
+              <span>-640 kcal saved • +6g Protein</span>
+            </div>
+          </div>
+
+          {/* Bottom Box: FitMenu Smart Pick */}
+          <div className="rounded-2xl border-2 border-[#b7ff2a]/70 bg-[#141b12] p-4 shadow-[0_0_24px_rgba(183,255,42,0.09)] transition sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#b7ff2a]">
+                <Check aria-hidden="true" className="size-4 stroke-[3]" /> FitMenu Smart Pick
+              </span>
+              <span className="rounded-full bg-[#b7ff2a] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#111312]">
+                Better Choice
+              </span>
+            </div>
+            <h3 className="mt-2 text-base font-black text-[#f4f7f2] sm:text-lg">
+              12-ct Grilled Nuggets + Side Salad
+            </h3>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-xl font-black text-[#b7ff2a] sm:text-2xl">320</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8da654]">kcal</span>
+              <span className="text-[#3b4b24]">•</span>
+              <span className="text-xl font-black text-[#b7ff2a] sm:text-2xl">38g</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8da654]">Protein</span>
+            </div>
+          </div>
+
+          {/* Footer CTA */}
+          <div className="pt-1 text-center">
+            <a
+              href="#menu"
+              className="group inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#b5c0b4] transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+            >
+              <span>Find more high-protein swaps</span>
+              <ArrowRight aria-hidden="true" className="size-3.5 transition group-hover:translate-x-1" />
+            </a>
+          </div>
         </div>
       </div>
     </section>
