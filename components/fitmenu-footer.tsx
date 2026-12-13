@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/enes-%C3%A7%C4%B1nar-ulus-397091455?utm_source=share_via&utm_content=profile&utm_medium=member_android'
 const TIKTOK_PROFILE_URL = 'https://www.tiktok.com/@ciko.build?_r=1&_t=ZS-9CAFUV1piuf'
-const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/cikobuild?knvt=YTNsaW9sem83NHl1'
+const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/cikobuild_?bqrl=Z24zbzRwdDFxdXUx'
 
 export function FitMenuFooter() {
   return (

@@ -18,6 +18,59 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/heif',
 ])
 
+const MAX_BASE64_LENGTH = 15 * 1024 * 1024 // 15MB base64 size cap
+
+// In-memory rate limiting map for IP brute-force & guest abuse prevention
+const ipRequestHistory = new Map<string, { timestamps: number[]; lastWeeklyUsage: number }>()
+
+function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get('x-forwarded-for')
+  if (forwarded) {
+    const firstIp = forwarded.split(',')[0].trim()
+    if (firstIp) return firstIp
+  }
+  const realIp = request.headers.get('x-real-ip')
+  if (realIp) return realIp.trim()
+  const cfIp = request.headers.get('cf-connecting-ip')
+  if (cfIp) return cfIp.trim()
+  return 'unknown_client'
+}
+
+function checkIpBurstRateLimit(ip: string): boolean {
+  if (ip === 'unknown_client') return true
+  const now = Date.now()
+  const history = ipRequestHistory.get(ip) || { timestamps: [], lastWeeklyUsage: 0 }
+  
+  // Keep only requests within last 60 seconds
+  const recent = history.timestamps.filter((t) => now - t < 60_000)
+  recent.push(now)
+  history.timestamps = recent
+  ipRequestHistory.set(ip, history)
+
+  // Max 6 requests per minute per IP (prevents rapid spam/DoS)
+  return recent.length <= 6
+}
+
+function checkAndRecordGuestIpWeeklyUsage(ip: string, record: boolean = false): { allowed: boolean; remaining: number } {
+  if (ip === 'unknown_client') return { allowed: true, remaining: 1 }
+  const now = Date.now()
+  const history = ipRequestHistory.get(ip) || { timestamps: [], lastWeeklyUsage: 0 }
+  
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000
+  const hasUsedWithinWeek = history.lastWeeklyUsage > 0 && now - history.lastWeeklyUsage < sevenDaysMs
+
+  if (hasUsedWithinWeek) {
+    return { allowed: false, remaining: 0 }
+  }
+
+  if (record) {
+    history.lastWeeklyUsage = now
+    ipRequestHistory.set(ip, history)
+  }
+
+  return { allowed: true, remaining: 1 }
+}
+
 function buildSystemPrompt() {
   return `You are an expert sports nutritionist and food analysis assistant.
 Analyze the provided meal photo carefully, estimate portions, ingredients, calories, macros, vitamins, and overall nutritional balance.
@@ -222,6 +275,12 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    const clientIp = getClientIp(request)
+    const guestIpCheck = checkAndRecordGuestIpWeeklyUsage(clientIp, false)
+    if (!guestIpCheck.allowed) {
+      freeCountInLast7Days = Math.max(freeCountInLast7Days, 1)
+    }
+
     const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
     if (freeCookie) {
       const cookieTime = Number(freeCookie)
@@ -254,6 +313,19 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = getClientIp(request)
+
+    // Burst rate limit: max 6 requests/min per IP to prevent spam/DoS
+    if (!checkIpBurstRateLimit(clientIp)) {
+      return NextResponse.json(
+        {
+          error: 'Too many requests. Please wait a moment before trying again.',
+          isLimitReached: true,
+        },
+        { status: 429 },
+      )
+    }
+
     // 1. Auth & Pro check (Free users get 1 free analysis per WEEK, Pro gets 10 per DAY)
     let user = null
     let isPro = false
@@ -305,7 +377,7 @@ export async function POST(request: NextRequest) {
         )
       }
     } else {
-      // Free User: strictly 1 per 7 days (weekly)
+      // Free User: strictly 1 per 7 days (weekly) - checked via user_id, guest IP, and Cookie
       if (user?.id) {
         try {
           const { data: recentUsages } = await admin
@@ -318,6 +390,12 @@ export async function POST(request: NextRequest) {
         } catch (dbErr) {
           console.warn('Could not read free photo analysis usage:', dbErr)
         }
+      }
+
+      // Check Guest IP memory limit
+      const guestIpCheck = checkAndRecordGuestIpWeeklyUsage(clientIp, false)
+      if (!guestIpCheck.allowed) {
+        freeCountInLast7Days = Math.max(freeCountInLast7Days, 1)
       }
 
       const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
@@ -369,6 +447,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Image data is missing.' },
         { status: 400 },
+      )
+    }
+
+    if (imageBase64.length > MAX_BASE64_LENGTH) {
+      return NextResponse.json(
+        { error: 'Image payload is too large. Please upload an image under 10MB.' },
+        { status: 413 },
       )
     }
 
@@ -610,8 +695,9 @@ export async function POST(request: NextRequest) {
       ...analysis,
     })
 
-    // Set 7-day cookie for free users (both guest and signed-in)
+    // Set 7-day cookie & record IP usage for free users (both guest and signed-in)
     if (!isPro && !isAdmin) {
+      checkAndRecordGuestIpWeeklyUsage(clientIp, true)
       response.cookies.set('fitmenu_free_analysis_week', String(Date.now()), {
         path: '/',
         maxAge: 60 * 60 * 24 * 7,
