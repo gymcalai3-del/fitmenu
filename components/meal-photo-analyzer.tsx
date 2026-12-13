@@ -279,21 +279,60 @@ export function MealPhotoAnalyzer({
   const [accessPrompt, setAccessPrompt] = useState<'sign-in' | 'pro' | null>(null)
   const [statusMessage, setStatusMessage] = useState('')
   const [remainingScans, setRemainingScans] = useState<number | null>(null)
+  const [isLimitReached, setIsLimitReached] = useState(false)
+  const [loadingUsage, setLoadingUsage] = useState(true)
 
   const isMountedRef = useRef(true)
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
 
+  const scrollToPricing = useCallback(() => {
+    const pricingEl = document.getElementById('pricing')
+    if (pricingEl) {
+      pricingEl.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [])
+
+  const checkUsageStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/pro/photo-analysis', { cache: 'no-store' })
+      if (!res.ok) return
+      const data = await res.json()
+      if (!isMountedRef.current) return
+      if (typeof data.remaining === 'number') {
+        setRemainingScans(data.remaining)
+      }
+      if (typeof data.isLimitReached === 'boolean') {
+        setIsLimitReached(data.isLimitReached)
+      }
+    } catch {
+      // Ignore network errors in status check
+    } finally {
+      if (isMountedRef.current) {
+        setLoadingUsage(false)
+      }
+    }
+  }, [])
+
   useEffect(() => {
     isMountedRef.current = true
+    void checkUsageStatus()
     return () => {
       isMountedRef.current = false
     }
-  }, [])
+  }, [checkUsageStatus])
 
   const executeAnalysis = useCallback(
     async (targetPhoto: { base64: string; preview: string; size: number; width: number; height: number }) => {
       if (!targetPhoto) return
+
+      // Client-side guard for free users who have reached weekly limit
+      if (!isPro && isLimitReached) {
+        setError('You have used your free weekly photo analysis (1 scan per week). Upgrade to FitMenu Pro for 10 scans every day.')
+        setAccessPrompt('pro')
+        scrollToPricing()
+        return
+      }
 
       setBusy(true)
       setError('')
@@ -319,7 +358,12 @@ export function MealPhotoAnalyzer({
 
         if (!response.ok) {
           if (response.status === 401) setAccessPrompt('sign-in')
-          if (response.status === 429 || response.status === 403) setAccessPrompt('pro')
+          if (response.status === 429 || response.status === 403 || data?.isLimitReached) {
+            setAccessPrompt('pro')
+            setIsLimitReached(true)
+            setRemainingScans(0)
+            scrollToPricing()
+          }
           throw new Error(data?.error ?? 'The photo analysis service did not respond. Please try again.')
         }
 
@@ -329,6 +373,9 @@ export function MealPhotoAnalyzer({
 
         if (typeof data.remaining === 'number') {
           setRemainingScans(data.remaining)
+        }
+        if (typeof data.isLimitReached === 'boolean') {
+          setIsLimitReached(data.isLimitReached)
         }
 
         const normalized = normalizeAnalysisResponse(data)
@@ -348,12 +395,20 @@ export function MealPhotoAnalyzer({
         }
       }
     },
-    [],
+    [isPro, isLimitReached, scrollToPricing],
   )
 
   const handlePhotoFile = useCallback(
     async (file: File | undefined) => {
       if (!file) return
+
+      if (!isPro && isLimitReached) {
+        setError('You have already used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 scans per day.')
+        setAccessPrompt('pro')
+        scrollToPricing()
+        return
+      }
+
       setError('')
       setAccessPrompt(null)
       setResult(null)
@@ -376,7 +431,7 @@ export function MealPhotoAnalyzer({
         )
       }
     },
-    [executeAnalysis],
+    [isPro, isLimitReached, executeAnalysis, scrollToPricing],
   )
 
   function handlePhotoInputChange(event: ChangeEvent<HTMLInputElement>) {
@@ -390,6 +445,15 @@ export function MealPhotoAnalyzer({
       }
     } catch (err) {
       console.warn('File input handler error:', err)
+    }
+  }
+
+  function handleInputLabelClick(event: React.MouseEvent) {
+    if (!isPro && isLimitReached) {
+      event.preventDefault()
+      setError('You have used your 1 free weekly photo analysis. Upgrade to FitMenu Pro for 10 scans per day.')
+      setAccessPrompt('pro')
+      scrollToPricing()
     }
   }
 
@@ -420,6 +484,9 @@ export function MealPhotoAnalyzer({
     }
   }
 
+  const freeScansLeft = remainingScans !== null ? remainingScans : isLimitReached ? 0 : 1
+  const proScansLeft = remainingScans !== null ? remainingScans : 10
+
   return (
     <section id="photo-analysis" className="my-8 scroll-mt-6 rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 sm:p-7" aria-labelledby="photo-analysis-heading">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -430,8 +497,18 @@ export function MealPhotoAnalyzer({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Photo Analysis</span>
-              <span className="rounded-full border border-[#35412c] bg-[#151a16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4ff86]">
-                {isPro ? 'Pro: 10 scans per day' : 'Free: 1 scan per week'}
+              <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                isPro
+                  ? 'border-[#35412c] bg-[#151a16] text-[#d4ff86]'
+                  : isLimitReached
+                  ? 'border-[#713a34] bg-[#291816] text-[#ff8a7d]'
+                  : 'border-[#35412c] bg-[#151a16] text-[#d4ff86]'
+              }`}>
+                {isPro
+                  ? `Pro: ${proScansLeft}/10 scans left today`
+                  : isLimitReached
+                  ? 'Free: 0/1 scans left (Used this week)'
+                  : 'Free: 1 scan left this week'}
               </span>
             </div>
             <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
@@ -446,37 +523,86 @@ export function MealPhotoAnalyzer({
         {!isPro && (
           <a
             href="#pricing"
+            onClick={(e) => {
+              e.preventDefault()
+              scrollToPricing()
+            }}
             className="inline-flex items-center gap-2 rounded-xl border border-[#35412c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#b7ff2a] transition hover:bg-[#1a221c]"
           >
-            <span>Upgrade to Pro for 10 scans per day</span>
+            <span>Upgrade to Pro for 10 scans/day</span>
             <span aria-hidden="true">→</span>
           </a>
         )}
       </div>
 
+      {/* Free limit banner when weekly scan is exhausted */}
+      {!isPro && isLimitReached && (
+        <div className="mt-5 rounded-2xl border border-[#713a34] bg-[#1d1211] p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8a7d]" />
+              <div>
+                <h3 className="text-sm font-bold text-[#ffdeda]">Free Weekly Photo Analysis Limit Reached (1/1 Used)</h3>
+                <p className="mt-1 text-xs leading-5 text-[#ffc5be]">
+                  Free plan includes 1 photo scan every 7 days. Upgrade to FitMenu Pro to unlock 10 photo scans every day, advanced macronutrient tracking, and daily meal logging.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={scrollToPricing}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-4 py-2.5 text-xs font-black text-[#111312] transition hover:bg-[#d1ff78]"
+            >
+              <span>Unlock 10 Scans/Day with Pro</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mt-5">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
-            <Camera aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-            <span className="min-w-0 flex-1">Take a photo</span>
+          <label
+            onClick={handleInputLabelClick}
+            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-[#b7ff2a] ${
+              !isPro && isLimitReached
+                ? 'border-[#713a34] bg-[#171010] text-[#ffc5be] opacity-80 hover:border-[#ff8a7d]'
+                : 'border-[#566d33] bg-[#0b0e0c] text-[#f4f7f2] hover:border-[#b7ff2a]'
+            }`}
+          >
+            <Camera aria-hidden="true" className={`size-5 shrink-0 ${!isPro && isLimitReached ? 'text-[#ff8a7d]' : 'text-[#b7ff2a]'}`} />
+            <span className="min-w-0 flex-1">
+              {!isPro && isLimitReached ? 'Take a photo (Pro Required)' : 'Take a photo'}
+            </span>
             <input
               ref={cameraInputRef}
               className="sr-only"
               type="file"
               accept="image/*"
               capture="environment"
+              disabled={!isPro && isLimitReached}
               onChange={handlePhotoInputChange}
               aria-label="Take a photo of your meal"
             />
           </label>
-          <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#566d33] bg-[#0b0e0c] px-4 py-3 text-sm font-semibold text-[#f4f7f2] transition hover:border-[#b7ff2a] focus-within:ring-2 focus-within:ring-[#b7ff2a]">
-            <ImagePlus aria-hidden="true" className="size-5 shrink-0 text-[#b7ff2a]" />
-            <span className="min-w-0 flex-1">Upload from gallery</span>
+          <label
+            onClick={handleInputLabelClick}
+            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-[#b7ff2a] ${
+              !isPro && isLimitReached
+                ? 'border-[#713a34] bg-[#171010] text-[#ffc5be] opacity-80 hover:border-[#ff8a7d]'
+                : 'border-[#566d33] bg-[#0b0e0c] text-[#f4f7f2] hover:border-[#b7ff2a]'
+            }`}
+          >
+            <ImagePlus aria-hidden="true" className={`size-5 shrink-0 ${!isPro && isLimitReached ? 'text-[#ff8a7d]' : 'text-[#b7ff2a]'}`} />
+            <span className="min-w-0 flex-1">
+              {!isPro && isLimitReached ? 'Upload from gallery (Pro Required)' : 'Upload from gallery'}
+            </span>
             <input
               ref={galleryInputRef}
               className="sr-only"
               type="file"
               accept="image/*"
+              disabled={!isPro && isLimitReached}
               onChange={handlePhotoInputChange}
               aria-label="Choose a meal photo from your gallery"
             />
@@ -487,7 +613,9 @@ export function MealPhotoAnalyzer({
           {photo
             ? `Photo ready · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
             : isPro
-            ? 'FitMenu Pro members can analyze 10 high-resolution photos per day.'
+            ? `FitMenu Pro active: ${proScansLeft} of 10 daily photo scans remaining.`
+            : isLimitReached
+            ? 'Free weekly scan used. Upgrade to Pro for 10 scans daily.'
             : 'The free plan includes 1 photo scan per week. Upgrade to Pro for 10 scans per day.'}
         </p>
 
@@ -511,7 +639,7 @@ export function MealPhotoAnalyzer({
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || (!isPro && isLimitReached)}
                   onClick={() => photo && void executeAnalysis(photo)}
                   className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
                 >
@@ -523,7 +651,7 @@ export function MealPhotoAnalyzer({
                   ) : (
                     <>
                       <RefreshCw className="mr-2 size-4" />
-                      <span>Analyze again</span>
+                      <span>Analyze photo</span>
                     </>
                   )}
                 </Button>
@@ -544,9 +672,14 @@ export function MealPhotoAnalyzer({
                 </a>
               )}
               {accessPrompt === 'pro' && (
-                <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="#pricing">
-                  Explore FitMenu Pro for 10 scans per day
-                </a>
+                <button
+                  type="button"
+                  onClick={scrollToPricing}
+                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#b7ff2a] underline underline-offset-4 hover:text-[#d1ff78]"
+                >
+                  <span>Explore FitMenu Pro plans (10 scans/day)</span>
+                  <span aria-hidden="true">→</span>
+                </button>
               )}
             </div>
           </div>
@@ -655,11 +788,22 @@ export function MealPhotoAnalyzer({
             {result.calories !== null && !isPro && (
               <div className="mt-4 rounded-xl border border-[#35412c] bg-[#151a16] p-4 text-xs text-[#aeb7aa]">
                 <p className="font-semibold text-[#f4f7f2]">Join FitMenu Pro for meal logging and 10 photo analyses per day.</p>
-                <a href="#pricing" className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#b7ff2a] underline underline-offset-4">
-                  Explore Pro plans →
-                </a>
+                <button
+                  type="button"
+                  onClick={scrollToPricing}
+                  className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#b7ff2a] underline underline-offset-4 hover:text-[#d1ff78]"
+                >
+                  <span>Explore Pro plans (10 scans/day)</span>
+                  <span aria-hidden="true">→</span>
+                </button>
               </div>
             )}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
           </div>
         )}
       </div>

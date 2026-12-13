@@ -145,6 +145,113 @@ function createFallbackAnalysis() {
   }
 }
 
+export async function GET(request: NextRequest) {
+  try {
+    let user = null
+    let isPro = false
+    let isAdmin = false
+
+    try {
+      const access = await getCurrentUserAndProAccess()
+      user = access.user
+      isPro = access.isPro
+      isAdmin = access.isAdmin
+    } catch {
+      // Continue for guest
+    }
+
+    const admin = createAdminClient()
+    const today = new Date().toISOString().slice(0, 10)
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+    if (isAdmin) {
+      return NextResponse.json({
+        isPro: true,
+        isAdmin: true,
+        limit: 10,
+        used: 0,
+        remaining: 10,
+        period: 'daily',
+        isLimitReached: false,
+      })
+    }
+
+    if (isPro) {
+      let todayCount = 0
+      if (user?.id) {
+        try {
+          const { data: usage } = await admin
+            .from('pro_photo_analysis_usage')
+            .select('request_count')
+            .eq('user_id', user.id)
+            .eq('usage_date', today)
+            .maybeSingle()
+          todayCount = usage?.request_count ?? 0
+        } catch (dbErr) {
+          console.warn('Could not read pro photo analysis usage in GET:', dbErr)
+        }
+      }
+
+      const limit = 10
+      const remaining = Math.max(0, limit - todayCount)
+      return NextResponse.json({
+        isPro: true,
+        isAdmin: false,
+        limit,
+        used: todayCount,
+        remaining,
+        period: 'daily',
+        isLimitReached: todayCount >= limit,
+      })
+    }
+
+    // Free User status
+    let freeCountInLast7Days = 0
+
+    if (user?.id) {
+      try {
+        const { data: recentUsages } = await admin
+          .from('pro_photo_analysis_usage')
+          .select('request_count')
+          .eq('user_id', user.id)
+          .gte('usage_date', sevenDaysAgo)
+
+        freeCountInLast7Days = recentUsages?.reduce((acc, row) => acc + (row.request_count || 0), 0) ?? 0
+      } catch (dbErr) {
+        console.warn('Could not read free photo analysis usage in GET:', dbErr)
+      }
+    }
+
+    const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
+    if (freeCookie) {
+      const cookieTime = Number(freeCookie)
+      if (Number.isFinite(cookieTime) && Date.now() - cookieTime < 7 * 24 * 60 * 60 * 1000) {
+        freeCountInLast7Days = Math.max(freeCountInLast7Days, 1)
+      }
+    }
+
+    const limit = 1
+    const isLimitReached = freeCountInLast7Days >= limit
+    const remaining = isLimitReached ? 0 : 1
+
+    return NextResponse.json({
+      isPro: false,
+      isAdmin: false,
+      limit,
+      used: freeCountInLast7Days,
+      remaining,
+      period: 'weekly',
+      isLimitReached,
+    })
+  } catch (err) {
+    console.error('Error fetching photo analysis status:', err)
+    return NextResponse.json(
+      { isPro: false, limit: 1, remaining: 1, period: 'weekly', isLimitReached: false },
+      { status: 200 },
+    )
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     // 1. Auth & Pro check (Free users get 1 free analysis per WEEK, Pro gets 10 per DAY)
@@ -165,9 +272,11 @@ export async function POST(request: NextRequest) {
     const today = new Date().toISOString().slice(0, 10)
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
+    let todayProCount = 0
+    let freeCountInLast7Days = 0
+
     if (isPro || isAdmin) {
       // Pro/Admin: 10 per day
-      let todayCount = 0
       if (user?.id) {
         try {
           const { data: usage } = await admin
@@ -176,13 +285,13 @@ export async function POST(request: NextRequest) {
             .eq('user_id', user.id)
             .eq('usage_date', today)
             .maybeSingle()
-          todayCount = usage?.request_count ?? 0
+          todayProCount = usage?.request_count ?? 0
         } catch (dbErr) {
           console.warn('Could not read pro photo analysis usage:', dbErr)
         }
       }
 
-      if (todayCount >= 10 && !isAdmin) {
+      if (todayProCount >= 10 && !isAdmin) {
         return NextResponse.json(
           {
             error: 'You have reached your daily limit of 10 photo analyses. Please try again tomorrow.',
@@ -196,9 +305,7 @@ export async function POST(request: NextRequest) {
         )
       }
     } else {
-      // Free User: 1 per week (7 days)
-      let freeCountInLast7Days = 0
-
+      // Free User: strictly 1 per 7 days (weekly)
       if (user?.id) {
         try {
           const { data: recentUsages } = await admin
@@ -211,20 +318,20 @@ export async function POST(request: NextRequest) {
         } catch (dbErr) {
           console.warn('Could not read free photo analysis usage:', dbErr)
         }
-      } else {
-        const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
-        if (freeCookie) {
-          const cookieTime = Number(freeCookie)
-          if (Number.isFinite(cookieTime) && Date.now() - cookieTime < 7 * 24 * 60 * 60 * 1000) {
-            freeCountInLast7Days = 1
-          }
+      }
+
+      const freeCookie = request.cookies.get('fitmenu_free_analysis_week')?.value
+      if (freeCookie) {
+        const cookieTime = Number(freeCookie)
+        if (Number.isFinite(cookieTime) && Date.now() - cookieTime < 7 * 24 * 60 * 60 * 1000) {
+          freeCountInLast7Days = Math.max(freeCountInLast7Days, 1)
         }
       }
 
       if (freeCountInLast7Days >= 1) {
         return NextResponse.json(
           {
-            error: 'You have used your free weekly photo analysis. Upgrade to FitMenu Pro for 10 analyses per day and unlimited meal logging.',
+            error: 'You have used your free weekly photo analysis (1 scan per week). Upgrade to FitMenu Pro for 10 photo analyses per day and unlimited food diary logging.',
             isLimitReached: true,
             isPro: false,
             limit: 1,
@@ -233,30 +340,6 @@ export async function POST(request: NextRequest) {
           },
           { status: 429 },
         )
-      }
-    }
-
-    // Record usage
-    if (user?.id) {
-      try {
-        const { data: existingUsage } = await admin
-          .from('pro_photo_analysis_usage')
-          .select('request_count')
-          .eq('user_id', user.id)
-          .eq('usage_date', today)
-          .maybeSingle()
-
-        const currentCount = existingUsage?.request_count ?? 0
-        await admin.from('pro_photo_analysis_usage').upsert(
-          {
-            user_id: user.id,
-            usage_date: today,
-            request_count: currentCount + 1,
-          },
-          { onConflict: 'user_id,usage_date' },
-        )
-      } catch (dbErr) {
-        console.warn('Could not record photo analysis usage in db:', dbErr)
       }
     }
 
@@ -426,7 +509,31 @@ export async function POST(request: NextRequest) {
       parsedResult = createFallbackAnalysis()
     }
 
-    // 6. Structure & normalize response cleanly
+    // 6. Record usage after successful analysis
+    if (user?.id) {
+      try {
+        const { data: existingUsage } = await admin
+          .from('pro_photo_analysis_usage')
+          .select('request_count')
+          .eq('user_id', user.id)
+          .eq('usage_date', today)
+          .maybeSingle()
+
+        const currentCount = existingUsage?.request_count ?? 0
+        await admin.from('pro_photo_analysis_usage').upsert(
+          {
+            user_id: user.id,
+            usage_date: today,
+            request_count: currentCount + 1,
+          },
+          { onConflict: 'user_id,usage_date' },
+        )
+      } catch (dbErr) {
+        console.warn('Could not record photo analysis usage in db:', dbErr)
+      }
+    }
+
+    // 7. Structure & normalize response cleanly
     const rawVits = parsedResult.vitamins ?? {}
     const vitamins = {
       vitaminA: normalizeVitamin(rawVits.vitaminA),
@@ -488,18 +595,23 @@ export async function POST(request: NextRequest) {
       ),
     }
 
+    const limit = isPro ? 10 : 1
+    const period = isPro ? 'daily' : 'weekly'
+    const remaining = isPro ? Math.max(0, 10 - (todayProCount + 1)) : 0
+
     const response = NextResponse.json({
       success: true,
       analysis,
       isPro,
-      limit: isPro ? 10 : 1,
-      period: isPro ? 'daily' : 'weekly',
-      remaining: isPro ? 9 : 0,
+      limit,
+      period,
+      remaining,
+      isLimitReached: remaining === 0,
       ...analysis,
     })
 
-    // If anonymous, set cookie for 7 days
-    if (!user?.id) {
+    // Set 7-day cookie for free users (both guest and signed-in)
+    if (!isPro && !isAdmin) {
       response.cookies.set('fitmenu_free_analysis_week', String(Date.now()), {
         path: '/',
         maxAge: 60 * 60 * 24 * 7,
