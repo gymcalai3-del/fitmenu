@@ -804,9 +804,3 @@ export function MealPhotoAnalyzer({
     </section>
   )
 }
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
