@@ -40,32 +40,17 @@ type ArchiveSource = {
 
 const source = archiveDatabase as ArchiveSource
 const rows = source.items
-const restaurantNames = new Map<string, string>()
-
-for (const row of rows) {
-  if (!restaurantNames.has(row.chain)) restaurantNames.set(row.chain, row.chain_name)
-}
 
 function slugify(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
-
-export const archiveRestaurantOptions = Array.from(restaurantNames, ([id, name]) => ({
-  id,
-  name,
-  slug: `${slugify(name)}-${slugify(id)}`,
-})).sort((a, b) => a.name.localeCompare(b.name))
-
-const restaurantSlugs = new Map(archiveRestaurantOptions.map(({ id, slug }) => [id, slug]))
-
-export const archiveMenuItemCount = rows.filter((row) => row.calories_kcal !== 0).length
 
 function mapArchiveMenuItem(row: ArchiveSource['items'][number], index: number): ArchiveMenuItem {
   return {
     id: `archive:${row.chain}:${row.menustat_id ?? row.item}`,
     seoSlug: `${slugify(row.item).slice(0, 80) || 'meal'}-${index.toString(36)}`,
     restaurantId: row.chain,
-    restaurantSlug: restaurantSlugs.get(row.chain) ?? slugify(row.chain),
+    restaurantSlug: `${slugify(row.chain_name)}-${slugify(row.chain)}`,
     restaurant: row.chain_name,
     title: row.item,
     calories: row.calories_kcal,
@@ -81,7 +66,30 @@ function mapArchiveMenuItem(row: ArchiveSource['items'][number], index: number):
   }
 }
 
-export const archiveMenuItems = rows.map(mapArchiveMenuItem).filter((item) => item.calories !== 0)
+function hasValidNutrition(item: ArchiveMenuItem): boolean {
+  if (item.calories === null || item.calories <= 0) return false
+  if (item.protein === null || item.carbs === null || item.fat === null) return false
+  // Filter out corrupted data where calories are significant but all macros are 0
+  if (item.calories > 20 && item.protein === 0 && item.carbs === 0 && item.fat === 0) return false
+  return true
+}
+
+export const archiveMenuItems = rows.map(mapArchiveMenuItem).filter(hasValidNutrition)
+
+const restaurantMap = new Map<string, string>()
+for (const item of archiveMenuItems) {
+  if (!restaurantMap.has(item.restaurantId)) {
+    restaurantMap.set(item.restaurantId, item.restaurant)
+  }
+}
+
+export const archiveRestaurantOptions = Array.from(restaurantMap, ([id, name]) => ({
+  id,
+  name,
+  slug: `${slugify(name)}-${slugify(id)}`,
+})).sort((a, b) => a.name.localeCompare(b.name))
+
+export const archiveMenuItemCount = archiveMenuItems.length
 
 export function getArchiveMenuItem(id: string): ArchiveMenuItem | null {
   return archiveMenuItems.find((item) => item.id === id) ?? null
