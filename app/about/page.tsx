@@ -7,7 +7,8 @@ const FOUNDER_PHOTO_BLOB = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.
 const FOUNDER_PHOTO_LOCAL = '/images/enes-cinar-ulus.jpeg'
 
 const TIKTOK_PROFILE_URL = 'https://www.tiktok.com/@ciko.build?_r=1&_t=ZS-9CAFUV1piuf'
-const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/cikobuild_?bqrl=Z24zbzRwdDFxdXUx'
+const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp3ZzhraW43dw=='
+const YOUTUBE_PROFILE_URL = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
 const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/enes-%C3%A7%C4%B1nar-ulus-397091455?utm_source=share_via&utm_content=profile&utm_medium=member_android'
 
 export const metadata: Metadata = {
@@ -71,6 +72,7 @@ const aboutStructuredData = {
     sameAs: [
       TIKTOK_PROFILE_URL,
       INSTAGRAM_PROFILE_URL,
+      YOUTUBE_PROFILE_URL,
       LINKEDIN_PROFILE_URL,
     ],
   },
@@ -164,7 +166,7 @@ const sections = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#f4f7f2] transition hover:border-[#b7ff2a] hover:bg-[#1a211b] hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
-                aria-label="Enes Çınar Ulus on Instagram (@cikobuild_)"
+                aria-label="Enes Çınar Ulus on Instagram (@ciko.build)"
               >
                 <svg
                   className="size-4 shrink-0 fill-current text-[#e1306c] transition group-hover:text-[#b7ff2a]"
@@ -173,7 +175,34 @@ const sections = [
                 >
                   <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
                 </svg>
-                <span>Instagram @cikobuild_</span>
+                <span>Instagram @ciko.build</span>
+                <svg
+                  className="size-3 opacity-60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+
+              {/* YouTube */}
+              <a
+                href={YOUTUBE_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#f4f7f2] transition hover:border-[#b7ff2a] hover:bg-[#1a211b] hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                aria-label="Enes Çınar Ulus on YouTube (@ciko.build01)"
+              >
+                <svg
+                  className="size-4 shrink-0 fill-current text-[#ff0000] transition group-hover:text-[#b7ff2a]"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                <span>YouTube @ciko.build01</span>
                 <svg
                   className="size-3 opacity-60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   fill="none"
