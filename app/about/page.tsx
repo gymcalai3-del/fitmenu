@@ -9,7 +9,7 @@ const FOUNDER_PHOTO_LOCAL = '/images/enes-cinar-ulus.jpeg'
 const TIKTOK_PROFILE_URL = 'https://www.tiktok.com/@ciko.build?_r=1&_t=ZS-9CAFUV1piuf'
 const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp3ZzhraW43dw=='
 const YOUTUBE_PROFILE_URL = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
-const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/enes-%C3%A7%C4%B1nar-ulus-397091455?utm_source=share_via&utm_content=profile&utm_medium=member_android'
+const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/enes-%C3%A7%C4%B1nar-ulus-7bb036425?utm_source=share_via&utm_content=profile&utm_medium=member_android'
 
 export const metadata: Metadata = {
   title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
