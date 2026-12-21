@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { CheckCircle2, ChevronLeft, ChevronRight, Sparkles, Star } from 'lucide-react'
 
 export interface CompactReview {
   id: string
@@ -77,155 +77,170 @@ export function UserReviewsCompact() {
   }
 
   const active = compactReviews[currentIndex]
+  const isPro = active.plan === 'pro'
 
   return (
     <div
-      className="mt-6 w-full max-w-xl rounded-2xl border border-[#d5ded4] bg-white p-3.5 shadow-[0_8px_30px_rgb(0,0,0,0.06)] sm:p-4 text-[#17251c]"
+      className="relative mb-3.5 w-full max-w-2xl"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       role="region"
-      aria-label="Kullanıcı Yorumları"
+      aria-label="User Reviews Social Proof"
     >
-      {/* Top social proof banner: Micro avatar stack + "+2.148 kişi daha..." + Star Rating */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5ebe4] pb-2.5">
-        <div className="flex items-center gap-2">
-          {/* Overlapping micro avatars */}
-          <div className="flex -space-x-1.5 overflow-hidden py-0.5">
-            {compactReviews.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setDirection(idx > currentIndex ? 1 : -1)
-                  setCurrentIndex(idx)
-                }}
-                className={`relative size-6 rounded-full ring-2 transition-all cursor-pointer ${
-                  currentIndex === idx
-                    ? 'ring-[#244b35] z-10 scale-110 shadow-xs'
-                    : 'ring-white opacity-85 hover:opacity-100 hover:scale-105'
-                }`}
-                title={item.name}
-              >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="size-full rounded-full object-cover object-top"
-                  loading="lazy"
-                />
-              </button>
-            ))}
-          </div>
+      {/* Outer wrapper: Ultra sleek horizontal bar with neon rainbow glow for PRO members */}
+      <div
+        className={`relative overflow-hidden rounded-2xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all duration-500 shadow-sm ${
+          isPro
+            ? 'border-transparent bg-gradient-to-r from-white via-[#fafff2] to-white ring-1.5 ring-transparent shadow-[0_4px_24px_rgba(183,255,42,0.18)] before:absolute before:inset-0 before:rounded-2xl before:p-[1.5px] before:bg-gradient-to-r before:from-[#ff007a] before:via-[#00f0ff] before:via-[#b7ff2a] before:to-[#7928ca] before:-z-10 before:content-[""] before:animate-[spin_6s_linear_infinite]'
+            : 'border-[#d5ded4] bg-white'
+        }`}
+      >
+        {/* Subtle neon rainbow background aura for Pro */}
+        {isPro && (
+          <div
+            className="pointer-events-none absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-[#ff007a]/20 via-[#00f0ff]/20 via-[#b7ff2a]/30 to-[#7928ca]/20 opacity-70 blur-md transition-opacity duration-500"
+            aria-hidden="true"
+          />
+        )}
 
-          <span className="text-xs font-bold text-[#2d3a31]">
-            +2.148 kişi daha...
-          </span>
-        </div>
-
-        {/* 5 Stars + Verified pill */}
-        <div className="flex items-center gap-1.5">
-          <div className="flex text-[#f59e0b]">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="size-3 fill-[#f59e0b]" aria-hidden="true" />
-            ))}
-          </div>
-          <span className="rounded-full bg-[#ecf8d6] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#34510c]">
-            Verified
-          </span>
-        </div>
-      </div>
-
-      {/* Review quote section with smooth animation */}
-      <div className="relative min-h-[76px] sm:min-h-[66px] overflow-hidden pt-2.5">
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
-          <motion.div
-            key={active.id}
-            custom={direction}
-            initial={{ opacity: 0, x: direction > 0 ? 12 : -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction > 0 ? -12 : 12 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="flex flex-col gap-1.5"
-          >
-            {/* Header: User avatar (compact circular), masked name, plan badge & navigation */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="relative size-7 shrink-0 overflow-hidden rounded-full ring-2 ring-[#cde0c8] shadow-xs">
-                  <img
-                    src={active.image}
-                    alt={active.name}
-                    className="size-full object-cover object-top"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black tracking-tight text-[#17251c]">
-                    {active.name}
-                  </span>
-                  <CheckCircle2
-                    className="size-3.5 text-[#244b35] fill-[#244b35]/15"
-                    aria-label="Verified user"
-                  />
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
-                      active.plan === 'pro'
-                        ? 'border border-[#b5db97] bg-[#ebf8dc] text-[#244b35]'
-                        : 'border border-[#d2dbd0] bg-[#f1f4ef] text-[#556458]'
+        <div className="relative z-10 flex flex-col gap-2">
+          {/* Top micro row: Avatars + "+2,148 more people" + Stars */}
+          <div className="flex items-center justify-between gap-2 border-b border-[#e5ebe4]/80 pb-1.5">
+            <div className="flex items-center gap-2">
+              {/* Stacked micro avatars */}
+              <div className="flex -space-x-1.5 overflow-hidden">
+                {compactReviews.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setDirection(idx > currentIndex ? 1 : -1)
+                      setCurrentIndex(idx)
+                    }}
+                    className={`relative size-5 rounded-full ring-1.5 transition-all cursor-pointer ${
+                      currentIndex === idx
+                        ? 'ring-[#244b35] z-10 scale-110 shadow-xs'
+                        : 'ring-white opacity-80 hover:opacity-100'
                     }`}
+                    title={item.name}
                   >
-                    {active.planLabel}
-                  </span>
-                </div>
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="size-full rounded-full object-cover object-top"
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
               </div>
 
-              {/* Prev / Next mini buttons */}
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={prevReview}
-                  className="grid size-6 place-items-center rounded-lg border border-[#e0e7de] bg-[#f7f9f5] text-[#556458] transition hover:bg-[#eef2eb] hover:text-[#17251c] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#244b35]"
-                  aria-label="Önceki yorum"
-                >
-                  <ChevronLeft className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextReview}
-                  className="grid size-6 place-items-center rounded-lg border border-[#e0e7de] bg-[#f7f9f5] text-[#556458] transition hover:bg-[#eef2eb] hover:text-[#17251c] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#244b35]"
-                  aria-label="Sonraki yorum"
-                >
-                  <ChevronRight className="size-3.5" />
-                </button>
-              </div>
+              <span className="text-[11px] sm:text-xs font-bold text-[#2d3a31]">
+                +2,148 more people
+              </span>
             </div>
 
-            {/* Review Quote */}
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[#3a4a3f] font-medium">
-              &ldquo;{active.review}&rdquo;
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+            {/* Stars & Neon Badge */}
+            <div className="flex items-center gap-1.5">
+              <div className="flex text-[#f59e0b]">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="size-2.5 sm:size-3 fill-[#f59e0b]" aria-hidden="true" />
+                ))}
+              </div>
 
-      {/* Progress Dots / Index indicator */}
-      <div className="mt-2.5 flex items-center justify-between border-t border-[#edf1ec] pt-2 text-[10px] text-[#718275]">
-        <div className="flex items-center gap-1.5">
-          {compactReviews.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setDirection(idx > currentIndex ? 1 : -1)
-                setCurrentIndex(idx)
-              }}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                currentIndex === idx ? 'w-5 bg-[#244b35]' : 'w-1.5 bg-[#d2dbd0] hover:bg-[#a2b5a0]'
-              }`}
-              aria-label={`Yorum ${idx + 1}`}
-            />
-          ))}
+              {isPro ? (
+                <span className="relative inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#ff007a] via-[#00f0ff] via-[#b7ff2a] to-[#7928ca] p-[1px] shadow-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#111812] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#c4ff47]">
+                    <Sparkles className="size-2.5 text-[#00f0ff] animate-pulse" />
+                    Pro Verified
+                  </span>
+                </span>
+              ) : (
+                <span className="rounded-full bg-[#ecf8d6] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#34510c]">
+                  Verified
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom active quote row: Horizontal slim layout */}
+          <div className="relative min-h-[46px] sm:min-h-[38px] overflow-hidden">
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+              <motion.div
+                key={active.id}
+                custom={direction}
+                initial={{ opacity: 0, x: direction > 0 ? 10 : -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction > 0 ? -10 : 10 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="flex items-center justify-between gap-3"
+              >
+                {/* User avatar + name + quote in a single compact row */}
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+                  <div
+                    className={`relative size-6 sm:size-7 shrink-0 overflow-hidden rounded-full ring-1.5 shadow-xs ${
+                      isPro
+                        ? 'ring-2 ring-transparent bg-gradient-to-tr from-[#ff007a] via-[#00f0ff] to-[#b7ff2a] p-[1.5px]'
+                        : 'ring-[#cde0c8]'
+                    }`}
+                  >
+                    <img
+                      src={active.image}
+                      alt={active.name}
+                      className="size-full rounded-full object-cover object-top"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] sm:text-xs font-black tracking-tight text-[#17251c]">
+                        {active.name}
+                      </span>
+                      <CheckCircle2
+                        className={`size-3 ${
+                          isPro ? 'text-[#00f0ff] fill-[#00f0ff]/20' : 'text-[#244b35] fill-[#244b35]/15'
+                        }`}
+                        aria-label="Verified user"
+                      />
+                      <span
+                        className={`rounded-full px-1.5 py-0.2 text-[8.5px] font-black uppercase tracking-wider ${
+                          isPro
+                            ? 'bg-[#1b2b11] text-[#c4ff47] border border-[#a3e635]/40 shadow-[0_0_8px_rgba(183,255,42,0.3)]'
+                            : 'bg-[#f1f4ef] text-[#556458] border border-[#d2dbd0]'
+                        }`}
+                      >
+                        {active.planLabel}
+                      </span>
+                    </div>
+
+                    <p className="mt-0.5 line-clamp-2 text-[11px] sm:text-xs font-medium leading-snug text-[#3a4a3f]">
+                      &ldquo;{active.review}&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                {/* Mini Prev/Next arrows & dots */}
+                <div className="flex shrink-0 items-center gap-1 pl-1">
+                  <button
+                    type="button"
+                    onClick={prevReview}
+                    className="grid size-5 place-items-center rounded-md border border-[#e0e7de] bg-[#f7f9f5] text-[#556458] transition hover:bg-[#eef2eb] hover:text-[#17251c] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#244b35]"
+                    aria-label="Previous review"
+                  >
+                    <ChevronLeft className="size-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextReview}
+                    className="grid size-5 place-items-center rounded-md border border-[#e0e7de] bg-[#f7f9f5] text-[#556458] transition hover:bg-[#eef2eb] hover:text-[#17251c] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#244b35]"
+                    aria-label="Next review"
+                  >
+                    <ChevronRight className="size-3" />
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
-        <span className="text-[10px] font-bold text-[#556458]">
-          {currentIndex + 1} / {compactReviews.length}
-        </span>
       </div>
     </div>
   )

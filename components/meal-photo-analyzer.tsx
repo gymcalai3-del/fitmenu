@@ -32,9 +32,9 @@ type MealAnalysis = {
   estimateNote: string
 }
 
-const MAX_UPLOAD_BYTES = 1_200_000
+const MAX_UPLOAD_BYTES = 1_000_000
 const MAX_SOURCE_BYTES = 50 * 1024 * 1024
-const MAX_IMAGE_EDGE = 1400
+const MAX_IMAGE_EDGE = 1024
 
 type DecodedMealPhoto = {
   source: CanvasImageSource
@@ -133,35 +133,25 @@ async function compressMealPhoto(file: File) {
       throw new Error('The photo dimensions could not be read. Please try a different image.')
     }
 
-    let scale = Math.min(1, MAX_IMAGE_EDGE / sourceEdge)
-    let compressed: Blob | null = null
-    let width = 0
-    let height = 0
+    const scale = Math.min(1, MAX_IMAGE_EDGE / sourceEdge)
+    const width = Math.max(1, Math.round(decoded.width * scale))
+    const height = Math.max(1, Math.round(decoded.height * scale))
+
     const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
     const context = canvas.getContext('2d', { alpha: false })
     if (!context) throw new Error('Your browser could not process the image. Please try again.')
 
-    while (sourceEdge * scale >= Math.min(sourceEdge, 240)) {
-      width = Math.max(1, Math.round(decoded.width * scale))
-      height = Math.max(1, Math.round(decoded.height * scale))
-      canvas.width = width
-      canvas.height = height
-      context.imageSmoothingEnabled = true
-      context.imageSmoothingQuality = 'high'
-      context.fillStyle = '#ffffff'
-      context.fillRect(0, 0, width, height)
-      context.drawImage(decoded.source, 0, 0, width, height)
+    context.imageSmoothingEnabled = true
+    context.imageSmoothingQuality = 'medium'
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, width, height)
+    context.drawImage(decoded.source, 0, 0, width, height)
 
-      for (const quality of [0.85, 0.75, 0.65, 0.55, 0.45]) {
-        compressed = await canvasToJpegBlob(canvas, quality)
-        if (compressed && compressed.size <= MAX_UPLOAD_BYTES) break
-      }
-      if (compressed && compressed.size <= MAX_UPLOAD_BYTES) break
-      scale *= 0.8
-    }
-
-    if (!compressed) {
-      compressed = await canvasToJpegBlob(canvas, 0.6)
+    let compressed: Blob | null = await canvasToJpegBlob(canvas, 0.78)
+    if (!compressed || compressed.size > MAX_UPLOAD_BYTES) {
+      compressed = await canvasToJpegBlob(canvas, 0.65)
     }
 
     if (!compressed) {

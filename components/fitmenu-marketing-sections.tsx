@@ -16,6 +16,7 @@ export function FitMenuHero() {
   return (
     <section id="top" className="grid gap-7 pb-10 pt-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
       <div className="py-2 sm:py-5">
+        <UserReviewsCompact />
         <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#b7ff2a]">
           <Sparkles aria-hidden="true" className="size-3.5" /> Eat smarter, wherever you are
         </p>
@@ -33,8 +34,6 @@ export function FitMenuHero() {
             Find a meal <ArrowRight aria-hidden="true" data-icon="inline-end" />
           </a>
         </div>
-
-        <UserReviewsCompact />
       </div>
 
       {/* Smart Meal Swap Comparison Card */}

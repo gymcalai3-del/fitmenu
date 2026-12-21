@@ -473,11 +473,11 @@ export async function POST(request: NextRequest) {
     const geminiApiKey = process.env.GEMINI_API_KEY
 
     const geminiModels = [
-      'gemini-3.5-flash-lite',
-      'gemini-3.5-flash',
-      'gemini-3.6-flash',
-      'gemini-3.1-flash-lite',
-      'gemini-flash-latest',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-1.5-flash-8b',
     ]
 
     if (geminiApiKey) {
@@ -486,6 +486,7 @@ export async function POST(request: NextRequest) {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
           const geminiRes = await fetch(endpoint, {
             method: 'POST',
+            signal: AbortSignal.timeout(8000),
             headers: {
               'Content-Type': 'application/json',
               'x-goog-api-key': geminiApiKey,
