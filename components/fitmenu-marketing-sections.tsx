@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
+import { UserReviewsCompact } from '@/components/user-reviews-compact'
 import { archiveMenuItemCount } from '@/lib/archive-menu-data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -32,6 +33,8 @@ export function FitMenuHero() {
             Find a meal <ArrowRight aria-hidden="true" data-icon="inline-end" />
           </a>
         </div>
+
+        <UserReviewsCompact />
       </div>
 
       {/* Smart Meal Swap Comparison Card */}
