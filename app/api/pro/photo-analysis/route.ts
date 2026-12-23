@@ -499,7 +499,7 @@ export async function POST(request: NextRequest) {
                   parts: [
                     {
                       inlineData: {
-                        mimeType: 'image/jpeg',
+                        mimeType: mimeType || 'image/jpeg',
                         data: cleanBase64,
                       },
                     },
