@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { ArrowLeft, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -50,7 +49,6 @@ function getAuthMessage(error: unknown, mode: AuthFormProps['mode']) {
 }
 
 export function AuthForm({ mode, nextPath }: AuthFormProps) {
-  const router = useRouter()
   const isSignUp = mode === 'sign-up'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -67,15 +65,36 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
       const supabase = createClient()
 
       if (isSignUp) {
-        const response = await fetch('/api/auth/sign-up', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email.trim(), password, nextPath }),
+        const redirectUrl = typeof window !== 'undefined'
+          ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+          : undefined
+
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            emailRedirectTo: redirectUrl,
+          },
         })
 
-        if (!response.ok) {
-          const result = await response.json().catch(() => null)
-          setError(result?.error ?? 'We could not create your account. Please try again.')
+        if (signUpError) {
+          const details = signUpError as { code?: string; message?: string }
+          if (details.code === 'user_already_exists' || /already registered/i.test(details.message ?? '')) {
+            const { error: fallbackSignInError } = await supabase.auth.signInWithPassword({
+              email: email.trim(),
+              password,
+            })
+            if (!fallbackSignInError) {
+              window.location.href = nextPath
+              return
+            }
+          }
+          setError(getAuthMessage(signUpError, mode))
+          return
+        }
+
+        if (signUpData?.session) {
+          window.location.href = nextPath
           return
         }
 
@@ -83,35 +102,22 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
         return
       }
 
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       })
 
       if (signInError) {
-        const details = signInError as { code?: string }
-        if (details.code === 'email_not_confirmed') {
-          const response = await fetch('/api/auth/sign-up', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: email.trim(), password, nextPath }),
-          })
-
-          if (response.ok) {
-            setConfirmationSent(true)
-            return
-          }
-
-          const result = await response.json().catch(() => null)
-          setError(result?.error ?? getAuthMessage(signInError, mode))
-          return
-        }
-
         setError(getAuthMessage(signInError, mode))
         return
       }
-      router.replace(nextPath)
-      router.refresh()
+
+      if (signInData?.session || signInData?.user) {
+        window.location.href = nextPath
+        return
+      }
+
+      window.location.href = nextPath
     } catch (authError) {
       setError(getAuthMessage(authError, mode))
     } finally {
