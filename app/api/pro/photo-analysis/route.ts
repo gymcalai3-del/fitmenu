@@ -535,66 +535,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 4. Secondary Fallback: Groq Vision if configured
-    const groqApiKey = process.env.GROQ_API_KEY
-    if (!parsedResult && groqApiKey) {
-      const groqModels = [
-        'llama-3.2-11b-vision-preview',
-        'llama-3.2-90b-vision-preview',
-      ]
-
-      for (const model of groqModels) {
-        try {
-          const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${groqApiKey}`,
-            },
-            body: JSON.stringify({
-              model,
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    {
-                      type: 'text',
-                      text: `${systemPrompt}\n\nAnalyze this meal and return strictly raw JSON.`,
-                    },
-                    {
-                      type: 'image_url',
-                      image_url: {
-                        url: `data:${mimeType};base64,${cleanBase64}`,
-                      },
-                    },
-                  ],
-                },
-              ],
-              temperature: 0.2,
-              response_format: { type: 'json_object' },
-            }),
-          })
-
-          if (groqRes.ok) {
-            const data = await groqRes.json()
-            const text = data?.choices?.[0]?.message?.content
-            if (text) {
-              const extracted = extractJsonFromText(text)
-              if (extracted) {
-                parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-                break
-              }
-            }
-          }
-        } catch (groqErr) {
-          console.warn(`Groq vision model ${model} failed:`, groqErr)
-        }
-      }
-    }
-
-    // 5. Intelligent Fallback: in case of complete internet/network failure
     if (!parsedResult) {
-      console.warn('AI Studio network failed. Generating intelligent nutritional fallback estimate.')
+      console.warn('Gemini AI Studio call failed. Generating fallback estimate.')
       parsedResult = createFallbackAnalysis()
     }
 
