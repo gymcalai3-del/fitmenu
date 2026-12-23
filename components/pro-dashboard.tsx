@@ -4,6 +4,7 @@ import Link from 'next/link'
 import useSWR from 'swr'
 
 import { AccountControls } from '@/components/account-controls'
+import { MealPhotoAnalyzer } from '@/components/meal-photo-analyzer'
 import { ArrowLeft, Check, Crown, LoaderCircle, Sparkles } from 'lucide-react'
 
 type ProAccessResponse = { isPro: boolean; isAdmin: boolean }
@@ -77,17 +78,9 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
         )}
 
         {active && (
-          <>
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              {proFeatures.map(({ icon: Icon, title, description }) => (
-                <article key={title} className="rounded-2xl border border-[#293029] bg-[#0b0e0c] p-5">
-                  <Icon aria-hidden="true" className="size-5 text-[#b7ff2a]" />
-                  <h2 className="mt-3 text-base font-black">{title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#aeb7aa]">{description}</p>
-                </article>
-              ))}
-            </div>
-          </>
+          <div className="mt-7">
+            <MealPhotoAnalyzer isPro={true} />
+          </div>
         )}
       </section>
 

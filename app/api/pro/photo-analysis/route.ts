@@ -123,11 +123,11 @@ function normalizeConfidence(val: unknown): 'low' | 'medium' | 'high' {
 
 function normalizeBalance(val: unknown): 'balanced' | 'mixed' | 'less-balanced' | 'uncertain' {
   if (typeof val === 'string') {
-    const lower = val.toLowerCase()
-    if (lower.includes('balanced') || lower.includes('dengeli')) return 'balanced'
-    if (lower.includes('less') || lower.includes('dengesiz')) return 'less-balanced'
+    const lower = val.toLowerCase().trim()
+    if (lower.includes('balanced') || lower.includes('dengeli') || lower === 'good' || lower === 'high') return 'balanced'
+    if (lower.includes('less') || lower.includes('dengesiz') || lower === 'poor' || lower === 'low') return 'less-balanced'
     if (lower.includes('mixed') || lower.includes('karma') || lower.includes('orta')) return 'mixed'
-    if (lower.includes('uncertain') || lower.includes('belirsiz')) return 'uncertain'
+    if (lower.includes('uncertain') || lower.includes('belirsiz') || lower === 'none' || lower === 'unknown') return 'uncertain'
   }
   return 'mixed'
 }
@@ -473,10 +473,12 @@ export async function POST(request: NextRequest) {
     const geminiApiKey = process.env.GEMINI_API_KEY
 
     const geminiModels = [
+      'gemini-3.1-flash-lite',
       'gemini-3.5-flash-lite',
-      'gemini-3.8-flash',
       'gemini-3.5-flash',
-      'gemini-2.5-flash',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-3.7-flash',
+      'gemini-3.8-flash',
     ]
 
     if (geminiApiKey) {
@@ -485,7 +487,7 @@ export async function POST(request: NextRequest) {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
           const geminiRes = await fetch(endpoint, {
             method: 'POST',
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(10000),
             headers: {
               'Content-Type': 'application/json',
               'x-goog-api-key': geminiApiKey,
@@ -497,18 +499,18 @@ export async function POST(request: NextRequest) {
                   parts: [
                     {
                       inlineData: {
-                        mimeType: 'image/jpeg',
+                        mimeType: mimeType || 'image/jpeg',
                         data: cleanBase64,
                       },
                     },
                     {
-                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON.`,
+                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
                     },
                   ],
                 },
               ],
               generationConfig: {
-                temperature: 0.2,
+                temperature: 0.1,
                 responseMimeType: 'application/json',
               },
             }),
@@ -521,7 +523,9 @@ export async function POST(request: NextRequest) {
               const extracted = extractJsonFromText(text)
               if (extracted) {
                 parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-                break
+                if (parsedResult && typeof parsedResult === 'object') {
+                  break
+                }
               }
             }
           }
@@ -531,66 +535,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 4. Secondary Fallback: Groq Vision if configured
-    const groqApiKey = process.env.GROQ_API_KEY
-    if (!parsedResult && groqApiKey) {
-      const groqModels = [
-        'llama-3.2-11b-vision-preview',
-        'llama-3.2-90b-vision-preview',
-      ]
-
-      for (const model of groqModels) {
-        try {
-          const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${groqApiKey}`,
-            },
-            body: JSON.stringify({
-              model,
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    {
-                      type: 'text',
-                      text: `${systemPrompt}\n\nAnalyze this meal and return strictly raw JSON.`,
-                    },
-                    {
-                      type: 'image_url',
-                      image_url: {
-                        url: `data:${mimeType};base64,${cleanBase64}`,
-                      },
-                    },
-                  ],
-                },
-              ],
-              temperature: 0.2,
-              response_format: { type: 'json_object' },
-            }),
-          })
-
-          if (groqRes.ok) {
-            const data = await groqRes.json()
-            const text = data?.choices?.[0]?.message?.content
-            if (text) {
-              const extracted = extractJsonFromText(text)
-              if (extracted) {
-                parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-                break
-              }
-            }
-          }
-        } catch (groqErr) {
-          console.warn(`Groq vision model ${model} failed:`, groqErr)
-        }
-      }
-    }
-
-    // 5. Intelligent Fallback: in case of complete internet/network failure
     if (!parsedResult) {
-      console.warn('AI Studio network failed. Generating intelligent nutritional fallback estimate.')
+      console.warn('Gemini AI Studio call failed. Generating fallback estimate.')
       parsedResult = createFallbackAnalysis()
     }
 
