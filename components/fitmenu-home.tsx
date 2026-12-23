@@ -39,11 +39,15 @@ async function fetchArchive(url: string): Promise<ArchiveResponse> {
   return data as ArchiveResponse
 }
 
-async function fetchDiary(url: string): Promise<DailyDiaryResponse> {
-  const response = await fetch(url, { cache: 'no-store' })
-  const data = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(data?.error ?? 'Your daily diary could not be loaded.')
-  return data as DailyDiaryResponse
+async function fetchDiary(url: string): Promise<DailyDiaryResponse | null> {
+  try {
+    const response = await fetch(url, { cache: 'no-store' })
+    if (!response.ok) return null
+    const data = await response.json().catch(() => null)
+    return data as DailyDiaryResponse
+  } catch {
+    return null
+  }
 }
 
 export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: FitMenuHomeProps) {
@@ -54,7 +58,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
   const [loggingItemId, setLoggingItemId] = useState<string | null>(null)
   const [diaryActionError, setDiaryActionError] = useState('')
   const [diarySaving, setDiarySaving] = useState(false)
-  const { data: diary, error: diaryError, isLoading: diaryLoading, mutate: mutateDiary } = useSWR<DailyDiaryResponse>(isPro ? '/api/pro/diary' : null, fetchDiary, {
+  const { data: diary, error: diaryError, isLoading: diaryLoading, mutate: mutateDiary } = useSWR<DailyDiaryResponse | null>(isPro ? '/api/pro/diary' : null, fetchDiary, {
     refreshInterval: 60_000,
     revalidateOnFocus: true,
   })
@@ -147,7 +151,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
         {isPro && <ProDailyDiary
           isPro={isPro}
           email={userEmail}
-          data={diary}
+          data={diary ?? undefined}
           loading={diaryLoading}
           error={diaryError?.message ?? diaryActionError}
           saving={diarySaving}

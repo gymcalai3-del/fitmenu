@@ -18,10 +18,19 @@ type DashboardProps = {
 }
 
 async function fetchProAccess(): Promise<ProAccessResponse> {
-  const response = await fetch('/api/pro/access', { cache: 'no-store' })
-  const data = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(data?.error ?? 'We could not check your Pro access.')
-  return data as ProAccessResponse
+  try {
+    const response = await fetch('/api/pro/access', { cache: 'no-store' })
+    if (!response.ok) {
+      return { isPro: false, isAdmin: false }
+    }
+    const data = await response.json().catch(() => null)
+    return {
+      isPro: Boolean(data?.isPro),
+      isAdmin: Boolean(data?.isAdmin),
+    }
+  } catch {
+    return { isPro: false, isAdmin: false }
+  }
 }
 
 const proFeatures = [
