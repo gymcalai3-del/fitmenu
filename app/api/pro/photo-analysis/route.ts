@@ -123,11 +123,11 @@ function normalizeConfidence(val: unknown): 'low' | 'medium' | 'high' {
 
 function normalizeBalance(val: unknown): 'balanced' | 'mixed' | 'less-balanced' | 'uncertain' {
   if (typeof val === 'string') {
-    const lower = val.toLowerCase()
-    if (lower.includes('balanced') || lower.includes('dengeli')) return 'balanced'
-    if (lower.includes('less') || lower.includes('dengesiz')) return 'less-balanced'
+    const lower = val.toLowerCase().trim()
+    if (lower.includes('balanced') || lower.includes('dengeli') || lower === 'good' || lower === 'high') return 'balanced'
+    if (lower.includes('less') || lower.includes('dengesiz') || lower === 'poor' || lower === 'low') return 'less-balanced'
     if (lower.includes('mixed') || lower.includes('karma') || lower.includes('orta')) return 'mixed'
-    if (lower.includes('uncertain') || lower.includes('belirsiz')) return 'uncertain'
+    if (lower.includes('uncertain') || lower.includes('belirsiz') || lower === 'none' || lower === 'unknown') return 'uncertain'
   }
   return 'mixed'
 }
@@ -473,10 +473,12 @@ export async function POST(request: NextRequest) {
     const geminiApiKey = process.env.GEMINI_API_KEY
 
     const geminiModels = [
+      'gemini-3.1-flash-lite',
       'gemini-3.5-flash-lite',
-      'gemini-3.8-flash',
       'gemini-3.5-flash',
-      'gemini-2.5-flash',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-3.7-flash',
+      'gemini-3.8-flash',
     ]
 
     if (geminiApiKey) {
@@ -485,7 +487,7 @@ export async function POST(request: NextRequest) {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
           const geminiRes = await fetch(endpoint, {
             method: 'POST',
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(10000),
             headers: {
               'Content-Type': 'application/json',
               'x-goog-api-key': geminiApiKey,
@@ -502,13 +504,13 @@ export async function POST(request: NextRequest) {
                       },
                     },
                     {
-                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON.`,
+                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
                     },
                   ],
                 },
               ],
               generationConfig: {
-                temperature: 0.2,
+                temperature: 0.1,
                 responseMimeType: 'application/json',
               },
             }),
@@ -521,7 +523,9 @@ export async function POST(request: NextRequest) {
               const extracted = extractJsonFromText(text)
               if (extracted) {
                 parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-                break
+                if (parsedResult && typeof parsedResult === 'object') {
+                  break
+                }
               }
             }
           }
