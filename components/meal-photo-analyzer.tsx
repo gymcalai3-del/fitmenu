@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect, type ChangeEvent } from 'react'
-import { Camera, ImagePlus, LoaderCircle, Sparkles, Upload, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Camera, ImagePlus, LoaderCircle, Upload, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 type NutrientValue = { amount: number | null; unit: string }
@@ -41,6 +41,36 @@ type DecodedMealPhoto = {
   width: number
   height: number
   close: () => void
+}
+
+function CountUp({ end, duration = 500, decimals = 0 }: { end: number; duration?: number; decimals?: number }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (end === 0) {
+      setCount(0)
+      return
+    }
+
+    let startTimestamp: number | null = null
+    const startValue = 0
+    let animationFrameId: number
+
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1)
+      const easeProgress = 1 - Math.pow(1 - progress, 3)
+      setCount(startValue + (end - startValue) * easeProgress)
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(step)
+      }
+    }
+
+    animationFrameId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(animationFrameId)
+  }, [end, duration])
+
+  return <span>{decimals > 0 ? count.toFixed(decimals) : Math.round(count)}</span>
 }
 
 async function decodeMealPhoto(file: File): Promise<DecodedMealPhoto> {
@@ -170,16 +200,20 @@ async function compressMealPhoto(file: File) {
   }
 }
 
-function formatAmount(value: number | null | undefined, unit: string) {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '-'
-  return `${Number.isInteger(value) ? value : value.toFixed(1)} ${unit}`
-}
+function AnimatedMacroCard({ label, value, unit, highlight }: { label: string; value: number | null | undefined; unit: string; highlight?: boolean }) {
+  const numValue = typeof value === 'number' && Number.isFinite(value) ? value : null
 
-function MacroValue({ label, value, unit }: { label: string; value: number | null | undefined; unit: string }) {
   return (
-    <div className="rounded-xl border border-[#293029] bg-[#101310] p-3">
-      <dt className="text-xs text-[#aeb7aa]">{label}</dt>
-      <dd className="mt-1 text-lg font-black text-[#f4f7f2]">{formatAmount(value, unit)}</dd>
+    <div className={`rounded-2xl border p-3.5 sm:p-4 transition ${
+      highlight
+        ? 'border-[#84cc16]/40 bg-[#f7fee7] dark:bg-[#162308] text-[#1b3404] dark:text-[#d4ff86]'
+        : 'border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] text-[#1e293b] dark:text-[#f4f7f2]'
+    }`}>
+      <dt className="text-xs font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
+      <dd className="mt-1 flex items-baseline gap-1 text-xl sm:text-2xl font-black tracking-tight">
+        {numValue !== null ? <CountUp end={numValue} duration={550} /> : '-'}
+        <span className="text-xs font-bold text-[#64748b] dark:text-[#aeb7aa]">{unit}</span>
+      </dd>
     </div>
   )
 }
@@ -236,7 +270,7 @@ function normalizeAnalysisResponse(raw: any): MealAnalysis {
   const score = Number.isFinite(scoreNum) ? Math.min(10, Math.max(1, Math.round(scoreNum > 10 ? scoreNum / 10 : scoreNum))) : 8
 
   return {
-    mealName: data.mealName || 'Estimated meal',
+    mealName: data.mealName || 'Estimated Meal',
     score,
     scoreNote: data.scoreNote || 'An estimate of the meal’s nutrient density and macronutrient balance.',
     calories: data.calories !== null && data.calories !== undefined ? Number(data.calories) : 450,
@@ -316,7 +350,6 @@ export function MealPhotoAnalyzer({
     async (targetPhoto: { base64: string; preview: string; size: number; width: number; height: number }) => {
       if (!targetPhoto) return
 
-      // Client-side guard for free users who have reached weekly limit
       if (!isPro && isLimitReached) {
         setError('You have used your free weekly photo analysis (1 scan per week). Upgrade to FitMenu Pro for 10 scans every day.')
         setAccessPrompt('pro')
@@ -393,7 +426,7 @@ export function MealPhotoAnalyzer({
       if (!file) return
 
       if (!isPro && isLimitReached) {
-        setError('You have already used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 scans per day.')
+        setError('You have used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 scans per day.')
         setAccessPrompt('pro')
         scrollToPricing()
         return
@@ -438,13 +471,39 @@ export function MealPhotoAnalyzer({
     }
   }
 
-  function handleInputLabelClick(event: React.MouseEvent) {
+  function handleDrop(event: React.DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+    const file = event.dataTransfer?.files?.[0]
+    if (file) {
+      void handlePhotoFile(file)
+    }
+  }
+
+  function handleDragOver(event: React.DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  function handleMainScanClick() {
     if (!isPro && isLimitReached) {
-      event.preventDefault()
       setError('You have used your 1 free weekly photo analysis. Upgrade to FitMenu Pro for 10 scans per day.')
       setAccessPrompt('pro')
       scrollToPricing()
+      return
     }
+    cameraInputRef.current?.click()
+  }
+
+  function handleGalleryClick(e: React.MouseEvent) {
+    e.stopPropagation()
+    if (!isPro && isLimitReached) {
+      setError('You have used your 1 free weekly photo analysis. Upgrade to FitMenu Pro for 10 scans per day.')
+      setAccessPrompt('pro')
+      scrollToPricing()
+      return
+    }
+    galleryInputRef.current?.click()
   }
 
   async function logAnalyzedMeal() {
@@ -474,200 +533,153 @@ export function MealPhotoAnalyzer({
     }
   }
 
-  const freeScansLeft = remainingScans !== null ? remainingScans : isLimitReached ? 0 : 1
-  const proScansLeft = remainingScans !== null ? remainingScans : 10
-
   return (
-    <section id="photo-analysis" className="my-8 scroll-mt-6 rounded-[1.75rem] border border-[#303a2c] bg-[#111412] p-5 sm:p-7" aria-labelledby="photo-analysis-heading">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-[#247449]">
-            <Sparkles aria-hidden="true" className="size-5" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#b7ff2a]">AI Photo Analysis</span>
-              <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                isPro
-                  ? 'border-[#35412c] bg-[#151a16] text-[#d4ff86]'
-                  : isLimitReached
-                  ? 'border-[#713a34] bg-[#291816] text-[#ff8a7d]'
-                  : 'border-[#35412c] bg-[#151a16] text-[#d4ff86]'
-              }`}>
-                {isPro
-                  ? `Pro: ${proScansLeft}/10 scans left today`
-                  : isLimitReached
-                  ? 'Free: 0/1 scans left (Used this week)'
-                  : 'Free: 1 scan left this week'}
-              </span>
-            </div>
-            <h2 id="photo-analysis-heading" className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#f4f7f2]">
-              AI Food & Calorie Photo Analysis
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#aeb7aa]">
-              Take a photo of your meal or upload one from your gallery. AI estimates portions, calories, protein, carbohydrates, fat, and vitamins in seconds.
-            </p>
-          </div>
-        </div>
-
-        {!isPro && (
-          <a
-            href="#pricing"
-            onClick={(e) => {
-              e.preventDefault()
-              scrollToPricing()
-            }}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#35412c] bg-[#151a16] px-3.5 py-2 text-xs font-bold text-[#b7ff2a] transition hover:bg-[#1a221c]"
-          >
-            <span>Upgrade to Pro for 10 scans/day</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        )}
+    <section id="photo-analysis" className="my-8 scroll-mt-6 rounded-[2rem] border border-[#e2e8dc] bg-white p-5 shadow-lg shadow-black/5 sm:p-8 text-[#111312] dark:border-[#303a2c] dark:bg-[#111412] dark:text-[#f4f7f2]" aria-labelledby="photo-analysis-heading">
+      {/* Clean Headline and Subtext */}
+      <div className="text-center max-w-lg mx-auto">
+        <h2 id="photo-analysis-heading" className="text-2xl font-black tracking-[-0.03em] text-[#111827] dark:text-[#f4f7f2] sm:text-3xl">
+          Scan Your Plate
+        </h2>
+        <p className="mt-1.5 text-xs sm:text-sm text-[#64748b] dark:text-[#aeb7aa]">
+          Snap a photo to see calories and macros instantly.
+        </p>
       </div>
+
+      {/* Hidden file inputs */}
+      <input
+        ref={cameraInputRef}
+        className="sr-only"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        disabled={!isPro && isLimitReached}
+        onChange={handlePhotoInputChange}
+        aria-label="Take a photo of your meal"
+      />
+      <input
+        ref={galleryInputRef}
+        className="sr-only"
+        type="file"
+        accept="image/*"
+        disabled={!isPro && isLimitReached}
+        onChange={handlePhotoInputChange}
+        aria-label="Choose a meal photo from your gallery"
+      />
 
       {/* Free limit banner when weekly scan is exhausted */}
       {!isPro && isLimitReached && (
-        <div className="mt-5 rounded-2xl border border-[#713a34] bg-[#1d1211] p-4 sm:p-5">
+        <div className="mt-5 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4 dark:border-[#713a34] dark:bg-[#1d1211]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8a7d]" />
+              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ef4444] dark:text-[#ff8a7d]" />
               <div>
-                <h3 className="text-sm font-bold text-[#ffdeda]">Free Weekly Photo Analysis Limit Reached (1/1 Used)</h3>
-                <p className="mt-1 text-xs leading-5 text-[#ffc5be]">
-                  Free plan includes 1 photo scan every 7 days. Upgrade to FitMenu Pro to unlock 10 photo scans every day, advanced macronutrient tracking, and daily meal logging.
+                <h3 className="text-sm font-bold text-[#991b1b] dark:text-[#ffdeda]">Free Weekly Scan Limit Reached</h3>
+                <p className="mt-0.5 text-xs text-[#b91c1c] dark:text-[#ffc5be]">
+                  Upgrade to FitMenu Pro for 10 scans every day and daily meal logging.
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={scrollToPricing}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-4 py-2.5 text-xs font-black text-[#111312] transition hover:bg-[#d1ff78]"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#84cc16] px-4 py-2 text-xs font-black text-[#111827] shadow-sm transition hover:bg-[#a3e635] dark:bg-[#b7ff2a] dark:hover:bg-[#d1ff78]"
             >
-              <span>Unlock 10 Scans/Day with Pro</span>
+              <span>Upgrade to Pro</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
       )}
 
+      {/* Compact, Sleek & Responsive Scan Dropzone */}
       <div className="mt-5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label
-            onClick={handleInputLabelClick}
-            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-[#b7ff2a] ${
-              !isPro && isLimitReached
-                ? 'border-[#713a34] bg-[#171010] text-[#ffc5be] opacity-80 hover:border-[#ff8a7d]'
-                : 'border-[#566d33] bg-[#0b0e0c] text-[#f4f7f2] hover:border-[#b7ff2a]'
-            }`}
-          >
-            <Camera aria-hidden="true" className={`size-5 shrink-0 ${!isPro && isLimitReached ? 'text-[#ff8a7d]' : 'text-[#b7ff2a]'}`} />
-            <span className="min-w-0 flex-1">
-              {!isPro && isLimitReached ? 'Take a photo (Pro Required)' : 'Take a photo'}
-            </span>
-            <input
-              ref={cameraInputRef}
-              className="sr-only"
-              type="file"
-              accept="image/*"
-              capture="environment"
-              disabled={!isPro && isLimitReached}
-              onChange={handlePhotoInputChange}
-              aria-label="Take a photo of your meal"
-            />
-          </label>
-          <label
-            onClick={handleInputLabelClick}
-            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-[#b7ff2a] ${
-              !isPro && isLimitReached
-                ? 'border-[#713a34] bg-[#171010] text-[#ffc5be] opacity-80 hover:border-[#ff8a7d]'
-                : 'border-[#566d33] bg-[#0b0e0c] text-[#f4f7f2] hover:border-[#b7ff2a]'
-            }`}
-          >
-            <ImagePlus aria-hidden="true" className={`size-5 shrink-0 ${!isPro && isLimitReached ? 'text-[#ff8a7d]' : 'text-[#b7ff2a]'}`} />
-            <span className="min-w-0 flex-1">
-              {!isPro && isLimitReached ? 'Upload from gallery (Pro Required)' : 'Upload from gallery'}
-            </span>
-            <input
-              ref={galleryInputRef}
-              className="sr-only"
-              type="file"
-              accept="image/*"
-              disabled={!isPro && isLimitReached}
-              onChange={handlePhotoInputChange}
-              aria-label="Choose a meal photo from your gallery"
-            />
-          </label>
+        <div
+          onClick={handleMainScanClick}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              handleMainScanClick()
+            }
+          }}
+          className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9 text-center transition-all duration-300 cursor-pointer select-none ${
+            !isPro && isLimitReached
+              ? 'border-[#fed7d7] bg-[#fff5f5]/60 dark:border-[#713a34] dark:bg-[#171010] opacity-80'
+              : 'border-[#d1d5db] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#131714] hover:border-[#84cc16] dark:hover:border-[#b7ff2a] hover:bg-[#f4f7f2] dark:hover:bg-[#171d18] hover:scale-[1.01] active:scale-[0.99] shadow-xs hover:shadow-md'
+          }`}
+        >
+          {busy ? (
+            <div className="flex flex-col items-center gap-2.5">
+              <div className="grid size-12 place-items-center rounded-xl bg-white dark:bg-[#1a211c] shadow-sm border border-[#e2e8f0] dark:border-[#303a2c]">
+                <LoaderCircle className="size-6 animate-spin text-[#84cc16] dark:text-[#b7ff2a]" />
+              </div>
+              <p className="text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Analyzing your plate…</p>
+              <p className="text-xs text-[#64748b] dark:text-[#aeb7aa]">Estimating calories, macros, and nutrients</p>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center">
+              {/* Compact & Stylish Camera Icon */}
+              <div className="grid size-12 sm:size-14 place-items-center rounded-2xl bg-white dark:bg-[#1c231e] shadow-xs border border-[#e2e8f0] dark:border-[#323d2b] text-[#4d7c0f] dark:text-[#b7ff2a] group-hover:scale-105 group-hover:shadow-sm group-hover:border-[#84cc16] transition-all duration-300">
+                <Camera className="size-6 sm:size-7 stroke-[1.75]" aria-hidden="true" />
+              </div>
+
+              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-[#111827] dark:text-[#f4f7f2] group-hover:text-[#3f6212] dark:group-hover:text-[#b7ff2a] transition-colors">
+                Take a photo or drag & drop
+              </h3>
+
+              {/* Subtext Link: or choose from gallery */}
+              <button
+                type="button"
+                onClick={handleGalleryClick}
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#4d7c0f] dark:text-[#b7ff2a] hover:text-[#1e3a0f] dark:hover:text-[#d1ff78] underline underline-offset-4 transition"
+              >
+                <ImagePlus className="size-3.5" aria-hidden="true" />
+                <span>or choose from gallery</span>
+              </button>
+            </div>
+          )}
         </div>
 
-        <p className="mt-2 text-xs leading-5 text-[#aeb7aa]">
-          {photo
-            ? `Photo ready · ${photo.width} × ${photo.height} · ${(photo.size / 1024).toFixed(0)} KB`
-            : isPro
-            ? `FitMenu Pro active: ${proScansLeft} of 10 daily photo scans remaining.`
-            : isLimitReached
-            ? 'Free weekly scan used. Upgrade to Pro for 10 scans daily.'
-            : 'The free plan includes 1 photo scan per week. Upgrade to Pro for 10 scans per day.'}
-        </p>
-
-        {photo && (
-          <div className="mt-4 grid gap-4 rounded-2xl border border-[#293029] bg-[#0d100e] p-4 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-start">
-            <div className="relative overflow-hidden rounded-xl border border-[#293029] bg-[#000000]">
+        {/* Selected photo preview strip if processing/ready */}
+        {photo && !busy && (
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2.5 sm:p-3 text-xs text-[#64748b] dark:text-[#aeb7aa]">
+            <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.preview}
-                alt="Meal photo selected for analysis"
-                className="max-h-56 w-full object-contain"
-              />
+              <img src={photo.preview} alt="Selected meal" className="size-9 rounded-lg object-cover ring-1 ring-black/10" />
+              <span className="font-semibold text-[#111827] dark:text-[#f4f7f2]">Photo analyzed</span>
             </div>
-            <div className="flex flex-col justify-between">
-              <div>
-                <h4 className="text-sm font-bold text-[#f4f7f2]">Photo status</h4>
-                <p className="mt-1 text-xs leading-5 text-[#aeb7aa]">
-                  Your photo is ready for analysis. The results are estimates based on visible portion sizes and ingredients.
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  disabled={busy || (!isPro && isLimitReached)}
-                  onClick={() => photo && void executeAnalysis(photo)}
-                  className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
-                >
-                  {busy ? (
-                    <>
-                      <LoaderCircle className="mr-2 size-4 animate-spin" />
-                      <span>Analyzing…</span>
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="mr-2 size-4" />
-                      <span>Analyze photo</span>
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleMainScanClick}
+              className="inline-flex items-center gap-1 font-bold text-[#4d7c0f] dark:text-[#b7ff2a] hover:underline"
+            >
+              <RefreshCw className="size-3" /> Retake
+            </button>
           </div>
         )}
 
+        {/* Error Notification */}
         {error && (
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#713a34] bg-[#291816] p-4 text-sm text-[#ffb2a9]" role="alert">
-            <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ff8e82]" />
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-3.5 text-sm text-[#991b1b] dark:border-[#713a34] dark:bg-[#291816] dark:text-[#ffb2a9]" role="alert">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#ef4444] dark:text-[#ff8e82]" />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-[#ffdeda]">Analysis notice</p>
-              <p className="mt-1 text-xs leading-5 text-[#ffc5be]">{error}</p>
+              <p className="font-bold text-xs sm:text-sm">Analysis Notice</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#b91c1c] dark:text-[#ffc5be]">{error}</p>
               {accessPrompt === 'sign-in' && (
-                <a className="mt-2 inline-block font-bold text-[#b7ff2a] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
-                  Sign in to continue
+                <a className="mt-2 inline-block font-bold text-[#84cc16] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
+                  Sign in
                 </a>
               )}
               {accessPrompt === 'pro' && (
                 <button
                   type="button"
                   onClick={scrollToPricing}
-                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#b7ff2a] underline underline-offset-4 hover:text-[#d1ff78]"
+                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#84cc16] dark:text-[#b7ff2a] underline underline-offset-4"
                 >
-                  <span>Explore FitMenu Pro plans (10 scans/day)</span>
+                  <span>Explore Pro Plans</span>
                   <span aria-hidden="true">→</span>
                 </button>
               )}
@@ -675,119 +687,136 @@ export function MealPhotoAnalyzer({
           </div>
         )}
 
+        {/* Result Card: Fade-Up Animation and Count-Up Values */}
         {result && (
-          <div className="mt-5 rounded-2xl border border-[#35412c] bg-[#0b0e0c] p-4 sm:p-6" aria-live="polite">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <div
+            className="mt-6 rounded-2xl border border-[#84cc16]/30 dark:border-[#35412c] bg-white dark:bg-[#0b0e0c] p-4 sm:p-6 shadow-md shadow-black/5 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both"
+            aria-live="polite"
+          >
+            {/* Header info */}
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#202720] pb-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#91a45c]">Identified meal</p>
-                <h3 className="mt-1 text-xl font-black text-[#f4f7f2]">{result.mealName}</h3>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#4d7c0f] dark:text-[#b7ff2a]">Identified Meal</p>
+                <h3 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#111827] dark:text-[#f4f7f2]">{result.mealName}</h3>
               </div>
-              <span className="rounded-full border border-[#566d33] bg-[#151a16] px-3 py-1 text-xs font-semibold text-[#d4ff86]">
-                {result.confidence === 'high' ? 'High confidence' : result.confidence === 'low' ? 'Low confidence' : 'Medium confidence'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full border border-[#84cc16] bg-[#f7fee7] dark:bg-[#151a16] px-3 py-1 text-xs font-bold text-[#365314] dark:text-[#d4ff86]">
+                  {result.confidence === 'high' ? 'High Confidence' : result.confidence === 'low' ? 'Estimated' : 'Medium Confidence'}
+                </span>
+              </div>
             </div>
 
+            {/* Score & Quality Banner */}
             {result.score !== null && (
-              <div className="mt-4 flex items-center gap-4 rounded-xl border border-[#566d33] bg-[#151a16] p-4">
-                <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-[#247449]">
-                  <span className="text-2xl font-black leading-none">{result.score}</span>
-                  <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">/ 10</span>
+              <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-[#e2e8f0] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#151a16] p-3.5">
+                <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#84cc16] dark:bg-white text-[#111827] dark:text-[#247449] shadow-xs">
+                  <span className="text-lg font-black leading-none">
+                    <CountUp end={result.score} duration={500} />
+                  </span>
+                  <span className="mt-0.5 text-[8px] font-black uppercase tracking-wider">/ 10</span>
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#f4f7f2]">Meal quality score</p>
-                  <p className="mt-1 text-sm leading-5 text-[#aeb7aa]">{result.scoreNote}</p>
+                  <p className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Nutritional Quality Score</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#64748b] dark:text-[#aeb7aa]">{result.scoreNote}</p>
                 </div>
               </div>
             )}
 
-            <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <MacroValue label="Calories" value={result.calories} unit="kcal" />
-              <MacroValue label="Protein" value={result.proteinG} unit="g" />
-              <MacroValue label="Carbohydrates" value={result.carbohydratesG} unit="g" />
-              <MacroValue label="Fat" value={result.fatG} unit="g" />
-              <MacroValue label="Fiber" value={result.fiberG} unit="g" />
-              <MacroValue label="Sugar" value={result.sugarG} unit="g" />
-              <MacroValue label="Sodium" value={result.sodiumMg} unit="mg" />
+            {/* Macro Cards Grid with Animated Count-Up */}
+            <dl className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <AnimatedMacroCard label="Calories" value={result.calories} unit="kcal" highlight />
+              <AnimatedMacroCard label="Protein" value={result.proteinG} unit="g" highlight />
+              <AnimatedMacroCard label="Carbs" value={result.carbohydratesG} unit="g" />
+              <AnimatedMacroCard label="Fat" value={result.fatG} unit="g" />
+              <AnimatedMacroCard label="Fiber" value={result.fiberG} unit="g" />
+              <AnimatedMacroCard label="Sugar" value={result.sugarG} unit="g" />
+              <AnimatedMacroCard label="Sodium" value={result.sodiumMg} unit="mg" />
             </dl>
 
+            {/* Vitamins breakdown if present */}
             {result.vitamins && (
-              <div className="mt-4 border-t border-[#293029] pt-4">
-                <h4 className="text-sm font-bold text-[#f4f7f2]">Estimated vitamins (% Daily Value)</h4>
-                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-4 border-t border-[#e2e8f0] dark:border-[#293029] pt-3.5">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">Estimated Vitamins & Minerals (% Daily Value)</h4>
+                <dl className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {vitaminLabels.map(([key, label]) => {
                     const vit = result.vitamins[key]
                     return (
-                      <MacroValue
-                        key={key}
-                        label={label}
-                        value={vit?.amount}
-                        unit={vit?.unit || '% DV'}
-                      />
+                      <div key={key} className="rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2">
+                        <dt className="text-[10px] text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
+                        <dd className="mt-0.5 text-xs font-bold text-[#111827] dark:text-[#f4f7f2]">
+                          {typeof vit?.amount === 'number' ? <CountUp end={vit.amount} duration={500} /> : '-'} {vit?.unit || '% DV'}
+                        </dd>
+                      </div>
                     )
                   })}
                 </dl>
               </div>
             )}
 
-            <div className="mt-4 rounded-xl border border-[#293029] bg-[#101310] p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#b7ff2a]">
+            {/* Balance Note */}
+            <div className="mt-3.5 rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#4d7c0f] dark:text-[#b7ff2a]">
                 {result.balance === 'balanced'
-                  ? 'Balanced'
+                  ? 'Balanced Plate'
                   : result.balance === 'mixed'
-                  ? 'Mixed balance'
+                  ? 'Mixed Balance'
                   : result.balance === 'less-balanced'
-                  ? 'Less balanced'
-                  : 'Uncertain'}
+                  ? 'Less Balanced'
+                  : 'Estimated Plate'}
               </p>
-              <p className="mt-1 text-sm leading-6 text-[#d8ded5]">{result.balanceNote}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#475569] dark:text-[#d8ded5]">{result.balanceNote}</p>
             </div>
 
-            {result.estimateNote && (
-              <p className="mt-3 text-xs leading-5 text-[#778176]">{result.estimateNote}</p>
-            )}
+            {/* Action Bar */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e2e8f0] dark:border-[#202720] pt-3.5">
+              <button
+                type="button"
+                onClick={handleMainScanClick}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#cbd5e1] dark:border-[#35412c] bg-white dark:bg-[#151a16] px-3.5 text-xs font-bold text-[#1e293b] dark:text-[#f4f7f2] hover:bg-[#f1f5f9] dark:hover:bg-[#1a221c] transition"
+              >
+                <Camera className="size-3.5" /> Scan Another Plate
+              </button>
 
-            {result.calories !== null && isPro && onLogMeal && (
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  disabled={loggingResult}
-                  onClick={() => void logAnalyzedMeal()}
-                  className="min-h-11 rounded-xl bg-[#b7ff2a] px-5 font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-60"
-                >
-                  {loggingResult ? (
-                    <>
-                      <LoaderCircle className="mr-2 size-4 animate-spin" />
-                      <span>Adding…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="mr-2 size-4" />
-                      <span>Add to today&apos;s log</span>
-                    </>
+              {result.calories !== null && isPro && onLogMeal && (
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="button"
+                    disabled={loggingResult}
+                    onClick={() => void logAnalyzedMeal()}
+                    className="min-h-9 rounded-xl bg-[#84cc16] dark:bg-[#b7ff2a] px-4 font-black text-[#111827] hover:bg-[#a3e635] dark:hover:bg-[#d1ff78] disabled:opacity-60 shadow-xs text-xs"
+                  >
+                    {loggingResult ? (
+                      <>
+                        <LoaderCircle className="mr-2 size-3 animate-spin" />
+                        <span>Adding…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="mr-2 size-3" />
+                        <span>Add to Log</span>
+                      </>
+                    )}
+                  </Button>
+                  {statusMessage && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3f6212] dark:text-[#d4ff86]">
+                      <CheckCircle2 className="size-3.5 text-[#84cc16] dark:text-[#b7ff2a]" />
+                      <span>{statusMessage}</span>
+                    </div>
                   )}
-                </Button>
-                {statusMessage && (
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#d4ff86]">
-                    <CheckCircle2 className="size-4 text-[#b7ff2a]" />
-                    <span>{statusMessage}</span>
-                  </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
 
-            {result.calories !== null && !isPro && (
-              <div className="mt-4 rounded-xl border border-[#35412c] bg-[#151a16] p-4 text-xs text-[#aeb7aa]">
-                <p className="font-semibold text-[#f4f7f2]">Join FitMenu Pro for meal logging and 10 photo analyses per day.</p>
+              {result.calories !== null && !isPro && (
                 <button
                   type="button"
                   onClick={scrollToPricing}
-                  className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#b7ff2a] underline underline-offset-4 hover:text-[#d1ff78]"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4d7c0f] dark:text-[#b7ff2a] underline underline-offset-4 hover:text-[#1e3a0f]"
                 >
-                  <span>Explore Pro plans (10 scans/day)</span>
+                  <span>Upgrade to Pro for daily tracking</span>
                   <span aria-hidden="true">→</span>
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </div>
