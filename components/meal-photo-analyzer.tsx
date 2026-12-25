@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect, type ChangeEvent } from 'react'
-import { Camera, ImagePlus, LoaderCircle, Sparkles, Upload, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Camera, ImagePlus, LoaderCircle, Upload, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 type NutrientValue = { amount: number | null; unit: string }
@@ -59,7 +59,6 @@ function CountUp({ end, duration = 500, decimals = 0 }: { end: number; duration?
     const step = (timestamp: number) => {
       if (!startTimestamp) startTimestamp = timestamp
       const progress = Math.min((timestamp - startTimestamp) / duration, 1)
-      // Ease out cubic
       const easeProgress = 1 - Math.pow(1 - progress, 3)
       setCount(startValue + (end - startValue) * easeProgress)
       if (progress < 1) {
@@ -205,13 +204,13 @@ function AnimatedMacroCard({ label, value, unit, highlight }: { label: string; v
   const numValue = typeof value === 'number' && Number.isFinite(value) ? value : null
 
   return (
-    <div className={`rounded-2xl border p-4 transition ${
+    <div className={`rounded-2xl border p-3.5 sm:p-4 transition ${
       highlight
         ? 'border-[#84cc16]/40 bg-[#f7fee7] dark:bg-[#162308] text-[#1b3404] dark:text-[#d4ff86]'
         : 'border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] text-[#1e293b] dark:text-[#f4f7f2]'
     }`}>
       <dt className="text-xs font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
-      <dd className="mt-1.5 flex items-baseline gap-1 text-2xl font-black tracking-tight">
+      <dd className="mt-1 flex items-baseline gap-1 text-xl sm:text-2xl font-black tracking-tight">
         {numValue !== null ? <CountUp end={numValue} duration={550} /> : '-'}
         <span className="text-xs font-bold text-[#64748b] dark:text-[#aeb7aa]">{unit}</span>
       </dd>
@@ -271,7 +270,7 @@ function normalizeAnalysisResponse(raw: any): MealAnalysis {
   const score = Number.isFinite(scoreNum) ? Math.min(10, Math.max(1, Math.round(scoreNum > 10 ? scoreNum / 10 : scoreNum))) : 8
 
   return {
-    mealName: data.mealName || 'Estimated meal',
+    mealName: data.mealName || 'Estimated Meal',
     score,
     scoreNote: data.scoreNote || 'An estimate of the meal’s nutrient density and macronutrient balance.',
     calories: data.calories !== null && data.calories !== undefined ? Number(data.calories) : 450,
@@ -351,7 +350,6 @@ export function MealPhotoAnalyzer({
     async (targetPhoto: { base64: string; preview: string; size: number; width: number; height: number }) => {
       if (!targetPhoto) return
 
-      // Client-side guard for free users who have reached weekly limit
       if (!isPro && isLimitReached) {
         setError('You have used your free weekly photo analysis (1 scan per week). Upgrade to FitMenu Pro for 10 scans every day.')
         setAccessPrompt('pro')
@@ -428,7 +426,7 @@ export function MealPhotoAnalyzer({
       if (!file) return
 
       if (!isPro && isLimitReached) {
-        setError('You have already used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 scans per day.')
+        setError('You have used your 1 free photo analysis for this week. Upgrade to FitMenu Pro for 10 scans per day.')
         setAccessPrompt('pro')
         scrollToPricing()
         return
@@ -536,14 +534,14 @@ export function MealPhotoAnalyzer({
   }
 
   return (
-    <section id="photo-analysis" className="my-10 scroll-mt-6 rounded-[2rem] border border-[#e2e8dc] bg-white p-6 shadow-xl shadow-black/10 sm:p-10 text-[#111312] dark:border-[#303a2c] dark:bg-[#111412] dark:text-[#f4f7f2]" aria-labelledby="photo-analysis-heading">
-      {/* Ferah Başlık ve Sade Alt Metin */}
-      <div className="text-center max-w-xl mx-auto">
-        <h2 id="photo-analysis-heading" className="text-3xl font-black tracking-[-0.04em] text-[#111827] dark:text-[#f4f7f2] sm:text-4xl">
-          Tabağını Tara
+    <section id="photo-analysis" className="my-8 scroll-mt-6 rounded-[2rem] border border-[#e2e8dc] bg-white p-5 shadow-lg shadow-black/5 sm:p-8 text-[#111312] dark:border-[#303a2c] dark:bg-[#111412] dark:text-[#f4f7f2]" aria-labelledby="photo-analysis-heading">
+      {/* Clean Headline and Subtext */}
+      <div className="text-center max-w-lg mx-auto">
+        <h2 id="photo-analysis-heading" className="text-2xl font-black tracking-[-0.03em] text-[#111827] dark:text-[#f4f7f2] sm:text-3xl">
+          Scan Your Plate
         </h2>
-        <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#64748b] dark:text-[#aeb7aa]">
-          Fotoğrafı çek, kaloriyi ve makroları anında gör.
+        <p className="mt-1.5 text-xs sm:text-sm text-[#64748b] dark:text-[#aeb7aa]">
+          Snap a photo to see calories and macros instantly.
         </p>
       </div>
 
@@ -556,7 +554,7 @@ export function MealPhotoAnalyzer({
         capture="environment"
         disabled={!isPro && isLimitReached}
         onChange={handlePhotoInputChange}
-        aria-label="Tabağının fotoğrafını çek"
+        aria-label="Take a photo of your meal"
       />
       <input
         ref={galleryInputRef}
@@ -565,19 +563,19 @@ export function MealPhotoAnalyzer({
         accept="image/*"
         disabled={!isPro && isLimitReached}
         onChange={handlePhotoInputChange}
-        aria-label="Galeriden yemek fotoğrafı seç"
+        aria-label="Choose a meal photo from your gallery"
       />
 
       {/* Free limit banner when weekly scan is exhausted */}
       {!isPro && isLimitReached && (
-        <div className="mt-6 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4 sm:p-5 dark:border-[#713a34] dark:bg-[#1d1211]">
+        <div className="mt-5 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4 dark:border-[#713a34] dark:bg-[#1d1211]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ef4444] dark:text-[#ff8a7d]" />
               <div>
-                <h3 className="text-sm font-bold text-[#991b1b] dark:text-[#ffdeda]">Haftalık Ücretsiz Tarama Hakkınız Doldu</h3>
+                <h3 className="text-sm font-bold text-[#991b1b] dark:text-[#ffdeda]">Free Weekly Scan Limit Reached</h3>
                 <p className="mt-0.5 text-xs text-[#b91c1c] dark:text-[#ffc5be]">
-                  Günde 10 fotoğraf analizi ve günlük besin takibi için FitMenu Pro&apos;ya geçin.
+                  Upgrade to FitMenu Pro for 10 scans every day and daily meal logging.
                 </p>
               </div>
             </div>
@@ -586,15 +584,15 @@ export function MealPhotoAnalyzer({
               onClick={scrollToPricing}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#84cc16] px-4 py-2 text-xs font-black text-[#111827] shadow-sm transition hover:bg-[#a3e635] dark:bg-[#b7ff2a] dark:hover:bg-[#d1ff78]"
             >
-              <span>Pro&apos;ya Yükselt</span>
+              <span>Upgrade to Pro</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Geniş, Ferah, Yumuşak Zeminli Tarama Alanı */}
-      <div className="mt-8">
+      {/* Compact, Sleek & Responsive Scan Dropzone */}
+      <div className="mt-5">
         <div
           onClick={handleMainScanClick}
           onDrop={handleDrop}
@@ -607,39 +605,39 @@ export function MealPhotoAnalyzer({
               handleMainScanClick()
             }
           }}
-          className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 sm:px-12 sm:py-16 text-center transition-all duration-300 cursor-pointer select-none ${
+          className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9 text-center transition-all duration-300 cursor-pointer select-none ${
             !isPro && isLimitReached
               ? 'border-[#fed7d7] bg-[#fff5f5]/60 dark:border-[#713a34] dark:bg-[#171010] opacity-80'
-              : 'border-[#d1d5db] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#131714] hover:border-[#84cc16] dark:hover:border-[#b7ff2a] hover:bg-[#f4f7f2] dark:hover:bg-[#171d18] hover:scale-[1.015] active:scale-[0.99] shadow-xs hover:shadow-xl hover:shadow-[#84cc16]/10'
+              : 'border-[#d1d5db] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#131714] hover:border-[#84cc16] dark:hover:border-[#b7ff2a] hover:bg-[#f4f7f2] dark:hover:bg-[#171d18] hover:scale-[1.01] active:scale-[0.99] shadow-xs hover:shadow-md'
           }`}
         >
           {busy ? (
-            <div className="flex flex-col items-center gap-3">
-              <div className="grid size-16 place-items-center rounded-2xl bg-white dark:bg-[#1a211c] shadow-md border border-[#e2e8f0] dark:border-[#303a2c]">
-                <LoaderCircle className="size-8 animate-spin text-[#84cc16] dark:text-[#b7ff2a]" />
+            <div className="flex flex-col items-center gap-2.5">
+              <div className="grid size-12 place-items-center rounded-xl bg-white dark:bg-[#1a211c] shadow-sm border border-[#e2e8f0] dark:border-[#303a2c]">
+                <LoaderCircle className="size-6 animate-spin text-[#84cc16] dark:text-[#b7ff2a]" />
               </div>
-              <p className="text-base font-bold text-[#111827] dark:text-[#f4f7f2]">Tabağınız analiz ediliyor…</p>
-              <p className="text-xs text-[#64748b] dark:text-[#aeb7aa]">Porsiyonlar, kalori ve besin değerleri hesaplanıyor</p>
+              <p className="text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Analyzing your plate…</p>
+              <p className="text-xs text-[#64748b] dark:text-[#aeb7aa]">Estimating calories, macros, and nutrients</p>
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              {/* Şık ve Nefes Alan Kamera İkon Alanı */}
-              <div className="grid size-16 sm:size-20 place-items-center rounded-2xl bg-white dark:bg-[#1c231e] shadow-md border border-[#e2e8f0] dark:border-[#323d2b] text-[#4d7c0f] dark:text-[#b7ff2a] group-hover:scale-110 group-hover:shadow-lg group-hover:border-[#84cc16] transition-all duration-300">
-                <Camera className="size-8 sm:size-10 stroke-[1.75]" aria-hidden="true" />
+              {/* Compact & Stylish Camera Icon */}
+              <div className="grid size-12 sm:size-14 place-items-center rounded-2xl bg-white dark:bg-[#1c231e] shadow-xs border border-[#e2e8f0] dark:border-[#323d2b] text-[#4d7c0f] dark:text-[#b7ff2a] group-hover:scale-105 group-hover:shadow-sm group-hover:border-[#84cc16] transition-all duration-300">
+                <Camera className="size-6 sm:size-7 stroke-[1.75]" aria-hidden="true" />
               </div>
 
-              <h3 className="mt-4 text-base sm:text-lg font-black text-[#111827] dark:text-[#f4f7f2] group-hover:text-[#3f6212] dark:group-hover:text-[#b7ff2a] transition-colors">
-                Fotoğraf Çek veya Buraya Bırak
+              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-[#111827] dark:text-[#f4f7f2] group-hover:text-[#3f6212] dark:group-hover:text-[#b7ff2a] transition-colors">
+                Take a photo or drag & drop
               </h3>
 
-              {/* Sade metin linki: veya galeriden seç */}
+              {/* Subtext Link: or choose from gallery */}
               <button
                 type="button"
                 onClick={handleGalleryClick}
-                className="mt-2.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#4d7c0f] dark:text-[#b7ff2a] hover:text-[#1e3a0f] dark:hover:text-[#d1ff78] underline underline-offset-4 transition"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#4d7c0f] dark:text-[#b7ff2a] hover:text-[#1e3a0f] dark:hover:text-[#d1ff78] underline underline-offset-4 transition"
               >
                 <ImagePlus className="size-3.5" aria-hidden="true" />
-                <span>veya galeriden seç</span>
+                <span>or choose from gallery</span>
               </button>
             </div>
           )}
@@ -647,32 +645,32 @@ export function MealPhotoAnalyzer({
 
         {/* Selected photo preview strip if processing/ready */}
         {photo && !busy && (
-          <div className="mt-5 flex items-center justify-between rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-3 text-xs text-[#64748b] dark:text-[#aeb7aa]">
-            <div className="flex items-center gap-3">
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2.5 sm:p-3 text-xs text-[#64748b] dark:text-[#aeb7aa]">
+            <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.preview} alt="Seçilen yemek" className="size-10 rounded-lg object-cover ring-1 ring-black/10" />
-              <span className="font-semibold text-[#111827] dark:text-[#f4f7f2]">Fotoğraf analiz edildi</span>
+              <img src={photo.preview} alt="Selected meal" className="size-9 rounded-lg object-cover ring-1 ring-black/10" />
+              <span className="font-semibold text-[#111827] dark:text-[#f4f7f2]">Photo analyzed</span>
             </div>
             <button
               type="button"
               onClick={handleMainScanClick}
               className="inline-flex items-center gap-1 font-bold text-[#4d7c0f] dark:text-[#b7ff2a] hover:underline"
             >
-              <RefreshCw className="size-3" /> Yeniden Çek
+              <RefreshCw className="size-3" /> Retake
             </button>
           </div>
         )}
 
         {/* Error Notification */}
         {error && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4 text-sm text-[#991b1b] dark:border-[#713a34] dark:bg-[#291816] dark:text-[#ffb2a9]" role="alert">
-            <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ef4444] dark:text-[#ff8e82]" />
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-3.5 text-sm text-[#991b1b] dark:border-[#713a34] dark:bg-[#291816] dark:text-[#ffb2a9]" role="alert">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#ef4444] dark:text-[#ff8e82]" />
             <div className="min-w-0 flex-1">
-              <p className="font-bold">Analiz Bildirimi</p>
+              <p className="font-bold text-xs sm:text-sm">Analysis Notice</p>
               <p className="mt-0.5 text-xs leading-5 text-[#b91c1c] dark:text-[#ffc5be]">{error}</p>
               {accessPrompt === 'sign-in' && (
                 <a className="mt-2 inline-block font-bold text-[#84cc16] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
-                  Giriş Yap
+                  Sign in
                 </a>
               )}
               {accessPrompt === 'pro' && (
@@ -681,7 +679,7 @@ export function MealPhotoAnalyzer({
                   onClick={scrollToPricing}
                   className="mt-2 inline-flex items-center gap-1 font-bold text-[#84cc16] dark:text-[#b7ff2a] underline underline-offset-4"
                 >
-                  <span>Pro Planlarını İncele</span>
+                  <span>Explore Pro Plans</span>
                   <span aria-hidden="true">→</span>
                 </button>
               )}
@@ -689,63 +687,63 @@ export function MealPhotoAnalyzer({
           </div>
         )}
 
-        {/* Sonuç Kartı: Yukarı Doğru Süzülme (Fade-Up) ve Sayıların Akarak Dolması (Count-Up) */}
+        {/* Result Card: Fade-Up Animation and Count-Up Values */}
         {result && (
           <div
-            className="mt-8 rounded-2xl border border-[#84cc16]/30 dark:border-[#35412c] bg-white dark:bg-[#0b0e0c] p-5 sm:p-7 shadow-lg shadow-black/5 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both"
+            className="mt-6 rounded-2xl border border-[#84cc16]/30 dark:border-[#35412c] bg-white dark:bg-[#0b0e0c] p-4 sm:p-6 shadow-md shadow-black/5 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both"
             aria-live="polite"
           >
             {/* Header info */}
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#202720] pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#202720] pb-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#4d7c0f] dark:text-[#b7ff2a]">Tespit Edilen Yemek</p>
-                <h3 className="mt-1 text-2xl font-black tracking-tight text-[#111827] dark:text-[#f4f7f2]">{result.mealName}</h3>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#4d7c0f] dark:text-[#b7ff2a]">Identified Meal</p>
+                <h3 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#111827] dark:text-[#f4f7f2]">{result.mealName}</h3>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-full border border-[#84cc16] bg-[#f7fee7] dark:bg-[#151a16] px-3 py-1 text-xs font-bold text-[#365314] dark:text-[#d4ff86]">
-                  {result.confidence === 'high' ? 'Yüksek Güven' : result.confidence === 'low' ? 'Tahmini' : 'Orta Güven'}
+                  {result.confidence === 'high' ? 'High Confidence' : result.confidence === 'low' ? 'Estimated' : 'Medium Confidence'}
                 </span>
               </div>
             </div>
 
             {/* Score & Quality Banner */}
             {result.score !== null && (
-              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-[#e2e8f0] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#151a16] p-4">
-                <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#84cc16] dark:bg-white text-[#111827] dark:text-[#247449] shadow-sm">
-                  <span className="text-xl font-black leading-none">
+              <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-[#e2e8f0] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#151a16] p-3.5">
+                <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#84cc16] dark:bg-white text-[#111827] dark:text-[#247449] shadow-xs">
+                  <span className="text-lg font-black leading-none">
                     <CountUp end={result.score} duration={500} />
                   </span>
-                  <span className="mt-0.5 text-[9px] font-black uppercase tracking-wider">/ 10</span>
+                  <span className="mt-0.5 text-[8px] font-black uppercase tracking-wider">/ 10</span>
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Besin Kalite Puanı</p>
+                  <p className="text-xs sm:text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Nutritional Quality Score</p>
                   <p className="mt-0.5 text-xs leading-relaxed text-[#64748b] dark:text-[#aeb7aa]">{result.scoreNote}</p>
                 </div>
               </div>
             )}
 
             {/* Macro Cards Grid with Animated Count-Up */}
-            <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <AnimatedMacroCard label="Kalori" value={result.calories} unit="kcal" highlight />
+            <dl className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <AnimatedMacroCard label="Calories" value={result.calories} unit="kcal" highlight />
               <AnimatedMacroCard label="Protein" value={result.proteinG} unit="g" highlight />
-              <AnimatedMacroCard label="Karbonhidrat" value={result.carbohydratesG} unit="g" />
-              <AnimatedMacroCard label="Yağ" value={result.fatG} unit="g" />
-              <AnimatedMacroCard label="Lif" value={result.fiberG} unit="g" />
-              <AnimatedMacroCard label="Şeker" value={result.sugarG} unit="g" />
-              <AnimatedMacroCard label="Sodyum" value={result.sodiumMg} unit="mg" />
+              <AnimatedMacroCard label="Carbs" value={result.carbohydratesG} unit="g" />
+              <AnimatedMacroCard label="Fat" value={result.fatG} unit="g" />
+              <AnimatedMacroCard label="Fiber" value={result.fiberG} unit="g" />
+              <AnimatedMacroCard label="Sugar" value={result.sugarG} unit="g" />
+              <AnimatedMacroCard label="Sodium" value={result.sodiumMg} unit="mg" />
             </dl>
 
             {/* Vitamins breakdown if present */}
             {result.vitamins && (
-              <div className="mt-5 border-t border-[#e2e8f0] dark:border-[#293029] pt-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">Tahmini Vitamin & Mineraller (% Günlük Değer)</h4>
-                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-4 border-t border-[#e2e8f0] dark:border-[#293029] pt-3.5">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">Estimated Vitamins & Minerals (% Daily Value)</h4>
+                <dl className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {vitaminLabels.map(([key, label]) => {
                     const vit = result.vitamins[key]
                     return (
-                      <div key={key} className="rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2.5">
-                        <dt className="text-[11px] text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
-                        <dd className="mt-0.5 text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">
+                      <div key={key} className="rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2">
+                        <dt className="text-[10px] text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
+                        <dd className="mt-0.5 text-xs font-bold text-[#111827] dark:text-[#f4f7f2]">
                           {typeof vit?.amount === 'number' ? <CountUp end={vit.amount} duration={500} /> : '-'} {vit?.unit || '% DV'}
                         </dd>
                       </div>
@@ -756,27 +754,27 @@ export function MealPhotoAnalyzer({
             )}
 
             {/* Balance Note */}
-            <div className="mt-4 rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#4d7c0f] dark:text-[#b7ff2a]">
+            <div className="mt-3.5 rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#4d7c0f] dark:text-[#b7ff2a]">
                 {result.balance === 'balanced'
-                  ? 'Dengeli Tabak'
+                  ? 'Balanced Plate'
                   : result.balance === 'mixed'
-                  ? 'Karma Tabak'
+                  ? 'Mixed Balance'
                   : result.balance === 'less-balanced'
-                  ? 'Dengesiz Tabak'
-                  : 'Tahmini Tabak'}
+                  ? 'Less Balanced'
+                  : 'Estimated Plate'}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-[#475569] dark:text-[#d8ded5]">{result.balanceNote}</p>
             </div>
 
             {/* Action Bar */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e2e8f0] dark:border-[#202720] pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e2e8f0] dark:border-[#202720] pt-3.5">
               <button
                 type="button"
                 onClick={handleMainScanClick}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#cbd5e1] dark:border-[#35412c] bg-white dark:bg-[#151a16] px-4 text-xs font-bold text-[#1e293b] dark:text-[#f4f7f2] hover:bg-[#f1f5f9] dark:hover:bg-[#1a221c] transition"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#cbd5e1] dark:border-[#35412c] bg-white dark:bg-[#151a16] px-3.5 text-xs font-bold text-[#1e293b] dark:text-[#f4f7f2] hover:bg-[#f1f5f9] dark:hover:bg-[#1a221c] transition"
               >
-                <Camera className="size-3.5" /> Başka Fotoğraf Tara
+                <Camera className="size-3.5" /> Scan Another Plate
               </button>
 
               {result.calories !== null && isPro && onLogMeal && (
@@ -785,23 +783,23 @@ export function MealPhotoAnalyzer({
                     type="button"
                     disabled={loggingResult}
                     onClick={() => void logAnalyzedMeal()}
-                    className="min-h-10 rounded-xl bg-[#84cc16] dark:bg-[#b7ff2a] px-5 font-black text-[#111827] hover:bg-[#a3e635] dark:hover:bg-[#d1ff78] disabled:opacity-60 shadow-sm"
+                    className="min-h-9 rounded-xl bg-[#84cc16] dark:bg-[#b7ff2a] px-4 font-black text-[#111827] hover:bg-[#a3e635] dark:hover:bg-[#d1ff78] disabled:opacity-60 shadow-xs text-xs"
                   >
                     {loggingResult ? (
                       <>
-                        <LoaderCircle className="mr-2 size-3.5 animate-spin" />
-                        <span>Ekleniyor…</span>
+                        <LoaderCircle className="mr-2 size-3 animate-spin" />
+                        <span>Adding…</span>
                       </>
                     ) : (
                       <>
-                        <Upload className="mr-2 size-3.5" />
-                        <span>Günlüğe Ekle</span>
+                        <Upload className="mr-2 size-3" />
+                        <span>Add to Log</span>
                       </>
                     )}
                   </Button>
                   {statusMessage && (
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#3f6212] dark:text-[#d4ff86]">
-                      <CheckCircle2 className="size-4 text-[#84cc16] dark:text-[#b7ff2a]" />
+                      <CheckCircle2 className="size-3.5 text-[#84cc16] dark:text-[#b7ff2a]" />
                       <span>{statusMessage}</span>
                     </div>
                   )}
@@ -814,7 +812,7 @@ export function MealPhotoAnalyzer({
                   onClick={scrollToPricing}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4d7c0f] dark:text-[#b7ff2a] underline underline-offset-4 hover:text-[#1e3a0f]"
                 >
-                  <span>Günlük takibe eklemek için Pro&apos;ya geçin</span>
+                  <span>Upgrade to Pro for daily tracking</span>
                   <span aria-hidden="true">→</span>
                 </button>
               )}
