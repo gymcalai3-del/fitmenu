@@ -266,25 +266,31 @@ function normalizeAnalysisResponse(raw: any): MealAnalysis {
     else if (l.includes('uncertain') || l.includes('belirsiz')) bal = 'uncertain'
   }
 
+  const parseNum = (val: any): number | null => {
+    if (val === null || val === undefined) return null
+    const n = Number(val)
+    return Number.isFinite(n) ? Math.max(0, Math.round(n)) : null
+  }
+
   const scoreNum = Number(data.score)
   const score = Number.isFinite(scoreNum) ? Math.min(10, Math.max(1, Math.round(scoreNum > 10 ? scoreNum / 10 : scoreNum))) : 8
 
   return {
-    mealName: data.mealName || 'Estimated Meal',
+    mealName: String(data.mealName || 'Identified Meal'),
     score,
-    scoreNote: data.scoreNote || 'An estimate of the meal’s nutrient density and macronutrient balance.',
-    calories: data.calories !== null && data.calories !== undefined ? Number(data.calories) : 450,
-    proteinG: data.proteinG !== null && data.proteinG !== undefined ? Number(data.proteinG) : 28,
-    carbohydratesG: data.carbohydratesG !== null && data.carbohydratesG !== undefined ? Number(data.carbohydratesG) : 40,
-    fatG: data.fatG !== null && data.fatG !== undefined ? Number(data.fatG) : 15,
-    fiberG: data.fiberG !== null && data.fiberG !== undefined ? Number(data.fiberG) : 6,
-    sugarG: data.sugarG !== null && data.sugarG !== undefined ? Number(data.sugarG) : 4,
-    sodiumMg: data.sodiumMg !== null && data.sodiumMg !== undefined ? Number(data.sodiumMg) : 480,
+    scoreNote: String(data.scoreNote || 'Nutritional score evaluated with Google Gemini AI.'),
+    calories: parseNum(data.calories),
+    proteinG: parseNum(data.proteinG),
+    carbohydratesG: parseNum(data.carbohydratesG),
+    fatG: parseNum(data.fatG),
+    fiberG: parseNum(data.fiberG),
+    sugarG: parseNum(data.sugarG),
+    sodiumMg: parseNum(data.sodiumMg),
     vitamins,
     balance: bal,
-    balanceNote: data.balanceNote || 'An estimate of the meal’s overall nutritional composition and energy balance.',
+    balanceNote: String(data.balanceNote || 'Nutritional balance evaluated from meal photo.'),
     confidence: conf,
-    estimateNote: data.estimateNote || 'This estimate is based on the photo. Actual portions and added fats may vary.',
+    estimateNote: String(data.estimateNote || 'Estimated based on visible ingredients and portion sizes.'),
   }
 }
 
