@@ -37,7 +37,7 @@ async function fetchProAccess(): Promise<ProAccessResponse> {
 }
 
 export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkoutReturned, checkoutError }: DashboardProps) {
-  const [sessionChecking, setSessionChecking] = useState(!initialIsPro && !userEmail)
+  const [sessionChecking, setSessionChecking] = useState(!initialIsPro)
   const [resolvedEmail, setResolvedEmail] = useState<string | null>(userEmail)
 
   const { data, error, isLoading, isValidating, mutate } = useSWR('fitmenu-pro-access', fetchProAccess, {
@@ -51,15 +51,24 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
     let mounted = true
     const supabase = createClient()
 
-    void supabase.auth.getUser().then((res: { data?: { user?: { email?: string } | null } }) => {
-      if (!mounted) return
-      if (res.data?.user?.email) {
-        setResolvedEmail(res.data.user.email)
+    async function checkSession() {
+      try {
+        const res = await supabase.auth.getUser()
+        if (!mounted) return
+        if (res.data?.user?.email) {
+          setResolvedEmail(res.data.user.email)
+          await mutate()
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (mounted) {
+          setSessionChecking(false)
+        }
       }
-      setSessionChecking(false)
-    }).catch(() => {
-      if (mounted) setSessionChecking(false)
-    })
+    }
+
+    void checkSession()
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event: unknown, session: { user?: { email?: string } } | null) => {
       if (!mounted) return

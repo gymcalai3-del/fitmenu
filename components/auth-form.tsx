@@ -58,11 +58,31 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
   const [error, setError] = useState('')
   const [confirmationSent, setConfirmationSent] = useState(false)
 
+  async function handleSuccessfulAuth(nextDestination: string) {
+    try {
+      const supabase = createClient()
+      // Wait for session and user state to be completely resolved
+      await supabase.auth.getSession()
+      await supabase.auth.getUser()
+
+      // Small tick for mobile browsers (Safari / WebKit ITP) to flush document.cookie
+      await new Promise((resolve) => setTimeout(resolve, 80))
+
+      // Use window.location.replace to ensure mobile browser sends cookies in a fresh HTTP request
+      // and replaces the sign-in page in history
+      window.location.replace(nextDestination)
+    } catch {
+      window.location.replace(nextDestination)
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     setBusy(true)
     setError('')
+
+    const normalizedEmail = email.trim().toLowerCase()
 
     try {
       const supabase = createClient()
@@ -73,7 +93,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
           : undefined
 
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           options: {
             emailRedirectTo: redirectUrl,
@@ -84,15 +104,11 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
           const details = signUpError as { code?: string; message?: string }
           if (details.code === 'user_already_exists' || /already registered/i.test(details.message ?? '')) {
             const { data: fallbackSignInData, error: fallbackSignInError } = await supabase.auth.signInWithPassword({
-              email: email.trim(),
+              email: normalizedEmail,
               password,
             })
             if (!fallbackSignInError && (fallbackSignInData?.session || fallbackSignInData?.user)) {
-              // Wait for session to be fully resolved and stored
-              await supabase.auth.getSession()
-              await supabase.auth.getUser()
-              router.refresh()
-              router.push(nextPath)
+              await handleSuccessfulAuth(nextPath)
               return
             }
           }
@@ -102,11 +118,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
         }
 
         if (signUpData?.session) {
-          // Wait for session to be fully resolved
-          await supabase.auth.getSession()
-          await supabase.auth.getUser()
-          router.refresh()
-          router.push(nextPath)
+          await handleSuccessfulAuth(nextPath)
           return
         }
 
@@ -117,7 +129,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
       // Sign In Flow
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       })
 
@@ -128,18 +140,11 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
       }
 
       if (signInData?.session || signInData?.user) {
-        // Wait for session and user state to be completely resolved and cookies synced
-        await supabase.auth.getSession()
-        await supabase.auth.getUser()
-
-        // Refresh server components with the newly active auth session
-        router.refresh()
-        router.push(nextPath)
+        await handleSuccessfulAuth(nextPath)
         return
       }
 
-      router.refresh()
-      router.push(nextPath)
+      await handleSuccessfulAuth(nextPath)
     } catch (authError) {
       setError(getAuthMessage(authError, mode))
       setBusy(false)
@@ -173,7 +178,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
             Email
             <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
               <Mail aria-hidden="true" className="size-4 text-[#91a17f]" />
-              <input id="email" type="email" autoComplete="email" required disabled={busy} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="you@example.com" />
+              <input id="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="you@example.com" />
             </span>
           </label>
           <label className="grid gap-2 text-sm font-semibold" htmlFor="password">
@@ -186,7 +191,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
           {error && <p className="text-sm text-[#ff9a8e]" role="alert">{error}</p>}
 
-          <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-bold text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a] disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-bold text-[#111312] transition active:scale-[0.98] hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a] disabled:cursor-wait disabled:opacity-60">
             {busy ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
             {busy ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Create account' : 'Sign in')}
           </button>
