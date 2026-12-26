@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ArrowLeft, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
@@ -49,6 +50,7 @@ function getAuthMessage(error: unknown, mode: AuthFormProps['mode']) {
 }
 
 export function AuthForm({ mode, nextPath }: AuthFormProps) {
+  const router = useRouter()
   const isSignUp = mode === 'sign-up'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -58,6 +60,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy) return
     setBusy(true)
     setError('')
 
@@ -80,28 +83,39 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
         if (signUpError) {
           const details = signUpError as { code?: string; message?: string }
           if (details.code === 'user_already_exists' || /already registered/i.test(details.message ?? '')) {
-            const { error: fallbackSignInError } = await supabase.auth.signInWithPassword({
+            const { data: fallbackSignInData, error: fallbackSignInError } = await supabase.auth.signInWithPassword({
               email: email.trim(),
               password,
             })
-            if (!fallbackSignInError) {
-              window.location.href = nextPath
+            if (!fallbackSignInError && (fallbackSignInData?.session || fallbackSignInData?.user)) {
+              // Wait for session to be fully resolved and stored
+              await supabase.auth.getSession()
+              await supabase.auth.getUser()
+              router.refresh()
+              router.push(nextPath)
               return
             }
           }
           setError(getAuthMessage(signUpError, mode))
+          setBusy(false)
           return
         }
 
         if (signUpData?.session) {
-          window.location.href = nextPath
+          // Wait for session to be fully resolved
+          await supabase.auth.getSession()
+          await supabase.auth.getUser()
+          router.refresh()
+          router.push(nextPath)
           return
         }
 
         setConfirmationSent(true)
+        setBusy(false)
         return
       }
 
+      // Sign In Flow
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -109,18 +123,25 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
       if (signInError) {
         setError(getAuthMessage(signInError, mode))
+        setBusy(false)
         return
       }
 
       if (signInData?.session || signInData?.user) {
-        window.location.href = nextPath
+        // Wait for session and user state to be completely resolved and cookies synced
+        await supabase.auth.getSession()
+        await supabase.auth.getUser()
+
+        // Refresh server components with the newly active auth session
+        router.refresh()
+        router.push(nextPath)
         return
       }
 
-      window.location.href = nextPath
+      router.refresh()
+      router.push(nextPath)
     } catch (authError) {
       setError(getAuthMessage(authError, mode))
-    } finally {
       setBusy(false)
     }
   }
@@ -152,14 +173,14 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
             Email
             <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
               <Mail aria-hidden="true" className="size-4 text-[#91a17f]" />
-              <input id="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176]" placeholder="you@example.com" />
+              <input id="email" type="email" autoComplete="email" required disabled={busy} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="you@example.com" />
             </span>
           </label>
           <label className="grid gap-2 text-sm font-semibold" htmlFor="password">
             Password
             <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
               <LockKeyhole aria-hidden="true" className="size-4 text-[#91a17f]" />
-              <input id="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176]" placeholder="At least 8 characters" />
+              <input id="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required disabled={busy} minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="At least 8 characters" />
             </span>
           </label>
 
@@ -167,7 +188,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
           <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-bold text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a] disabled:cursor-wait disabled:opacity-60">
             {busy ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
-            {busy ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
+            {busy ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Create account' : 'Sign in')}
           </button>
         </form>
 
