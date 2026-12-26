@@ -51,8 +51,7 @@ export function AccountControls({ email, isPro, isAdmin }: AccountControlsProps)
     }
 
     setCurrentEmail(null)
-    router.replace('/auth/sign-in?next=%2F')
-    router.refresh()
+    window.location.replace('/auth/sign-in?next=%2F')
   }
 
   if (!currentEmail) {
