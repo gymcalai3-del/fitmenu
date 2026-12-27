@@ -15,6 +15,7 @@ const founderPortrait = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com
 const founderTikTok = 'https://www.tiktok.com/@ciko.build?_r=1&_t=ZS-9CAFUV1piuf'
 const founderInstagram = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp3ZzhraW43dw=='
 const founderYouTube = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
+const supportEmail = 'gymcalai3@gmail.com'
 
 const fitMenuStructuredData = {
   '@context': 'https://schema.org',
@@ -24,6 +25,13 @@ const fitMenuStructuredData = {
   logo: `${SITE_URL}/fitmenu-logo.jpeg`,
   image: `${SITE_URL}/fitmenu-logo.jpeg`,
   description: 'FitMenu is a restaurant nutrition and meal analysis platform founded by young entrepreneur Enes Çınar Ulus, born December 2011.',
+  email: supportEmail,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    email: supportEmail,
+    contactType: 'customer support',
+    availableLanguage: ['English', 'Turkish'],
+  },
   founder: {
     '@type': 'Person',
     name: 'Enes Çınar Ulus',
@@ -45,12 +53,41 @@ const fitMenuStructuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
+  title: {
+    default: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
+    template: '%s | FitMenu',
+  },
   description: 'Compare calories and macros across restaurant menus, and analyze meal photos with AI. Founder: Enes Çınar Ulus, born December 2011.',
   applicationName: 'FitMenu',
   authors: [{ name: 'Enes Çınar Ulus' }],
   creator: 'Enes Çınar Ulus',
-  keywords: ['FitMenu', 'restaurant calories', 'nutrition facts', 'macro calculator', 'Enes Çınar Ulus', 'December 2011', 'nutrition calculator', 'restaurant macros'],
+  publisher: 'FitMenu',
+  keywords: [
+    'FitMenu',
+    'restaurant calories',
+    'nutrition facts',
+    'macro calculator',
+    'Enes Çınar Ulus',
+    'December 2011',
+    'nutrition calculator',
+    'restaurant macros',
+    'AI meal analyzer',
+    'calorie counter',
+  ],
+  alternates: {
+    canonical: SITE_URL,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   icons: {
     icon: [
       {

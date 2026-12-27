@@ -1,9 +1,32 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/legal-page'
+import { SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Terms of Use - FitMenu',
-  description: 'Terms and conditions for using FitMenu and FitMenu Pro services.',
+  title: 'Terms of Use | FitMenu',
+  description: 'Terms and conditions for using FitMenu and FitMenu Pro services. Support: gymcalai3@gmail.com.',
+  alternates: { canonical: `${SITE_URL}/terms` },
+  openGraph: {
+    title: 'Terms of Use | FitMenu',
+    description: 'Terms and conditions for using FitMenu and FitMenu Pro services.',
+    url: `${SITE_URL}/terms`,
+    siteName: 'FitMenu',
+    images: [
+      {
+        url: `${SITE_URL}/fitmenu-logo.jpeg`,
+        width: 1024,
+        height: 1024,
+        alt: 'FitMenu Terms of Use',
+      },
+    ],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of Use | FitMenu',
+    description: 'Terms and conditions for using FitMenu and FitMenu Pro services.',
+    images: [`${SITE_URL}/fitmenu-logo.jpeg`],
+  },
 }
 
 const sections = [
@@ -22,6 +45,21 @@ const sections = [
   {
     heading: 'Usage Limits & Fair Use',
     content: 'FitMenu Pro includes up to 10 photo analyses per day to ensure service reliability. Automated scraping or misuse of the platform is strictly prohibited.',
+  },
+  {
+    heading: 'Support & Inquiries',
+    content: (
+      <p>
+        If you have questions, feedback, or need assistance with your subscription or account, please contact us at{' '}
+        <a
+          href="mailto:gymcalai3@gmail.com"
+          className="font-semibold text-[#b7ff2a] underline decoration-[#566d33] underline-offset-4 transition hover:text-[#d1ff78]"
+        >
+          gymcalai3@gmail.com
+        </a>
+        .
+      </p>
+    ),
   },
 ]
 

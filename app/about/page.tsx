@@ -12,7 +12,8 @@ const YOUTUBE_PROFILE_URL = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULau
 
 export const metadata: Metadata = {
   title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
-  description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis.',
+  description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis. Contact: gymcalai3@gmail.com.',
+  alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
     title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
     description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis.',
