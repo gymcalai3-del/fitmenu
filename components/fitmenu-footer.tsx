@@ -3,6 +3,7 @@ import Link from 'next/link'
 const TIKTOK_PROFILE_URL = 'https://www.tiktok.com/@ciko.build?_r=1&_t=ZS-9CAFUV1piuf'
 const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp3ZzhraW43dw=='
 const YOUTUBE_PROFILE_URL = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
+const SUPPORT_EMAIL = 'gymcalai3@gmail.com'
 
 export function FitMenuFooter() {
   return (
@@ -40,10 +41,17 @@ export function FitMenuFooter() {
             </a>
           </div>
         </div>
-        <nav aria-label="Legal and company information" className="flex flex-wrap gap-x-5 gap-y-2">
+        <nav aria-label="Legal and company information" className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/about" className="transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]">About</Link>
           <Link href="/privacy" className="transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]">Privacy Policy</Link>
           <Link href="/terms" className="transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]">Terms of Service</Link>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[#aeb7aa] transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+            aria-label="Contact FitMenu Support"
+          >
+            Support: {SUPPORT_EMAIL}
+          </a>
         </nav>
       </div>
     </footer>
