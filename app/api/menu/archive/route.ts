@@ -21,5 +21,9 @@ export async function GET(request: NextRequest) {
 
   const result = searchArchiveMenu(restaurant, safeMax, safeMinProtein, safeLimit)
 
-  return NextResponse.json(result)
+  return NextResponse.json(result, {
+    headers: {
+      'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
+    },
+  })
 }

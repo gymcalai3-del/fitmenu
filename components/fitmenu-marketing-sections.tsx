@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
-import { archiveMenuItemCount } from '@/lib/archive-menu-data'
+import { ARCHIVE_MENU_ITEM_COUNT } from '@/lib/menu-types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 
@@ -29,7 +29,7 @@ export function FitMenuHero() {
             Find a meal <ArrowRight aria-hidden="true" data-icon="inline-end" />
           </a>
           <span className="inline-flex items-center rounded-xl border border-[#303a2c] bg-[#111412] px-2.5 py-1.5 text-[11px] font-semibold text-[#d6dfd2] sm:px-3 sm:py-2 sm:text-xs">
-            {String(archiveMenuItemCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
+            {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
           </span>
         </div>
       </div>

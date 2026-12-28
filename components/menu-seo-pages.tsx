@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ArchiveMenuItem } from '@/lib/archive-menu-data'
+import type { ArchiveMenuItem } from '@/lib/menu-types'
 import { SITE_URL } from '@/lib/site'
 
 function safeJsonLd(value: unknown) {
