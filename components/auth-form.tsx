@@ -164,9 +164,15 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
   return (
     <main className="fitmenu-shell mx-auto flex min-h-screen max-w-lg items-center bg-[#090b0a] px-5 py-12 text-[#f4f7f2]">
       <section className="w-full rounded-[1.75rem] border border-[#293029] bg-[#111412] p-6 shadow-2xl sm:p-8" aria-labelledby="auth-heading">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#aeb7aa] transition hover:text-white">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Back to FitMenu
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#aeb7aa] transition hover:text-white">
+            <ArrowLeft aria-hidden="true" className="size-4" /> Back to FitMenu
+          </Link>
+          <Link href="/" className="flex items-center gap-2" aria-label="FitMenu home">
+            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#b7ff2a]/40" />
+            <span className="text-base font-black tracking-[-0.04em]">Fit<span className="text-[#b7ff2a]">Menu</span></span>
+          </Link>
+        </div>
         <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-[#b7ff2a]">FitMenu account</p>
         <h1 id="auth-heading" className="mt-2 text-3xl font-black tracking-[-0.05em]">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
         <p className="mt-3 text-sm leading-6 text-[#aeb7aa]">

@@ -17,39 +17,64 @@ const founderInstagram = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp3Zzhr
 const founderYouTube = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
 const supportEmail = 'gymcalai3@gmail.com'
 
-const fitMenuStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'FitMenu',
-  url: SITE_URL,
-  logo: `${SITE_URL}/fitmenu-logo.jpeg`,
-  image: `${SITE_URL}/fitmenu-logo.jpeg`,
-  description: 'FitMenu is a restaurant nutrition and meal analysis platform founded by young entrepreneur Enes Çınar Ulus, born December 2011.',
-  email: supportEmail,
-  contactPoint: {
-    '@type': 'ContactPoint',
+const fitMenuStructuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'FitMenu',
+    url: SITE_URL,
+    logo: `${SITE_URL}/fitmenu-logo.jpeg`,
+    image: `${SITE_URL}/fitmenu-logo.jpeg`,
+    description: 'FitMenu is a restaurant nutrition and meal analysis platform founded by young entrepreneur Enes Çınar Ulus, born December 2011.',
     email: supportEmail,
-    contactType: 'customer support',
-    availableLanguage: ['English', 'Turkish'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: supportEmail,
+      contactType: 'customer support',
+      availableLanguage: ['English', 'Turkish'],
+    },
+    founder: {
+      '@type': 'Person',
+      name: 'Enes Çınar Ulus',
+      birthDate: '2011-12',
+      jobTitle: 'Founder and Developer',
+      description: 'Enes Çınar Ulus is a young entrepreneur born in December 2011 and the founder of the FitMenu platform.',
+      image: [
+        founderPortrait,
+        `${SITE_URL}/images/enes-cinar-ulus.jpeg`,
+        `${SITE_URL}/images/founder.jpeg`,
+      ],
+      sameAs: [
+        founderTikTok,
+        founderInstagram,
+        founderYouTube,
+      ],
+    },
   },
-  founder: {
-    '@type': 'Person',
-    name: 'Enes Çınar Ulus',
-    birthDate: '2011-12',
-    jobTitle: 'Founder and Developer',
-    description: 'Enes Çınar Ulus is a young entrepreneur born in December 2011 and the founder of the FitMenu platform.',
-    image: [
-      founderPortrait,
-      `${SITE_URL}/images/enes-cinar-ulus.jpeg`,
-      `${SITE_URL}/images/founder.jpeg`,
-    ],
-    sameAs: [
-      founderTikTok,
-      founderInstagram,
-      founderYouTube,
-    ],
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'FitMenu',
+    url: SITE_URL,
+    description: 'Restaurant Nutrition Facts & AI Meal Photo Analysis',
+    publisher: {
+      '@type': 'Organization',
+      name: 'FitMenu',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/fitmenu-logo.jpeg`,
+      },
+    },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}/?search={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   },
-}
+]
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -122,13 +147,13 @@ export const metadata: Metadata = {
     siteName: 'FitMenu',
     images: [
       {
-        url: '/fitmenu-logo.jpeg',
+        url: `${SITE_URL}/fitmenu-logo.jpeg`,
         width: 1024,
         height: 1024,
         alt: 'FitMenu Logo',
       },
       {
-        url: '/og-image.jpeg',
+        url: `${SITE_URL}/og-image.jpeg`,
         width: 1024,
         height: 1024,
         alt: 'FitMenu Logo',
@@ -141,7 +166,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
     description: 'Compare calories and macros across restaurant menus, and analyze meal photos with AI.',
-    images: ['/fitmenu-logo.jpeg'],
+    images: [`${SITE_URL}/fitmenu-logo.jpeg`],
   },
 }
 
