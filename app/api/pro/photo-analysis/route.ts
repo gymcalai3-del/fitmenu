@@ -18,7 +18,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/heif',
 ])
 
-const MAX_BASE64_LENGTH = 15 * 1024 * 1024 // 15MB base64 size cap
+const MAX_BASE64_LENGTH = 4 * 1024 * 1024 // 4MB safe payload cap for compressed photos
 
 // In-memory rate limiting map for IP brute-force & guest abuse prevention
 const ipRequestHistory = new Map<string, { timestamps: number[]; lastWeeklyUsage: number }>()

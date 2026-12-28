@@ -1,98 +1,51 @@
-import archiveDatabase from '@/calori-restaurant-nutrition-us-all.json'
+import type { ArchiveMenuItem, ArchiveRestaurantOption, CompactMenuArchivePayload } from './menu-types'
+import menuArchiveData from '@/public/data/menu-archive.json'
 
-export type ArchiveMenuItem = {
-  id: string
-  restaurantId: string
-  restaurantSlug: string
-  restaurant: string
-  title: string
-  calories: number | null
-  protein: number | null
-  carbs: number | null
-  carbsLabel: string
-  fat: number | null
-  fiber: number | null
-  sugar: number | null
-  saturatedFat: number | null
-  sodium: number | null
-  servingSize: string | null
-  seoSlug: string
+export type { ArchiveMenuItem, ArchiveRestaurantOption } from './menu-types'
+
+const data = menuArchiveData as unknown as CompactMenuArchivePayload
+
+function unpackItems(payload: CompactMenuArchivePayload): ArchiveMenuItem[] {
+  const restaurants = payload.restaurants
+  return payload.items.map(([id, rIdx, title, cal, pro, carb, fat, fib, sug, sat, sod, srv, seoSlug]) => {
+    const r = restaurants[rIdx] || ['', 'Unknown', '']
+    return {
+      id,
+      restaurantId: r[0],
+      restaurant: r[1],
+      restaurantSlug: r[2],
+      title,
+      calories: cal,
+      protein: pro,
+      carbs: carb,
+      carbsLabel: fib === null ? 'Carbs excluding fiber' : 'Carbs',
+      fat,
+      fiber: fib,
+      sugar: sug,
+      saturatedFat: sat,
+      sodium: sod,
+      servingSize: srv,
+      seoSlug,
+    }
+  })
 }
 
-type ArchiveSource = {
-  items: Array<{
-    chain: string
-    chain_name: string
-    item: string
-    serving: string | null
-    calories_kcal: number | null
-    protein_g: number | null
-    carbs_excl_fiber_g: number | null
-    fiber_g: number | null
-    sugar_g: number | null
-    fat_g: number | null
-    saturated_fat_g: number | null
-    sodium_mg: number | null
-    menustat_id: string | null
-    url: string
-  }>
-}
-
-const source = archiveDatabase as ArchiveSource
-const rows = source.items
-
-function slugify(value: string) {
-  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-}
-
-function mapArchiveMenuItem(row: ArchiveSource['items'][number], index: number): ArchiveMenuItem {
-  return {
-    id: `archive:${row.chain}:${row.menustat_id ?? row.item}`,
-    seoSlug: `${slugify(row.item).slice(0, 80) || 'meal'}-${index.toString(36)}`,
-    restaurantId: row.chain,
-    restaurantSlug: `${slugify(row.chain_name)}-${slugify(row.chain)}`,
-    restaurant: row.chain_name,
-    title: row.item,
-    calories: row.calories_kcal,
-    protein: row.protein_g,
-    carbs: row.carbs_excl_fiber_g === null ? null : row.carbs_excl_fiber_g + (row.fiber_g ?? 0),
-    carbsLabel: row.fiber_g === null ? 'Carbs excluding fiber' : 'Carbs',
-    fat: row.fat_g,
-    fiber: row.fiber_g,
-    sugar: row.sugar_g,
-    saturatedFat: row.saturated_fat_g,
-    sodium: row.sodium_mg,
-    servingSize: row.serving,
-  }
-}
-
-function hasValidNutrition(item: ArchiveMenuItem): boolean {
-  if (item.calories === null || item.calories <= 0) return false
-  if (item.protein === null || item.carbs === null || item.fat === null) return false
-  // Filter out corrupted data where calories are significant but all macros are 0
-  if (item.calories > 20 && item.protein === 0 && item.carbs === 0 && item.fat === 0) return false
-  return true
-}
-
-export const archiveMenuItems = rows.map(mapArchiveMenuItem).filter(hasValidNutrition)
-
-const restaurantMap = new Map<string, string>()
-for (const item of archiveMenuItems) {
-  if (!restaurantMap.has(item.restaurantId)) {
-    restaurantMap.set(item.restaurantId, item.restaurant)
-  }
-}
-
-export const archiveRestaurantOptions = Array.from(restaurantMap, ([id, name]) => ({
-  id,
-  name,
-  slug: `${slugify(name)}-${slugify(id)}`,
-})).sort((a, b) => a.name.localeCompare(b.name))
-
+export const archiveMenuItems: ArchiveMenuItem[] = unpackItems(data)
 export const archiveMenuItemCount = archiveMenuItems.length
 
+export const archiveRestaurantOptions: ArchiveRestaurantOption[] = data.restaurants.map(([id, name, slug]) => ({
+  id,
+  name,
+  slug,
+})).sort((a, b) => a.name.localeCompare(b.name))
+
+const itemByIdMap = new Map<string, ArchiveMenuItem>()
+for (const item of archiveMenuItems) {
+  itemByIdMap.set(item.id, item)
+}
+
 export function getArchiveMenuItem(id: string): ArchiveMenuItem | null {
-  return archiveMenuItems.find((item) => item.id === id) ?? null
+  return itemByIdMap.get(id) ?? null
 }
 
 export function getArchiveRestaurant(slug: string) {

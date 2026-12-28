@@ -1,5 +1,5 @@
 import { FitMenuHome } from '@/components/fitmenu-home'
-import { archiveRestaurantOptions } from '@/lib/archive-menu-data'
+import { archiveRestaurantOptions } from '@/lib/archive-restaurant-options'
 import { getCurrentUserAndProAccess } from '@/lib/pro-access'
 
 export const dynamic = 'force-dynamic'

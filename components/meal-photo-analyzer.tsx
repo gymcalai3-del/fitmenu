@@ -32,9 +32,9 @@ type MealAnalysis = {
   estimateNote: string
 }
 
-const MAX_UPLOAD_BYTES = 1_000_000
+const MAX_UPLOAD_BYTES = 180_000
 const MAX_SOURCE_BYTES = 50 * 1024 * 1024
-const MAX_IMAGE_EDGE = 1024
+const MAX_IMAGE_EDGE = 800
 
 type DecodedMealPhoto = {
   source: CanvasImageSource
@@ -156,6 +156,7 @@ async function compressMealPhoto(file: File) {
   if (!file || file.size === 0) throw new Error('Please choose a photo to analyze.')
   if (file.size > MAX_SOURCE_BYTES) throw new Error('The photo exceeds the 50 MB limit. Please choose a smaller photo.')
 
+  const originalSize = file.size
   const decoded = await decodeMealPhoto(file)
   try {
     const sourceEdge = Math.max(decoded.width, decoded.height)
@@ -164,8 +165,8 @@ async function compressMealPhoto(file: File) {
     }
 
     const scale = Math.min(1, MAX_IMAGE_EDGE / sourceEdge)
-    const width = Math.max(1, Math.round(decoded.width * scale))
-    const height = Math.max(1, Math.round(decoded.height * scale))
+    let width = Math.max(1, Math.round(decoded.width * scale))
+    let height = Math.max(1, Math.round(decoded.height * scale))
 
     const canvas = document.createElement('canvas')
     canvas.width = width
@@ -174,14 +175,37 @@ async function compressMealPhoto(file: File) {
     if (!context) throw new Error('Your browser could not process the image. Please try again.')
 
     context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = 'medium'
+    context.imageSmoothingQuality = 'high'
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, width, height)
     context.drawImage(decoded.source, 0, 0, width, height)
 
-    let compressed: Blob | null = await canvasToJpegBlob(canvas, 0.78)
+    // Primary compression pass at 0.72 quality
+    let compressed: Blob | null = await canvasToJpegBlob(canvas, 0.72)
     if (!compressed || compressed.size > MAX_UPLOAD_BYTES) {
-      compressed = await canvasToJpegBlob(canvas, 0.65)
+      compressed = await canvasToJpegBlob(canvas, 0.58)
+    }
+
+    // Step-down pass if still large
+    if (compressed && compressed.size > MAX_UPLOAD_BYTES) {
+      const scaleDown = 640 / Math.max(width, height)
+      const w2 = Math.max(1, Math.round(width * scaleDown))
+      const h2 = Math.max(1, Math.round(height * scaleDown))
+      const c2 = document.createElement('canvas')
+      c2.width = w2
+      c2.height = h2
+      const ctx2 = c2.getContext('2d', { alpha: false })
+      if (ctx2) {
+        ctx2.fillStyle = '#ffffff'
+        ctx2.fillRect(0, 0, w2, h2)
+        ctx2.drawImage(canvas, 0, 0, w2, h2)
+        const recompressed = await canvasToJpegBlob(c2, 0.52)
+        if (recompressed && recompressed.size < compressed.size) {
+          compressed = recompressed
+          width = w2
+          height = h2
+        }
+      }
     }
 
     if (!compressed) {
@@ -194,7 +218,14 @@ async function compressMealPhoto(file: File) {
       binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)))
     }
     const base64 = btoa(binary)
-    return { base64, preview: `data:image/jpeg;base64,${base64}`, size: compressed.size, width, height }
+    return {
+      base64,
+      preview: `data:image/jpeg;base64,${base64}`,
+      size: compressed.size,
+      originalSize,
+      width,
+      height,
+    }
   } finally {
     decoded.close()
   }
@@ -301,7 +332,7 @@ export function MealPhotoAnalyzer({
   isPro: boolean
   onLogMeal?: (meal: { mealName: string; calories: number; proteinG?: number; carbsG?: number; fatG?: number }) => Promise<void>
 }) {
-  const [photo, setPhoto] = useState<{ base64: string; preview: string; size: number; width: number; height: number } | null>(null)
+  const [photo, setPhoto] = useState<{ base64: string; preview: string; size: number; originalSize?: number; width: number; height: number } | null>(null)
   const [result, setResult] = useState<MealAnalysis | null>(null)
   const [busy, setBusy] = useState(false)
   const [loggingResult, setLoggingResult] = useState(false)
@@ -353,7 +384,7 @@ export function MealPhotoAnalyzer({
   }, [checkUsageStatus])
 
   const executeAnalysis = useCallback(
-    async (targetPhoto: { base64: string; preview: string; size: number; width: number; height: number }) => {
+    async (targetPhoto: { base64: string; preview: string; size: number; originalSize?: number; width: number; height: number }) => {
       if (!targetPhoto) return
 
       if (!isPro && isLimitReached) {
