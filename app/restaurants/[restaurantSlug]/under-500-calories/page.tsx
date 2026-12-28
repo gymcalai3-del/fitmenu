@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getArchiveRestaurant, getArchiveRestaurantItems } from '@/lib/archive-menu-data'
+import { SITE_URL } from '@/lib/site'
 
 type Props = { params: Promise<{ restaurantSlug: string }> }
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!restaurant || !items.length) return {}
   const title = `${restaurant.name} Menu Items at 500 Calories or Less | FitMenu`
   const description = `Find ${restaurant.name} menu items with 500 calories or less. Compare published calories, protein, carbs, and fat on FitMenu.`
-  const url = `/restaurants/${restaurant.slug}/under-500-calories`
+  const url = `${SITE_URL}/restaurants/${restaurant.slug}/under-500-calories`
   return {
     title,
     description,
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: '/fitmenu-logo.jpeg',
+          url: `${SITE_URL}/fitmenu-logo.jpeg`,
           width: 1024,
           height: 1024,
           alt: `${restaurant.name} Under 500 Calories on FitMenu`,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/fitmenu-logo.jpeg'],
+      images: [`${SITE_URL}/fitmenu-logo.jpeg`],
     },
   }
 }

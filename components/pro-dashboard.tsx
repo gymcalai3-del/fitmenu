@@ -92,8 +92,9 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
   return (
     <main className="fitmenu-shell mx-auto min-h-screen max-w-6xl bg-[#090b0a] px-5 py-8 text-[#f4f7f2] sm:px-8 sm:py-12">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#aeb7aa] transition hover:text-white">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Back to FitMenu
+        <Link href="/" className="flex items-center gap-2.5 text-lg font-black tracking-[-0.04em]" aria-label="FitMenu home">
+          <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#b7ff2a]/40" />
+          <span>Fit<span className="text-[#b7ff2a]">Menu</span></span>
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex items-center gap-2 rounded-full border border-[#566d33] bg-[#151a16] px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#b7ff2a]">

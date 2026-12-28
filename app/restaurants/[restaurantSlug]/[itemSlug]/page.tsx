@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MenuItemSeoPage } from '@/components/menu-seo-pages'
 import { getArchiveMenuItemBySeoSlug, getArchiveRestaurant } from '@/lib/archive-menu-data'
+import { SITE_URL } from '@/lib/site'
 
 type Props = {
   params: Promise<{ restaurantSlug: string; itemSlug: string }>
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${item.title} - ${restaurant.name} (${calStr}) | FitMenu`
   const description = `Explore available nutrition facts for ${item.title} at ${restaurant.name}${item.calories !== null ? `, including ${item.calories} calories` : ''}.`
-  const url = `/restaurants/${restaurant.slug}/${item.seoSlug}`
+  const url = `${SITE_URL}/restaurants/${restaurant.slug}/${item.seoSlug}`
   return {
     title,
     description,
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: '/fitmenu-logo.jpeg',
+          url: `${SITE_URL}/fitmenu-logo.jpeg`,
           width: 1024,
           height: 1024,
           alt: `${item.title} Nutrition Facts at ${restaurant.name} - FitMenu`,
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/fitmenu-logo.jpeg'],
+      images: [`${SITE_URL}/fitmenu-logo.jpeg`],
     },
   }
 }
