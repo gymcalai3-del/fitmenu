@@ -1,8 +1,17 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { RestaurantSeoPage } from '@/components/menu-seo-pages'
-import { getArchiveRestaurant, getArchiveRestaurantItems } from '@/lib/archive-menu-data'
+import { getArchiveRestaurant, getArchiveRestaurantItems, archiveRestaurantOptions } from '@/lib/archive-menu-data'
 import { SITE_URL } from '@/lib/site'
+
+export const dynamicParams = true
+export const revalidate = 604800
+
+export function generateStaticParams() {
+  return archiveRestaurantOptions.map((restaurant) => ({
+    restaurantSlug: restaurant.slug,
+  }))
+}
 
 type Props = {
   params: Promise<{ restaurantSlug: string }>

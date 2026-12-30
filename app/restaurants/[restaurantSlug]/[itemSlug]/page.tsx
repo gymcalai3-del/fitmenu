@@ -4,6 +4,9 @@ import { MenuItemSeoPage } from '@/components/menu-seo-pages'
 import { getArchiveMenuItemBySeoSlug, getArchiveRestaurant } from '@/lib/archive-menu-data'
 import { SITE_URL } from '@/lib/site'
 
+export const dynamicParams = true
+export const revalidate = 604800
+
 type Props = {
   params: Promise<{ restaurantSlug: string; itemSlug: string }>
 }
