@@ -237,13 +237,13 @@ function AnimatedMacroCard({ label, value, unit, highlight }: { label: string; v
   return (
     <div className={`rounded-2xl border p-3.5 sm:p-4 transition ${
       highlight
-        ? 'border-[#84cc16]/40 bg-[#f7fee7] dark:bg-[#162308] text-[#1b3404] dark:text-[#d4ff86]'
-        : 'border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] text-[#1e293b] dark:text-[#f4f7f2]'
+        ? 'border-[#244b35]/30 bg-[#eef7f0] text-[#17251c]'
+        : 'border-[#d5ded4] bg-[#fbfcf9] text-[#17251c]'
     }`}>
-      <dt className="text-xs font-bold uppercase tracking-wider text-[#64748b] dark:text-[#aeb7aa]">{label}</dt>
-      <dd className="mt-1 flex items-baseline gap-1 text-xl sm:text-2xl font-black tracking-tight">
+      <dt className="text-xs font-bold uppercase tracking-wider text-[#60685d]">{label}</dt>
+      <dd className="mt-1 flex items-baseline gap-1 text-xl sm:text-2xl font-black tracking-tight text-[#17251c]">
         {numValue !== null ? <CountUp end={numValue} duration={550} /> : '-'}
-        <span className="text-xs font-bold text-[#64748b] dark:text-[#aeb7aa]">{unit}</span>
+        <span className="text-xs font-bold text-[#60685d]">{unit}</span>
       </dd>
     </div>
   )
@@ -605,13 +605,13 @@ export function MealPhotoAnalyzer({
 
       {/* Free limit banner when weekly scan is exhausted */}
       {!isPro && isLimitReached && (
-        <div className="mt-5 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4 dark:border-[#713a34] dark:bg-[#1d1211]">
+        <div className="mt-5 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ef4444] dark:text-[#ff8a7d]" />
+              <AlertCircle className="mt-0.5 size-5 shrink-0 text-[#ef4444]" />
               <div>
-                <h3 className="text-sm font-bold text-[#991b1b] dark:text-[#ffdeda]">Free Weekly Scan Limit Reached</h3>
-                <p className="mt-0.5 text-xs text-[#b91c1c] dark:text-[#ffc5be]">
+                <h3 className="text-sm font-bold text-[#991b1b]">Free Weekly Scan Limit Reached</h3>
+                <p className="mt-0.5 text-xs text-[#b91c1c]">
                   Upgrade to FitMenu Pro for 10 scans every day and daily meal logging.
                 </p>
               </div>
@@ -619,7 +619,7 @@ export function MealPhotoAnalyzer({
             <button
               type="button"
               onClick={scrollToPricing}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#84cc16] px-4 py-2 text-xs font-black text-[#111827] shadow-sm transition hover:bg-[#a3e635] dark:bg-[#b7ff2a] dark:hover:bg-[#d1ff78]"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#244b35] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a3726]"
             >
               <span>Upgrade to Pro</span>
               <span aria-hidden="true">→</span>
@@ -644,26 +644,26 @@ export function MealPhotoAnalyzer({
           }}
           className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9 text-center transition-all duration-300 cursor-pointer select-none ${
             !isPro && isLimitReached
-              ? 'border-[#fed7d7] bg-[#fff5f5]/60 dark:border-[#713a34] dark:bg-[#171010] opacity-80'
-              : 'border-[#d1d5db] dark:border-[#35412c] bg-[#f8f9fa] dark:bg-[#131714] hover:border-[#84cc16] dark:hover:border-[#b7ff2a] hover:bg-[#f4f7f2] dark:hover:bg-[#171d18] hover:scale-[1.01] active:scale-[0.99] shadow-xs hover:shadow-md'
+              ? 'border-[#fed7d7] bg-[#fff5f5]/60 opacity-80'
+              : 'border-[#d5ded4] bg-[#fbfcf9] hover:border-[#244b35] hover:bg-[#f3f9f4] hover:scale-[1.01] active:scale-[0.99] shadow-2xs hover:shadow-xs'
           }`}
         >
           {busy ? (
             <div className="flex flex-col items-center gap-2.5">
-              <div className="grid size-12 place-items-center rounded-xl bg-white dark:bg-[#1a211c] shadow-sm border border-[#e2e8f0] dark:border-[#303a2c]">
-                <LoaderCircle className="size-6 animate-spin text-[#84cc16] dark:text-[#b7ff2a]" />
+              <div className="grid size-12 place-items-center rounded-xl bg-white shadow-xs border border-[#d5ded4]">
+                <LoaderCircle className="size-6 animate-spin text-[#244b35]" />
               </div>
-              <p className="text-sm font-bold text-[#111827] dark:text-[#f4f7f2]">Analyzing your plate…</p>
-              <p className="text-xs text-[#64748b] dark:text-[#aeb7aa]">Estimating calories, macros, and nutrients</p>
+              <p className="text-sm font-bold text-[#17251c]">Analyzing your plate…</p>
+              <p className="text-xs text-[#60685d]">Estimating calories, macros, and nutrients</p>
             </div>
           ) : (
             <div className="flex flex-col items-center">
               {/* Compact & Stylish Camera Icon */}
-              <div className="grid size-12 sm:size-14 place-items-center rounded-2xl bg-white dark:bg-[#1c231e] shadow-xs border border-[#e2e8f0] dark:border-[#323d2b] text-[#4d7c0f] dark:text-[#b7ff2a] group-hover:scale-105 group-hover:shadow-sm group-hover:border-[#84cc16] transition-all duration-300">
+              <div className="grid size-12 sm:size-14 place-items-center rounded-2xl bg-white shadow-xs border border-[#d5ded4] text-[#244b35] group-hover:scale-105 group-hover:shadow-xs group-hover:border-[#244b35] transition-all duration-300">
                 <Camera className="size-6 sm:size-7 stroke-[1.75]" aria-hidden="true" />
               </div>
 
-              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-[#111827] dark:text-[#f4f7f2] group-hover:text-[#3f6212] dark:group-hover:text-[#b7ff2a] transition-colors">
+              <h3 className="mt-2.5 text-sm sm:text-base font-bold text-[#17251c] group-hover:text-[#244b35] transition-colors">
                 Take a photo or drag & drop
               </h3>
 
@@ -671,7 +671,7 @@ export function MealPhotoAnalyzer({
               <button
                 type="button"
                 onClick={handleGalleryClick}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#4d7c0f] dark:text-[#b7ff2a] hover:text-[#1e3a0f] dark:hover:text-[#d1ff78] underline underline-offset-4 transition"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#244b35] hover:text-[#1a3726] underline underline-offset-4 transition"
               >
                 <ImagePlus className="size-3.5" aria-hidden="true" />
                 <span>or choose from gallery</span>
@@ -682,16 +682,16 @@ export function MealPhotoAnalyzer({
 
         {/* Selected photo preview strip if processing/ready */}
         {photo && !busy && (
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#e2e8f0] dark:border-[#293029] bg-[#f8f9fa] dark:bg-[#101310] p-2.5 sm:p-3 text-xs text-[#64748b] dark:text-[#aeb7aa]">
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#d5ded4] bg-[#fbfcf9] p-2.5 sm:p-3 text-xs text-[#60685d]">
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.preview} alt="Selected meal" className="size-9 rounded-lg object-cover ring-1 ring-black/10" />
-              <span className="font-semibold text-[#111827] dark:text-[#f4f7f2]">Photo analyzed</span>
+              <span className="font-bold text-[#17251c]">Photo analyzed</span>
             </div>
             <button
               type="button"
               onClick={handleMainScanClick}
-              className="inline-flex items-center gap-1 font-bold text-[#4d7c0f] dark:text-[#b7ff2a] hover:underline"
+              className="inline-flex items-center gap-1 font-bold text-[#244b35] hover:underline"
             >
               <RefreshCw className="size-3" /> Retake
             </button>
@@ -700,13 +700,13 @@ export function MealPhotoAnalyzer({
 
         {/* Error Notification */}
         {error && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-3.5 text-sm text-[#991b1b] dark:border-[#713a34] dark:bg-[#291816] dark:text-[#ffb2a9]" role="alert">
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#ef4444] dark:text-[#ff8e82]" />
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fed7d7] bg-[#fff5f5] p-3.5 text-sm text-[#991b1b]" role="alert">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#ef4444]" />
             <div className="min-w-0 flex-1">
               <p className="font-bold text-xs sm:text-sm">Analysis Notice</p>
-              <p className="mt-0.5 text-xs leading-5 text-[#b91c1c] dark:text-[#ffc5be]">{error}</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#b91c1c]">{error}</p>
               {accessPrompt === 'sign-in' && (
-                <a className="mt-2 inline-block font-bold text-[#84cc16] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
+                <a className="mt-2 inline-block font-bold text-[#244b35] underline underline-offset-4" href="/auth/sign-in?next=%2F#photo-analysis">
                   Sign in
                 </a>
               )}
@@ -714,7 +714,7 @@ export function MealPhotoAnalyzer({
                 <button
                   type="button"
                   onClick={scrollToPricing}
-                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#84cc16] dark:text-[#b7ff2a] underline underline-offset-4"
+                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#244b35] underline underline-offset-4"
                 >
                   <span>Explore Pro Plans</span>
                   <span aria-hidden="true">→</span>
@@ -727,17 +727,17 @@ export function MealPhotoAnalyzer({
         {/* Result Card: Fade-Up Animation and Count-Up Values */}
         {result && (
           <div
-            className="mt-6 rounded-2xl border border-[#84cc16]/30 dark:border-[#35412c] bg-white dark:bg-[#0b0e0c] p-4 sm:p-6 shadow-md shadow-black/5 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both"
+            className="mt-6 rounded-2xl border border-[#d5ded4] bg-white p-4 sm:p-6 shadow-xs animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both"
             aria-live="polite"
           >
             {/* Header info */}
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#202720] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef2eb] pb-4">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#4d7c0f] dark:text-[#b7ff2a]">Identified Meal</p>
-                <h3 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#111827] dark:text-[#f4f7f2]">{result.mealName}</h3>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#244b35]">Identified Meal</p>
+                <h3 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#17251c]">{result.mealName}</h3>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded-full border border-[#84cc16] bg-[#f7fee7] dark:bg-[#151a16] px-3 py-1 text-xs font-bold text-[#365314] dark:text-[#d4ff86]">
+                <span className="rounded-full border border-[#cbe0d0] bg-[#eef7f0] px-3 py-1 text-xs font-bold text-[#244b35]">
                   {result.confidence === 'high' ? 'High Confidence' : result.confidence === 'low' ? 'Estimated' : 'Medium Confidence'}
                 </span>
               </div>
@@ -805,13 +805,13 @@ export function MealPhotoAnalyzer({
             </div>
 
             {/* Action Bar */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e2e8f0] dark:border-[#202720] pt-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#eef2eb] pt-3.5">
               <button
                 type="button"
                 onClick={handleMainScanClick}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#cbd5e1] dark:border-[#35412c] bg-white dark:bg-[#151a16] px-3.5 text-xs font-bold text-[#1e293b] dark:text-[#f4f7f2] hover:bg-[#f1f5f9] dark:hover:bg-[#1a221c] transition"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#d5ded4] bg-white px-3.5 text-xs font-bold text-[#17251c] hover:bg-[#f7f8f4] transition shadow-2xs"
               >
-                <Camera className="size-3.5" /> Scan Another Plate
+                <Camera className="size-3.5 text-[#244b35]" /> Scan Another Plate
               </button>
 
               {result.calories !== null && isPro && onLogMeal && (
@@ -820,7 +820,7 @@ export function MealPhotoAnalyzer({
                     type="button"
                     disabled={loggingResult}
                     onClick={() => void logAnalyzedMeal()}
-                    className="min-h-9 rounded-xl bg-[#84cc16] dark:bg-[#b7ff2a] px-4 font-black text-[#111827] hover:bg-[#a3e635] dark:hover:bg-[#d1ff78] disabled:opacity-60 shadow-xs text-xs"
+                    className="min-h-9 rounded-xl bg-[#244b35] px-4 font-bold text-white hover:bg-[#1a3726] disabled:opacity-60 shadow-xs text-xs"
                   >
                     {loggingResult ? (
                       <>
@@ -835,8 +835,8 @@ export function MealPhotoAnalyzer({
                     )}
                   </Button>
                   {statusMessage && (
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3f6212] dark:text-[#d4ff86]">
-                      <CheckCircle2 className="size-3.5 text-[#84cc16] dark:text-[#b7ff2a]" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#244b35]">
+                      <CheckCircle2 className="size-3.5 text-[#244b35]" />
                       <span>{statusMessage}</span>
                     </div>
                   )}
@@ -847,9 +847,9 @@ export function MealPhotoAnalyzer({
                 <button
                   type="button"
                   onClick={scrollToPricing}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4d7c0f] dark:text-[#b7ff2a] underline underline-offset-4 hover:text-[#1e3a0f]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#244b35] underline underline-offset-4 hover:text-[#1a3726]"
                 >
-                  <span>Upgrade to Pro for daily tracking</span>
+                  <span>Log this meal with Pro</span>
                   <span aria-hidden="true">→</span>
                 </button>
               )}

@@ -8,10 +8,8 @@ type AccessUser = Pick<User, 'id' | 'email' | 'email_confirmed_at'>
 export const ADMIN_EMAIL = 'ulsenes2011@gmail.com'
 
 export function hasAdminAccess(user: AccessUser | null) {
-  return Boolean(
-    user?.email_confirmed_at
-    && user.email?.trim().toLowerCase() === ADMIN_EMAIL,
-  )
+  if (!user?.email) return false
+  return user.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()
 }
 
 export async function hasProAccess(user: AccessUser | null) {
@@ -25,13 +23,28 @@ export async function hasProAccess(user: AccessUser | null) {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (error) throw error
+  if (error) {
+    console.error('Error fetching pro_subscriptions:', error)
+    return false
+  }
 
-  const periodEnd = subscription?.current_period_end
-  const periodEndTimestamp = periodEnd ? Date.parse(periodEnd) : Number.NaN
-  const periodIsCurrent = Number.isFinite(periodEndTimestamp) && periodEndTimestamp > Date.now()
+  if (!subscription) return false
 
-  return periodIsCurrent && ['active', 'trialing', 'canceled'].includes(subscription?.status ?? '')
+  const status = subscription.status?.toLowerCase()
+  if (status === 'active' || status === 'trialing') {
+    // If periodEnd is specified, make sure it hasn't expired. If null, active status is valid.
+    if (!subscription.current_period_end) return true
+    const periodEndTimestamp = Date.parse(subscription.current_period_end)
+    return Number.isFinite(periodEndTimestamp) ? periodEndTimestamp > Date.now() : true
+  }
+
+  if (status === 'canceled') {
+    const periodEnd = subscription.current_period_end
+    const periodEndTimestamp = periodEnd ? Date.parse(periodEnd) : Number.NaN
+    return Number.isFinite(periodEndTimestamp) && periodEndTimestamp > Date.now()
+  }
+
+  return false
 }
 
 export async function getCurrentUserAndProAccess() {
