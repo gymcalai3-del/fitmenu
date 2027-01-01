@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import useSWR from 'swr'
-import type { HTMLMotionProps } from 'framer-motion'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Flame, Heart, Search } from 'lucide-react'
 
 import { AccountControls } from '@/components/account-controls'
@@ -41,14 +40,6 @@ async function fetchDiary(url: string): Promise<DailyDiaryResponse | null> {
   } catch {
     return null
   }
-}
-
-// Gentle, high-end "emerging from soft mist" scroll reveal variant
-const mistReveal: HTMLMotionProps<'div'> = {
-  initial: { opacity: 0, y: 18, filter: 'blur(3px)' },
-  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.55 },
 }
 
 export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: FitMenuHomeProps) {
@@ -162,12 +153,12 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
 
         <FitMenuHero />
 
-        <motion.div {...mistReveal}>
+        <div className="transition-all duration-500">
           <MealPhotoAnalyzer isPro={isPro} onLogMeal={(meal) => postDiary({ type: 'entry', source: 'photo', ...meal })} />
-        </motion.div>
+        </div>
 
         {isPro && (
-          <motion.div {...mistReveal}>
+          <div className="transition-all duration-500">
             <ProDailyDiary
               isPro={isPro}
               email={userEmail}
@@ -179,11 +170,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               onLogEntry={postDiary}
               onDeleteEntry={deleteDiaryEntry}
             />
-          </motion.div>
+          </div>
         )}
 
-        <motion.section
-          {...mistReveal}
+        <section
           id="menu"
           className="scroll-mt-6 rounded-[1.75rem] border border-[#293029] bg-[#151816] p-5 shadow-sm sm:p-7"
           aria-labelledby="filter-heading"
@@ -276,9 +266,9 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               )
             })}
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section {...mistReveal} id="results" className="pt-10" aria-labelledby="results-heading">
+        <section id="results" className="pt-10" aria-labelledby="results-heading">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your shortlist</p>
@@ -319,9 +309,6 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                   <motion.article
                     key={item.id}
                     layout
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
                     className="group rounded-2xl border border-[#293029] bg-[#151816] p-5 transition-colors hover:border-[#566d33] hover:shadow-lg hover:shadow-black/20"
                   >
@@ -417,10 +404,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               })}
             </div>
           )}
-        </motion.section>
+        </section>
 
         {isPro && (
-          <motion.section {...mistReveal} className="mt-12" aria-labelledby="favorites-heading">
+          <section className="mt-12" aria-labelledby="favorites-heading">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your collection</p>
@@ -463,14 +450,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 ))}
               </div>
             )}
-          </motion.section>
+          </section>
         )}
 
-        {!isPro && (
-          <motion.div {...mistReveal}>
-            <FitMenuPricing />
-          </motion.div>
-        )}
+        {!isPro && <FitMenuPricing />}
         <FitMenuFooter />
       </div>
     </main>
