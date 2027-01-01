@@ -153,59 +153,59 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
 
   if (confirmationSent) {
     return (
-      <div className="rounded-2xl border border-[#35412c] bg-[#151a16] p-5 text-sm leading-6 text-[#d8ded5]" role="status">
-        <p className="font-bold text-[#b7ff2a]">Check your inbox</p>
-        <p className="mt-2">We sent a secure link to {email}. Open it to verify your email and continue to your account.</p>
-        <Link href={`/auth/sign-in?next=${encodeURIComponent(nextPath)}`} className="mt-4 inline-flex font-bold text-[#b7ff2a] hover:text-[#d1ff78]">Go to sign in</Link>
+      <div className="rounded-2xl border border-[#cbe1a8] bg-[#ecf8d6] p-5 text-sm leading-6 text-[#17251c]" role="status">
+        <p className="font-bold text-[#244b35]">Check your inbox</p>
+        <p className="mt-2 text-[#465b4c]">We sent a secure link to {email}. Open it to verify your email and continue to your account.</p>
+        <Link href={`/auth/sign-in?next=${encodeURIComponent(nextPath)}`} className="mt-4 inline-flex font-bold text-[#244b35] hover:underline">Go to sign in</Link>
       </div>
     )
   }
 
   return (
-    <main className="fitmenu-shell mx-auto flex min-h-screen max-w-lg items-center bg-[#090b0a] px-5 py-12 text-[#f4f7f2]">
-      <section className="w-full rounded-[1.75rem] border border-[#293029] bg-[#111412] p-6 shadow-2xl sm:p-8" aria-labelledby="auth-heading">
+    <main className="fitmenu-shell mx-auto flex min-h-screen max-w-lg items-center bg-[#f7f8f4] px-5 py-12 text-[#17251c]">
+      <section className="w-full rounded-[1.75rem] border border-[#d5ded4] bg-white p-6 shadow-sm sm:p-8" aria-labelledby="auth-heading">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#aeb7aa] transition hover:text-white">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#465b4c] transition hover:text-[#17251c]">
             <ArrowLeft aria-hidden="true" className="size-4" /> Back to FitMenu
           </Link>
           <Link href="/" className="flex items-center gap-2" aria-label="FitMenu home">
-            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#b7ff2a]/40" />
-            <span className="text-base font-black tracking-[-0.04em]">Fit<span className="text-[#b7ff2a]">Menu</span></span>
+            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-8 rounded-lg object-cover ring-1 ring-[#244b35]/20" />
+            <span className="text-base font-black tracking-[-0.04em]">Fit<span className="text-[#244b35]">Menu</span></span>
           </Link>
         </div>
-        <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-[#b7ff2a]">FitMenu account</p>
-        <h1 id="auth-heading" className="mt-2 text-3xl font-black tracking-[-0.05em]">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="mt-3 text-sm leading-6 text-[#aeb7aa]">
+        <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-[#244b35]">FitMenu account</p>
+        <h1 id="auth-heading" className="mt-2 text-3xl font-black tracking-[-0.05em] text-[#17251c]">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="mt-3 text-sm leading-6 text-[#465b4c]">
           {isSignUp ? 'Create an account to connect your purchase to your personal Pro dashboard.' : 'Sign in to view your FitMenu account and Pro features.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-4">
-          <label className="grid gap-2 text-sm font-semibold" htmlFor="email">
+          <label className="grid gap-2 text-sm font-semibold text-[#17251c]" htmlFor="email">
             Email
-            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
-              <Mail aria-hidden="true" className="size-4 text-[#91a17f]" />
-              <input id="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="you@example.com" />
+            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 focus-within:border-[#244b35] focus-within:ring-2 focus-within:ring-[#244b35]/20">
+              <Mail aria-hidden="true" className="size-4 text-[#465b4c]" />
+              <input id="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={busy} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm text-[#17251c] outline-none placeholder:text-[#87968b] disabled:opacity-50" placeholder="you@example.com" />
             </span>
           </label>
-          <label className="grid gap-2 text-sm font-semibold" htmlFor="password">
+          <label className="grid gap-2 text-sm font-semibold text-[#17251c]" htmlFor="password">
             Password
-            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#303830] bg-[#0b0e0c] px-4 focus-within:border-[#8eaf42] focus-within:ring-2 focus-within:ring-[#b7ff2a]/20">
-              <LockKeyhole aria-hidden="true" className="size-4 text-[#91a17f]" />
-              <input id="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required disabled={busy} minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#778176] disabled:opacity-50" placeholder="At least 8 characters" />
+            <span className="flex h-12 items-center gap-3 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 focus-within:border-[#244b35] focus-within:ring-2 focus-within:ring-[#244b35]/20">
+              <LockKeyhole aria-hidden="true" className="size-4 text-[#465b4c]" />
+              <input id="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required disabled={busy} minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm text-[#17251c] outline-none placeholder:text-[#87968b] disabled:opacity-50" placeholder="At least 8 characters" />
             </span>
           </label>
 
-          {error && <p className="text-sm text-[#ff9a8e]" role="alert">{error}</p>}
+          {error && <p className="text-sm text-[#8b302b]" role="alert">{error}</p>}
 
-          <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-bold text-[#111312] transition active:scale-[0.98] hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a] disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={busy} className="mt-1 inline-flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-xl bg-[#244b35] px-5 text-sm font-bold text-white shadow-xs transition active:scale-[0.98] hover:bg-[#1a3726] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35] disabled:cursor-wait disabled:opacity-60">
             {busy ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
             {busy ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Create account' : 'Sign in')}
           </button>
         </form>
 
-        <p className="mt-6 text-sm text-[#aeb7aa]">
+        <p className="mt-6 text-sm text-[#465b4c]">
           {isSignUp ? 'Already have an account?' : 'New to FitMenu?'}{' '}
-          <Link href={`${isSignUp ? '/auth/sign-in' : '/auth/sign-up'}?next=${encodeURIComponent(nextPath)}`} className="font-bold text-[#b7ff2a] hover:text-[#d1ff78]">
+          <Link href={`${isSignUp ? '/auth/sign-in' : '/auth/sign-up'}?next=${encodeURIComponent(nextPath)}`} className="font-bold text-[#244b35] hover:underline">
             {isSignUp ? 'Sign in' : 'Create an account'}
           </Link>
         </p>
