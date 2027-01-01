@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowDown, ArrowRight, Check, Sparkles, Activity, Volume2, Search, Zap, Flame } from 'lucide-react'
+import { ArrowRight, Check, Sparkles, Zap, ArrowDown } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
 import { ARCHIVE_MENU_ITEM_COUNT } from '@/lib/menu-types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,7 +21,7 @@ const interactiveScenarios = [
     restaurant: 'Chick-fil-A',
     userPrompt: 'Late dinner after workout. Need high protein under 400 kcal.',
     aiResponse: '12-ct Grilled Nuggets + Side Salad. 320 kcal & 38g protein. Saves 640 kcal over sandwich combo.',
-    inputVoicePrompt: 'Find high-protein meals under 400 kcal at Chick-fil-A',
+    inputPrompt: 'Find high-protein meals under 400 kcal at Chick-fil-A',
     standard: {
       name: 'Chick-fil-A Sandwich + Med Fries',
       calories: 960,
@@ -40,7 +40,7 @@ const interactiveScenarios = [
     restaurant: "McDonald's",
     userPrompt: 'Quick drive-thru stop. Keep fat low but keep protein above 25g.',
     aiResponse: 'Double Cheeseburger (no mayo) + Apple Slices. 430 kcal & 25g protein. 650 kcal saved.',
-    inputVoicePrompt: 'What is the best macro pick at McDonald’s right now?',
+    inputPrompt: 'What is the best macro pick at McDonald’s right now?',
     standard: {
       name: 'Big Mac + Large Fries',
       calories: 1080,
@@ -59,7 +59,7 @@ const interactiveScenarios = [
     restaurant: 'Chipotle',
     userPrompt: 'I love Chipotle burritos but they have 1,100+ calories. Any swap?',
     aiResponse: 'Chicken Salad Bowl + Pinto Beans & Fajita Veggies: 460 kcal, 48g protein. 680 kcal saved instantly.',
-    inputVoicePrompt: 'How do I order high-protein low-cal at Chipotle?',
+    inputPrompt: 'How do I order high-protein low-cal at Chipotle?',
     standard: {
       name: 'Carnitas Burrito + Rice & Sour Cream',
       calories: 1140,
@@ -77,41 +77,35 @@ const interactiveScenarios = [
 
 export function FitMenuHero() {
   const [activeScenarioIndex, setActiveScenarioIndex] = useState(0)
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
-  // Auto rotate scenarios every 6 seconds if user hasn't manually interacted recently
+  // Auto rotate scenarios smoothly every 5 seconds
   useEffect(() => {
-    if (!isAutoPlaying) return
     const timer = setInterval(() => {
       setActiveScenarioIndex((prev) => (prev + 1) % interactiveScenarios.length)
-    }, 6000)
+    }, 5000)
     return () => clearInterval(timer)
-  }, [isAutoPlaying])
+  }, [])
 
   const scenario = interactiveScenarios[activeScenarioIndex]
 
   return (
     <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
-      {/* Left Column: Hero Content with Staggered Entrance */}
+      {/* Left Column: Hero Content */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="py-0 sm:py-4"
       >
-        {/* Top Interactive Announcement Pill with animated glowing dot */}
-        <motion.div
-          whileHover={{ scale: 1.02, x: 2 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#b7ff2a] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs"
-        >
+        {/* Top Announcement Pill */}
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#b7ff2a] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs">
           <span className="relative flex size-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b7ff2a] opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-[#b7ff2a]" />
           </span>
           <Sparkles aria-hidden="true" className="size-3.5" />
           <span>NEW: AI SMART SWAPS & LIVE NUTRITION</span>
-        </motion.div>
+        </div>
 
         <h1 className="max-w-2xl text-[2rem] font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl sm:leading-[1.02] lg:text-6xl lg:leading-[0.98]">
           See the calories and protein in any restaurant meal, <span className="text-[#b7ff2a]">in seconds.</span>
@@ -121,9 +115,9 @@ export function FitMenuHero() {
           Search 21,618+ restaurant meals or analyze your plate with AI in seconds. Start free, upgrade anytime for daily tracking and unlimited scans.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+        <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
           <motion.a
-            whileHover={{ scale: 1.03 }}
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             href="#menu"
@@ -132,58 +126,23 @@ export function FitMenuHero() {
             Find a meal <ArrowRight aria-hidden="true" className="size-4" />
           </motion.a>
 
-          <motion.span
-            whileHover={{ scale: 1.02 }}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#111412] px-3 py-2 text-xs font-semibold text-[#d6dfd2]"
-          >
+          <span className="inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#111412] px-3.5 py-2 text-xs font-semibold text-[#d6dfd2]">
             <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
             {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
-          </motion.span>
-        </div>
-
-        {/* Quick Restaurant Tabs with Spring Active Pill Transition */}
-        <div className="mt-6 flex items-center gap-2">
-          <span className="text-xs font-semibold text-[#8aa24f]">Try live swap:</span>
-          <div className="flex items-center gap-1.5 rounded-xl border border-[#2a3524] bg-[#121613] p-1">
-            {interactiveScenarios.map((item, idx) => {
-              const active = idx === activeScenarioIndex
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setIsAutoPlaying(false)
-                    setActiveScenarioIndex(idx)
-                  }}
-                  className={`relative rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
-                    active ? 'text-[#0e1408]' : 'text-[#a2b29c] hover:text-[#f4f7f2]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="heroTabActive"
-                      className="absolute inset-0 rounded-lg bg-[#b7ff2a]"
-                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{item.restaurant}</span>
-                </button>
-              )
-            })}
-          </div>
+          </span>
         </div>
       </motion.div>
 
-      {/* Right Column: 21st.dev Style Atmospheric Visual Showcase with Floating Voice/Dialog Bubbles */}
+      {/* Right Column: Clean Atmospheric Live AI Swap Showcase */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         className="relative overflow-hidden rounded-[2rem] border border-[#2e3e24] bg-gradient-to-b from-[#182613] via-[#0f170c] to-[#0a0f08] p-4 text-[#f4f7f2] shadow-[0_24px_80px_rgba(0,0,0,0.5)] sm:p-6"
       >
-        {/* Ambient Top Glow & Live Counter Pill */}
-        <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[#b7ff2a]/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 size-64 rounded-full bg-[#629918]/15 blur-3xl pointer-events-none" />
+        {/* Soft Ambient Background Glow */}
+        <div className="absolute -right-16 -top-16 size-60 rounded-full bg-[#b7ff2a]/10 blur-3xl pointer-events-none" />
+        <div className="absolute -left-16 -bottom-16 size-60 rounded-full bg-[#629918]/15 blur-3xl pointer-events-none" />
 
         {/* Top Header inside Atmospheric Container */}
         <div className="relative mb-4 flex items-center justify-between border-b border-[#2b3a20] pb-3">
@@ -194,23 +153,19 @@ export function FitMenuHero() {
             <span className="text-xs font-bold tracking-tight text-[#e2f0d4]">FitMenu Live AI Swap</span>
           </div>
 
-          <motion.div
-            animate={{ opacity: [0.8, 1, 0.8] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            className="flex items-center gap-1.5 rounded-full border border-[#3e5628] bg-[#162211] px-2.5 py-0.5 text-[10px] font-bold text-[#b7ff2a]"
-          >
-            <span className="size-1.5 rounded-full bg-[#b7ff2a] animate-ping" />
-            <span>21,618 meals live</span>
-          </motion.div>
+          <div className="flex items-center gap-1.5 rounded-full border border-[#3e5628] bg-[#162211] px-2.5 py-0.5 text-[10px] font-bold text-[#b7ff2a]">
+            <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
+            <span>{scenario.restaurant}</span>
+          </div>
         </div>
 
-        {/* Floating Conversational Speech Bubble 1: User Question (Dark Floating Pill) */}
+        {/* Conversational Bubble 1: User Craving / Goal */}
         <AnimatePresence mode="wait">
           <motion.div
             key={scenario.id + '-user'}
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.97 }}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
             className="relative mb-3 rounded-2xl border border-[#394a2c] bg-[#141d11]/90 p-3.5 backdrop-blur-md shadow-lg"
           >
@@ -226,14 +181,14 @@ export function FitMenuHero() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Floating Conversational Bubble 2: AI Smart Solution (Light Floating Card with Pulse) */}
+        {/* Conversational Bubble 2: AI Smart Pick Solution */}
         <AnimatePresence mode="wait">
           <motion.div
             key={scenario.id + '-ai'}
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.4, delay: 0.05, ease: 'easeOut' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
             className="relative mb-3.5 rounded-2xl border-2 border-[#b7ff2a] bg-[#f8faf6] p-4 text-[#111312] shadow-[0_12px_36px_rgba(183,255,42,0.15)]"
           >
             <div className="flex items-center justify-between gap-2">
@@ -271,43 +226,22 @@ export function FitMenuHero() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Floating Input / Audio Waveform Bar (inspired by the 21st.dev reference footer pill) */}
+        {/* Clean Footer Input Bar without sound waves */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={scenario.id + '-audio'}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            key={scenario.id + '-prompt'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="flex items-center justify-between gap-3 rounded-full border border-[#3e562a] bg-[#121c0e] px-4 py-2 text-xs text-[#e4f3cb] shadow-sm"
           >
-            {/* Live animated Equalizer Soundwave bars */}
-            <div className="flex items-center gap-1" aria-hidden="true">
-              <motion.span
-                animate={{ height: ['6px', '16px', '8px', '14px', '6px'] }}
-                transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-1 rounded-full bg-[#b7ff2a]"
-              />
-              <motion.span
-                animate={{ height: ['14px', '8px', '18px', '10px', '14px'] }}
-                transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-1 rounded-full bg-[#b7ff2a]"
-              />
-              <motion.span
-                animate={{ height: ['8px', '18px', '12px', '6px', '8px'] }}
-                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-1 rounded-full bg-[#b7ff2a]"
-              />
-              <motion.span
-                animate={{ height: ['12px', '6px', '14px', '16px', '12px'] }}
-                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-1 rounded-full bg-[#b7ff2a]"
-              />
+            <div className="flex items-center gap-2 truncate">
+              <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
+              <span className="truncate text-[11px] sm:text-xs font-medium text-[#c4dcad]">
+                {scenario.inputPrompt}
+              </span>
             </div>
-
-            <span className="truncate text-[11px] sm:text-xs font-medium text-[#c4dcad]">
-              {scenario.inputVoicePrompt}
-            </span>
 
             <a
               href="#menu"

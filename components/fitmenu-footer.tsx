@@ -47,14 +47,13 @@ export function FitMenuFooter() {
           <Link href="/terms" className="transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]">Terms of Service</Link>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="font-semibold text-[#aeb7aa] transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+            className="transition hover:text-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
             aria-label="Contact FitMenu Support"
           >
-            Support: {SUPPORT_EMAIL}
+            Support
           </a>
         </nav>
       </div>
     </footer>
   )
 }
-

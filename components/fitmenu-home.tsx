@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import useSWR from 'swr'
+import type { HTMLMotionProps } from 'framer-motion'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Flame, Heart, Search } from 'lucide-react'
 
@@ -40,6 +41,14 @@ async function fetchDiary(url: string): Promise<DailyDiaryResponse | null> {
   } catch {
     return null
   }
+}
+
+// Gentle, high-end "emerging from soft mist" scroll reveal variant
+const mistReveal: HTMLMotionProps<'div'> = {
+  initial: { opacity: 0, y: 18, filter: 'blur(3px)' },
+  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  viewport: { once: true, margin: '-40px' },
+  transition: { duration: 0.55 },
 }
 
 export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: FitMenuHomeProps) {
@@ -152,25 +161,29 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
         </header>
 
         <FitMenuHero />
-        <MealPhotoAnalyzer isPro={isPro} onLogMeal={(meal) => postDiary({ type: 'entry', source: 'photo', ...meal })} />
+
+        <motion.div {...mistReveal}>
+          <MealPhotoAnalyzer isPro={isPro} onLogMeal={(meal) => postDiary({ type: 'entry', source: 'photo', ...meal })} />
+        </motion.div>
+
         {isPro && (
-          <ProDailyDiary
-            isPro={isPro}
-            email={userEmail}
-            data={diary ?? undefined}
-            loading={diaryLoading}
-            error={diaryError?.message ?? diaryActionError}
-            saving={diarySaving}
-            onSaveProfile={postDiary}
-            onLogEntry={postDiary}
-            onDeleteEntry={deleteDiaryEntry}
-          />
+          <motion.div {...mistReveal}>
+            <ProDailyDiary
+              isPro={isPro}
+              email={userEmail}
+              data={diary ?? undefined}
+              loading={diaryLoading}
+              error={diaryError?.message ?? diaryActionError}
+              saving={diarySaving}
+              onSaveProfile={postDiary}
+              onLogEntry={postDiary}
+              onDeleteEntry={deleteDiaryEntry}
+            />
+          </motion.div>
         )}
 
         <motion.section
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          {...mistReveal}
           id="menu"
           className="scroll-mt-6 rounded-[1.75rem] border border-[#293029] bg-[#151816] p-5 shadow-sm sm:p-7"
           aria-labelledby="filter-heading"
@@ -265,7 +278,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           </div>
         </motion.section>
 
-        <section id="results" className="pt-10" aria-labelledby="results-heading">
+        <motion.section {...mistReveal} id="results" className="pt-10" aria-labelledby="results-heading">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your shortlist</p>
@@ -404,10 +417,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               })}
             </div>
           )}
-        </section>
+        </motion.section>
 
         {isPro && (
-          <section className="mt-12" aria-labelledby="favorites-heading">
+          <motion.section {...mistReveal} className="mt-12" aria-labelledby="favorites-heading">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your collection</p>
@@ -450,10 +463,14 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 ))}
               </div>
             )}
-          </section>
+          </motion.section>
         )}
 
-        {!isPro && <FitMenuPricing />}
+        {!isPro && (
+          <motion.div {...mistReveal}>
+            <FitMenuPricing />
+          </motion.div>
+        )}
         <FitMenuFooter />
       </div>
     </main>
