@@ -18,9 +18,14 @@ const features = [
 
 type BillingPlan = 'monthly' | 'yearly'
 
-function PricePlanCard({ billing }: { billing: BillingPlan }) {
+function PricePlanCard({ billing, isPro }: { billing: BillingPlan; isPro?: boolean }) {
   const isYearly = billing === 'yearly'
-  const checkoutHref = `/api/pro/checkout?billing=${billing}`
+  const checkoutHref = isPro ? '/pro' : `/api/pro/checkout?billing=${billing}`
+  const actionLabel = isPro
+    ? 'Go to Pro Dashboard'
+    : isYearly
+      ? 'Choose annual plan'
+      : 'Start 3-day free trial'
 
   if (isYearly) {
     return (
@@ -82,7 +87,7 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
                 href={checkoutHref}
                 className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-sm font-black text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] shadow-md shadow-[#b7ff2a]/20"
               >
-                Choose annual plan <ArrowRight className="size-4" />
+                {actionLabel} <ArrowRight className="size-4" />
               </a>
             </CardContent>
           </Card>
@@ -141,7 +146,7 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
             href={checkoutHref}
             className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#c9d0c4] bg-white text-[#17251c] hover:border-[#789a37] hover:bg-[#f7f8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] text-sm font-black transition"
           >
-            Start 3-day free trial <ArrowRight className="size-4" />
+            {actionLabel} <ArrowRight className="size-4" />
           </a>
         </CardContent>
       </Card>
@@ -152,8 +157,8 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
 export function FitMenuPricingPlans({ isPro }: { isPro?: boolean } = {}) {
   return (
     <>
-      <PricePlanCard billing="yearly" />
-      <PricePlanCard billing="monthly" />
+      <PricePlanCard billing="yearly" isPro={isPro} />
+      <PricePlanCard billing="monthly" isPro={isPro} />
     </>
   )
 }
