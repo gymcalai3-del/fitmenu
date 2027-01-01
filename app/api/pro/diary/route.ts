@@ -28,7 +28,67 @@ export async function GET() {
         .order('created_at', { ascending: true }),
     ])
 
-    const profile = profileRes.data ?? null
+    const rawProfile = profileRes.data ?? null
+    let profile = null
+
+    if (rawProfile) {
+      // Normalize and ensure targets are always populated
+      const height = Number(rawProfile.height_cm) || 175
+      const weight = Number(rawProfile.weight_kg) || 75
+      const age = Number(rawProfile.age_years) || 28
+      const sex = rawProfile.sex_for_equation === 'male' || rawProfile.sex_for_equation === 'female' ? rawProfile.sex_for_equation : 'male'
+      const activity = rawProfile.activity_level || 'moderate'
+      const goal = rawProfile.goal || 'maintain'
+      const flags = Array.isArray(rawProfile.medical_flags) ? rawProfile.medical_flags : []
+
+      // Check if medical flags preclude automated targets
+      const hasStrictMedicalFlags = flags.some((f: string) =>
+        ['pregnancy', 'eating_disorder_or_concern', 'kidney_disease', 'cancer_or_active_treatment'].includes(f),
+      )
+
+      let calorieTarget = Number(rawProfile.calorie_target) || 0
+      let proteinTarget = Number(rawProfile.protein_target_g) || 0
+
+      if (calorieTarget <= 0) {
+        // Compute Mifflin-St Jeor
+        const s = sex === 'male' ? 5 : -161
+        const bmr = 10 * weight + 6.25 * height - 5 * age + s
+        const actMult: Record<string, number> = {
+          sedentary: 1.2,
+          light: 1.375,
+          moderate: 1.55,
+          high: 1.725,
+          very_high: 1.9,
+        }
+        const tdee = bmr * (actMult[activity] ?? 1.55)
+        if (goal === 'lose_weight') calorieTarget = Math.round(Math.max(1200, tdee - 450))
+        else if (goal === 'build_muscle') calorieTarget = Math.round(tdee + 350)
+        else calorieTarget = Math.round(tdee)
+      }
+
+      if (proteinTarget <= 0) {
+        proteinTarget = Math.round(weight * (goal === 'build_muscle' ? 2.0 : goal === 'lose_weight' ? 1.8 : 1.6))
+      }
+
+      const fatTarget = Math.round((calorieTarget * 0.25) / 9)
+      const carbTarget = Math.round(Math.max(50, (calorieTarget - proteinTarget * 4 - fatTarget * 9) / 4))
+
+      profile = {
+        ...rawProfile,
+        goal,
+        calorie_target: calorieTarget,
+        daily_calorie_target_kcal: calorieTarget,
+        protein_target_g: proteinTarget,
+        protein_g: proteinTarget,
+        fat_g: fatTarget,
+        carbohydrate_g: carbTarget,
+        status: hasStrictMedicalFlags ? 'professional_guidance_required' : 'estimate',
+        message_tr: hasStrictMedicalFlags
+          ? 'Belirtilen sağlık durumları için otomatik hedef yerine uzman diyetisyen rehberliği önerilir.'
+          : 'Kişisel profilinize ve hedefinize göre hesaplanmış günlük kalori ve makro hedefleriniz.',
+      }
+    }
+
     const entries = (entriesRes.data ?? []).map((e) => ({
       id: e.id,
       meal_name: e.meal_name,
@@ -90,36 +150,41 @@ export async function POST(request: NextRequest) {
         medicalFlags,
       } = body
 
-      // Calculate basic target estimates
-      let calorieTarget = 2000
-      let proteinTarget = 120
-      if (weightKg && heightCm && ageYears && sexForEquation) {
-        // Mifflin-St Jeor Equation
-        const s = sexForEquation === 'male' ? 5 : -161
-        const bmr = 10 * weightKg + 6.25 * heightCm - 5 * ageYears + s
-        const actMult: Record<string, number> = {
-          sedentary: 1.2,
-          light: 1.375,
-          moderate: 1.55,
-          high: 1.725,
-          very_high: 1.9,
-        }
-        const tdee = bmr * (actMult[activityLevel] ?? 1.375)
-        if (goal === 'lose_weight') calorieTarget = Math.round(tdee - 400)
-        else if (goal === 'build_muscle') calorieTarget = Math.round(tdee + 300)
-        else calorieTarget = Math.round(tdee)
-        proteinTarget = Math.round(weightKg * (goal === 'build_muscle' ? 2.0 : 1.6))
+      const validWeight = Number(weightKg) > 0 ? Number(weightKg) : 75
+      const validHeight = Number(heightCm) > 0 ? Number(heightCm) : 175
+      const validAge = Number(ageYears) > 0 ? Number(ageYears) : 28
+      const chosenGoal = goal || 'maintain'
+      const chosenActivity = activityLevel || 'moderate'
+
+      // Mifflin-St Jeor Equation with robust fallbacks
+      const s = sexForEquation === 'male' ? 5 : sexForEquation === 'female' ? -161 : -78
+      const bmr = 10 * validWeight + 6.25 * validHeight - 5 * validAge + s
+      const actMult: Record<string, number> = {
+        sedentary: 1.2,
+        light: 1.375,
+        moderate: 1.55,
+        high: 1.725,
+        very_high: 1.9,
       }
+      const tdee = bmr * (actMult[chosenActivity] ?? 1.55)
+
+      let calorieTarget = Math.round(tdee)
+      if (chosenGoal === 'lose_weight') calorieTarget = Math.round(Math.max(1200, tdee - 450))
+      else if (chosenGoal === 'build_muscle') calorieTarget = Math.round(tdee + 350)
+
+      const proteinTarget = Math.round(
+        validWeight * (chosenGoal === 'build_muscle' ? 2.0 : chosenGoal === 'lose_weight' ? 1.8 : 1.6),
+      )
 
       const { error: profileError } = await admin.from('profiles').upsert(
         {
           user_id: user.id,
-          height_cm: heightCm || null,
-          weight_kg: weightKg || null,
-          age_years: ageYears || null,
-          goal: goal || 'maintain',
-          sex_for_equation: sexForEquation || null,
-          activity_level: activityLevel || null,
+          height_cm: heightCm || validHeight,
+          weight_kg: weightKg || validWeight,
+          age_years: ageYears || validAge,
+          goal: chosenGoal,
+          sex_for_equation: sexForEquation || 'male',
+          activity_level: chosenActivity,
           medical_flags: Array.isArray(medicalFlags) ? medicalFlags : [],
           calorie_target: calorieTarget,
           protein_target_g: proteinTarget,
