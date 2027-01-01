@@ -47,40 +47,40 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  color-scheme: dark;
-  --background: #090b0a;
-  --foreground: #f4f7f2;
-  --card: #151816;
-  --card-foreground: #f4f7f2;
-  --popover: #151816;
-  --popover-foreground: #f4f7f2;
-  --primary: #b7ff2a;
-  --primary-foreground: #111312;
-  --secondary: #1f2520;
-  --secondary-foreground: #f4f7f2;
-  --muted: #1a201c;
-  --muted-foreground: #aeb7aa;
-  --accent: #242c26;
-  --accent-foreground: #f4f7f2;
-  --destructive: #713a34;
-  --border: #293029;
-  --input: #303830;
-  --ring: #b7ff2a;
-  --chart-1: #b7ff2a;
-  --chart-2: #8aa24f;
-  --chart-3: #566d33;
-  --chart-4: #35412c;
-  --chart-5: #1f2520;
+:root, .dark {
+  color-scheme: light;
+  --background: #f7f8f4;
+  --foreground: #17251c;
+  --card: #ffffff;
+  --card-foreground: #17251c;
+  --popover: #ffffff;
+  --popover-foreground: #17251c;
+  --primary: #244b35;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2eb;
+  --secondary-foreground: #17251c;
+  --muted: #eef2eb;
+  --muted-foreground: #465b4c;
+  --accent: #eef2eb;
+  --accent-foreground: #17251c;
+  --destructive: #8b302b;
+  --border: #d5ded4;
+  --input: #d5ded4;
+  --ring: #244b35;
+  --chart-1: #244b35;
+  --chart-2: #465b4c;
+  --chart-3: #17251c;
+  --chart-4: #d5ded4;
+  --chart-5: #eef2eb;
   --radius: 0.75rem;
-  --sidebar: #090b0a;
-  --sidebar-foreground: #f4f7f2;
-  --sidebar-primary: #b7ff2a;
-  --sidebar-primary-foreground: #111312;
-  --sidebar-accent: #1f2520;
-  --sidebar-accent-foreground: #f4f7f2;
-  --sidebar-border: #293029;
-  --sidebar-ring: #b7ff2a;
+  --sidebar: #f7f8f4;
+  --sidebar-foreground: #17251c;
+  --sidebar-primary: #244b35;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2eb;
+  --sidebar-accent-foreground: #17251c;
+  --sidebar-border: #d5ded4;
+  --sidebar-ring: #244b35;
 }
 
 @layer base {
@@ -89,9 +89,9 @@
 }
 
 .macro-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
-.macro-dot.protein { background: #b7ff2a; }
-.macro-dot.carbs { background: #8aa24f; }
-.macro-dot.fat { background: #d6dfd2; }
+.macro-dot.protein { background: #244b35; }
+.macro-dot.carbs { background: #465b4c; }
+.macro-dot.fat { background: #17251c; }
 
 input, textarea, select { color: var(--foreground); caret-color: var(--foreground); }
 input::placeholder, textarea::placeholder { color: var(--muted-foreground); opacity: 1; }

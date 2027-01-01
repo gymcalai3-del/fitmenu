@@ -23,9 +23,9 @@ type FitMenuHomeProps = {
 
 function Macro({ label, value, unit = 'g', highlight }: { label: string; value: number | null; unit?: string; highlight?: boolean }) {
   return (
-    <div className={`flex items-center gap-2 text-sm ${highlight ? 'text-[#b7ff2a]' : ''}`}>
-      <span className={`size-2 rounded-full ${highlight ? 'bg-[#b7ff2a] shadow-[0_0_8px_#b7ff2a]' : 'bg-[#d7ff86]'}`} aria-hidden="true" />
-      <span className={highlight ? 'text-[#c6ed74] font-medium' : 'text-[#aeb7aa]'}>{label}</span>
+    <div className={`flex items-center gap-2 text-sm ${highlight ? 'text-[#244b35]' : ''}`}>
+      <span className={`size-2 rounded-full ${highlight ? 'bg-[#244b35] shadow-[0_0_6px_rgba(36,75,53,0.4)]' : 'bg-[#708b76]'}`} aria-hidden="true" />
+      <span className={highlight ? 'font-bold text-[#244b35]' : 'text-[#465b4c]'}>{label}</span>
       <strong>{value === null ? 'Not reported' : `${value}${unit}`}</strong>
     </div>
   )
@@ -135,7 +135,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
   }
 
   return (
-    <main className="fitmenu-shell min-h-screen bg-[#090b0a] text-[#f4f7f2]">
+    <main className="fitmenu-shell min-h-screen bg-[#f7f8f4] text-[#17251c]">
       <div className="mx-auto min-h-screen max-w-6xl px-4 pb-12 sm:px-8">
         <header className="flex items-center justify-between gap-3 py-3 sm:py-6">
           <motion.a
@@ -145,8 +145,8 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
             className="flex items-center gap-2.5 sm:gap-3"
             aria-label="FitMenu home"
           >
-            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-9 rounded-xl object-cover ring-1 ring-primary/40 sm:size-11" />
-            <span className="text-lg font-black tracking-[-0.04em] sm:text-xl">Fit<span className="text-[#b7ff2a]">Menu</span></span>
+            <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-9 rounded-xl object-cover ring-1 ring-[#244b35]/20 sm:size-11" />
+            <span className="text-lg font-black tracking-[-0.04em] sm:text-xl">Fit<span className="text-[#244b35]">Menu</span></span>
           </motion.a>
           <AccountControls email={userEmail} isPro={isPro} isAdmin={isAdmin} />
         </header>
@@ -175,15 +175,15 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
 
         <section
           id="menu"
-          className="scroll-mt-6 rounded-[1.75rem] border border-[#293029] bg-[#151816] p-5 shadow-sm sm:p-7"
+          className="scroll-mt-6 rounded-[1.75rem] border border-[#d5ded4] bg-white p-5 shadow-xs sm:p-7"
           aria-labelledby="filter-heading"
         >
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Build your plate</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Build your plate</p>
               <h2 id="filter-heading" className="mt-1 text-2xl font-black tracking-[-0.04em]">What are you craving?</h2>
             </div>
-            <span className="hidden rounded-full bg-[#f0f4e9] px-3 py-1.5 text-xs font-bold text-[#66822c] sm:block">
+            <span className="hidden rounded-full bg-[#eef2eb] px-3 py-1.5 text-xs font-bold text-[#244b35] sm:block">
               {archiveResult.totalMatches} matches
             </span>
           </div>
@@ -194,7 +194,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 id="restaurant"
                 value={restaurant}
                 onChange={(event) => setRestaurant(event.target.value)}
-                className="h-12 rounded-xl border border-[#303830] bg-[#0f120f] px-4 font-medium outline-none transition focus:border-[#8eaf42] focus:ring-4 focus:ring-[#b7ff2a]/30"
+                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
               >
                 <option value="all">All restaurants</option>
                 {archiveRestaurants.map(({ id, name }) => (
@@ -215,7 +215,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 placeholder="e.g. 500"
                 value={target}
                 onChange={(event) => setTarget(event.target.value)}
-                className="h-12 rounded-xl border border-[#303830] bg-[#0f120f] px-4 font-medium outline-none transition focus:border-[#8eaf42] focus:ring-4 focus:ring-[#b7ff2a]/30"
+                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
               />
             </label>
             <label className="grid gap-2 text-sm font-bold" htmlFor="protein">
@@ -229,19 +229,19 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 placeholder="e.g. 20"
                 value={minProtein}
                 onChange={(event) => setMinProtein(event.target.value)}
-                className="h-12 rounded-xl border border-[#303830] bg-[#0f120f] px-4 font-medium outline-none transition focus:border-[#8eaf42] focus:ring-4 focus:ring-[#b7ff2a]/30"
+                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
               />
             </label>
             <Button
-              className="h-12 rounded-xl bg-[#111312] px-6 font-bold text-[#f6f8ed] transition hover:bg-[#28583c]"
+              className="h-12 rounded-xl bg-[#244b35] px-6 font-bold text-white shadow-xs transition hover:bg-[#1a3726]"
               onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Search data-icon="inline-start" /> Find meals
             </Button>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#293029] pt-4 text-xs">
-            <span className="font-semibold text-[#8aa24f]">Quick protein:</span>
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#eef2eb] pt-4 text-xs">
+            <span className="font-semibold text-[#465b4c]">Quick protein:</span>
             {[
               { label: 'Any', value: '0' },
               { label: '15g+ protein', value: '15' },
@@ -257,8 +257,8 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                   onClick={() => setMinProtein(preset.value === '0' ? '' : preset.value)}
                   className={`relative rounded-full px-3 py-1 font-bold transition-all ${
                     active
-                      ? 'bg-[#b7ff2a] text-[#111312] shadow-xs'
-                      : 'border border-[#303830] bg-[#0f120f] text-[#aeb7aa] hover:border-[#8eaf42] hover:text-[#f4f7f2]'
+                      ? 'bg-[#244b35] text-white shadow-xs'
+                      : 'border border-[#d5ded4] bg-[#fbfcf9] text-[#465b4c] hover:border-[#244b35] hover:text-[#17251c]'
                   }`}
                 >
                   <span className="relative z-10">{preset.label}</span>
@@ -271,33 +271,33 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
         <section id="results" className="pt-10" aria-labelledby="results-heading">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your shortlist</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Your shortlist</p>
               <h2 id="results-heading" className="mt-1 text-3xl font-black tracking-[-0.05em]">Meals that fit</h2>
             </div>
-            <p className="text-sm text-[#78827a]">
+            <p className="text-sm text-[#465b4c]">
               Under {targetCalories} calories{minProteinTarget > 0 ? ` · At least ${minProteinTarget}g protein` : ''}
             </p>
           </div>
           {archiveLoading && (
-            <p className="mb-4 text-sm text-[#aeb7aa]" role="status">
+            <p className="mb-4 text-sm text-[#465b4c]" role="status">
               Loading {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} menu items into fast browser cache…
             </p>
           )}
           {archiveError && (
-            <p className="mb-4 rounded-xl border border-[#713a34] bg-[#291816] px-4 py-3 text-sm text-[#ffb2a9]" role="alert">
+            <p className="mb-4 rounded-xl border border-[#fed7d7] bg-[#fff5f5] px-4 py-3 text-sm text-[#8b302b]" role="alert">
               {archiveError}
             </p>
           )}
           {archiveResult.truncated && (
-            <p className="mb-4 text-sm text-[#aeb7aa]">
+            <p className="mb-4 text-sm text-[#465b4c]">
               Showing top 60 results. Choose a restaurant or adjust your filters to narrow the list.
             </p>
           )}
           {matches.length === 0 && !archiveLoading ? (
-            <div className="rounded-3xl border border-dashed border-[#293029] bg-[#151816] p-10 text-center">
-              <Flame aria-hidden="true" className="mx-auto mb-3 text-[#8aa24f]" />
+            <div className="rounded-3xl border border-dashed border-[#d5ded4] bg-white p-10 text-center">
+              <Flame aria-hidden="true" className="mx-auto mb-3 text-[#465b4c]" />
               <p className="font-bold">No meals in that range yet.</p>
-              <p className="mt-1 text-sm text-[#aeb7aa]">
+              <p className="mt-1 text-sm text-[#465b4c]">
                 Try increasing your calorie target{minProteinTarget > 0 ? ', lowering min protein,' : ''} or choosing all restaurants.
               </p>
             </div>
@@ -310,15 +310,15 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                     key={item.id}
                     layout
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                    className="group rounded-2xl border border-[#293029] bg-[#151816] p-5 transition-colors hover:border-[#566d33] hover:shadow-lg hover:shadow-black/20"
+                    className="group rounded-2xl border border-[#d5ded4] bg-white p-5 transition-all hover:border-[#244b35] hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#91a45c]">{item.restaurant}</p>
+                        <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#465b4c]">{item.restaurant}</p>
                         <h3 className="text-lg font-black leading-tight tracking-[-0.03em]">
                           <a
                             href={`/restaurants/${item.restaurantSlug}/${item.seoSlug}`}
-                            className="rounded-sm underline decoration-transparent underline-offset-4 transition hover:decoration-[#b7ff2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                            className="rounded-sm underline decoration-transparent underline-offset-4 transition hover:decoration-[#244b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
                           >
                             {item.title}
                           </a>
@@ -330,7 +330,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                           type="button"
                           aria-label={`${isSaved ? 'Remove' : 'Save'} ${item.title}`}
                           onClick={() => toggleSaved(item)}
-                          className="rounded-full bg-white p-2 text-[#247449] transition hover:bg-[#e9f8ee] hover:text-[#185a37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                          className="rounded-full bg-[#f7f8f4] p-2 text-[#244b35] transition hover:bg-[#eef2eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
                         >
                           <Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />
                         </motion.button>
@@ -338,20 +338,20 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                         <a
                           href="#pricing"
                           aria-label="Save favorites with FitMenu Pro"
-                          className="rounded-full bg-white p-2 text-[#247449] transition hover:bg-[#e9f8ee] hover:text-[#185a37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                          className="rounded-full bg-[#f7f8f4] p-2 text-[#465b4c] transition hover:bg-[#eef2eb] hover:text-[#244b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
                         >
                           <Heart size={18} />
                         </a>
                       )}
                     </div>
                     <div className="mt-5 flex items-center gap-2">
-                      <span className="grid size-9 place-items-center rounded-full bg-white text-[#247449]">
+                      <span className="grid size-9 place-items-center rounded-full bg-[#eef7f0] text-[#244b35]">
                         <Flame size={16} />
                       </span>
-                      <span className="text-2xl font-black tracking-[-0.05em]">{item.calories ?? '—'}</span>
-                      <span className="text-sm text-[#aeb7aa]">kcal</span>
+                      <span className="text-2xl font-black tracking-[-0.05em] text-[#17251c]">{item.calories ?? '—'}</span>
+                      <span className="text-sm text-[#465b4c]">kcal</span>
                     </div>
-                    <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#293029] pt-4">
+                    <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#eef2eb] pt-4">
                       <Macro
                         label="Protein"
                         value={item.protein}
@@ -361,26 +361,26 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                       <Macro label="Fat" value={item.fat} />
                     </div>
                     {isPro ? (
-                      <details open className="mt-3 border-t border-[#293029] pt-3">
-                        <summary className="cursor-pointer text-xs font-semibold text-[#b7ff2a]">More nutrition details</summary>
+                      <details open className="mt-3 border-t border-[#eef2eb] pt-3">
+                        <summary className="cursor-pointer text-xs font-semibold text-[#244b35]">More nutrition details</summary>
                         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                           <Macro label="Fiber" value={item.fiber} />
                           <Macro label="Sugar" value={item.sugar} />
                           <Macro label="Sat. fat" value={item.saturatedFat} />
                           <Macro label="Sodium" value={item.sodium} unit="mg" />
                         </div>
-                        <p className="mt-3 text-[11px] leading-5 text-[#778176]">
+                        <p className="mt-3 text-[11px] leading-5 text-[#465b4c]">
                           Values are published menu data when available. Vitamin values are not included in this restaurant dataset.
                         </p>
                       </details>
                     ) : (
-                      <p className="mt-3 border-t border-[#293029] pt-3 text-xs font-semibold text-[#aeb7aa]">
+                      <p className="mt-3 border-t border-[#eef2eb] pt-3 text-xs font-semibold text-[#465b4c]">
                         Advanced nutrition and serving details are available with Pro.
                       </p>
                     )}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                       {isPro && (
-                        <span className="rounded-full bg-[#111312] px-3 py-1.5 text-[11px] font-bold text-[#b7ff2a]">
+                        <span className="rounded-full bg-[#eef2eb] px-3 py-1.5 text-[11px] font-bold text-[#244b35]">
                           {item.servingSize || 'Serving not listed'}
                         </span>
                       )}
@@ -389,12 +389,12 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                           type="button"
                           disabled={loggingItemId === item.id || item.calories === null}
                           onClick={() => void logArchiveItem(item)}
-                          className="h-9 rounded-lg bg-[#b7ff2a] px-3 text-xs font-bold text-[#111312] transition hover:bg-[#d1ff78] disabled:opacity-50"
+                          className="h-9 rounded-lg bg-[#244b35] px-3 text-xs font-bold text-white transition hover:bg-[#1a3726] disabled:opacity-50"
                         >
                           {loggingItemId === item.id ? 'Adding…' : 'Add to today'}
                         </Button>
                       ) : (
-                        <a href="#pricing" className="text-xs font-bold text-[#b7ff2a] underline underline-offset-4">
+                        <a href="#pricing" className="text-xs font-bold text-[#244b35] underline underline-offset-4">
                           Pro · daily diary
                         </a>
                       )}
@@ -410,30 +410,30 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           <section className="mt-12" aria-labelledby="favorites-heading">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Your collection</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Your collection</p>
                 <h2 id="favorites-heading" className="mt-1 text-3xl font-black tracking-[-0.05em]">Favorite meals</h2>
               </div>
-              <span className="rounded-full border border-[#293029] bg-[#151816] px-3 py-1.5 text-xs font-bold text-[#b7ff2a]">
+              <span className="rounded-full border border-[#d5ded4] bg-white px-3 py-1.5 text-xs font-bold text-[#244b35]">
                 {favoriteItems.length} saved
               </span>
             </div>
             {favoriteItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#293029] bg-[#151816] p-8 text-center">
-                <Heart aria-hidden="true" className="mx-auto mb-3 text-[#8aa24f]" />
+              <div className="rounded-3xl border border-dashed border-[#d5ded4] bg-white p-8 text-center">
+                <Heart aria-hidden="true" className="mx-auto mb-3 text-[#465b4c]" />
                 <p className="font-bold">Your favorites are waiting.</p>
-                <p className="mt-1 text-sm text-[#aeb7aa]">Tap the heart on any meal to save it here.</p>
+                <p className="mt-1 text-sm text-[#465b4c]">Tap the heart on any meal to save it here.</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {favoriteItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#293029] bg-[#151816] p-4"
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#d5ded4] bg-white p-4 shadow-xs"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold uppercase tracking-[0.12em] text-[#91a45c]">{item.restaurant}</p>
+                      <p className="truncate text-xs font-bold uppercase tracking-[0.12em] text-[#465b4c]">{item.restaurant}</p>
                       <p className="mt-1 truncate font-black">{item.title}</p>
-                      <p className="mt-1 text-sm text-[#aeb7aa]">
+                      <p className="mt-1 text-sm text-[#465b4c]">
                         {item.calories === null ? 'Calories unavailable' : `${item.calories} kcal`} ·{' '}
                         {item.protein !== null ? `${item.protein}g protein` : 'Macros not reported'}
                       </p>
@@ -442,7 +442,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                       type="button"
                       aria-label={`Remove ${item.title} from favorites`}
                       onClick={() => setSavedItems((current) => current.filter((saved) => saved.id !== item.id))}
-                      className="rounded-full p-2 text-[#b7ff2a] transition hover:bg-[#b7ff2a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                      className="rounded-full p-2 text-[#244b35] transition hover:bg-[#eef2eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
                     >
                       <Heart size={18} fill="currentColor" />
                     </button>
@@ -453,7 +453,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           </section>
         )}
 
-        {!isPro && <FitMenuPricing />}
+        <FitMenuPricing isPro={isPro} />
         <FitMenuFooter />
       </div>
     </main>

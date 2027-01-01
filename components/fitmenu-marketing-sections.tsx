@@ -93,66 +93,66 @@ export function FitMenuHero() {
       {/* Left Column: Hero Content */}
       <div className="py-0 sm:py-4">
         {/* Top Announcement Pill */}
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#b7ff2a] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#244b35] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b7ff2a] opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-[#b7ff2a]" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244b35] opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-[#244b35]" />
           </span>
           <Sparkles aria-hidden="true" className="size-3.5" />
           <span>NEW: AI SMART SWAPS & LIVE NUTRITION</span>
         </div>
 
-        <h1 className="max-w-2xl text-[2rem] font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl sm:leading-[1.02] lg:text-6xl lg:leading-[0.98]">
-          See the calories and protein in any restaurant meal, <span className="text-[#b7ff2a]">in seconds.</span>
+        <h1 className="max-w-2xl text-[2rem] font-black leading-[1.05] tracking-[-0.04em] text-[#17251c] sm:text-5xl sm:leading-[1.02] lg:text-6xl lg:leading-[0.98]">
+          See the calories and protein in any restaurant meal, <span className="text-[#244b35]">in seconds.</span>
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#b5c0b4] sm:mt-4 sm:text-base sm:leading-7">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#465b4c] sm:mt-4 sm:text-base sm:leading-7">
           Search 21,618+ restaurant meals or analyze your plate with AI in seconds. Start free, upgrade anytime for daily tracking and unlimited scans.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
           <a
             href="#menu"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-xs font-black text-[#111312] shadow-md shadow-[#b7ff2a]/15 transition hover:bg-[#d1ff78] hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0a] focus-visible:ring-[#b7ff2a] sm:min-h-12 sm:px-6 sm:text-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-5 text-xs font-black text-white shadow-md shadow-[#244b35]/15 transition hover:bg-[#1a3726] hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f8f4] focus-visible:ring-[#244b35] sm:min-h-12 sm:px-6 sm:text-sm"
           >
             Find a meal <ArrowRight aria-hidden="true" className="size-4" />
           </a>
 
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#111412] px-3.5 py-2 text-xs font-semibold text-[#d6dfd2]">
-            <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
+          <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5ded4] bg-white px-3.5 py-2 text-xs font-semibold text-[#465b4c] shadow-xs">
+            <span className="size-1.5 rounded-full bg-[#244b35]" />
             {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
           </span>
         </div>
       </div>
 
-      {/* Right Column: Clean Atmospheric Live AI Swap Showcase */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#2e3e24] bg-gradient-to-b from-[#182613] via-[#0f170c] to-[#0a0f08] p-4 text-[#f4f7f2] shadow-[0_24px_80px_rgba(0,0,0,0.5)] sm:p-6">
-        {/* Soft Ambient Background Glow */}
-        <div className="absolute -right-16 -top-16 size-60 rounded-full bg-[#b7ff2a]/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 size-60 rounded-full bg-[#629918]/15 blur-3xl pointer-events-none" />
+      {/* Right Column: Clean Fresh Live AI Swap Showcase */}
+      <div className="relative overflow-hidden rounded-[2rem] border border-[#d5ded4] bg-white p-4 text-[#17251c] shadow-sm sm:p-6">
+        {/* Soft Ambient Background Accent */}
+        <div className="absolute -right-16 -top-16 size-60 rounded-full bg-[#244b35]/5 blur-3xl pointer-events-none" />
+        <div className="absolute -left-16 -bottom-16 size-60 rounded-full bg-[#708b76]/10 blur-3xl pointer-events-none" />
 
-        {/* Top Header inside Atmospheric Container */}
-        <div className="relative mb-4 flex items-center justify-between border-b border-[#2b3a20] pb-3">
+        {/* Top Header inside Container */}
+        <div className="relative mb-4 flex items-center justify-between border-b border-[#eef2eb] pb-3">
           <div className="flex items-center gap-2">
-            <span className="grid size-6 place-items-center rounded-md bg-[#b7ff2a] text-[#111312]">
+            <span className="grid size-6 place-items-center rounded-md bg-[#244b35] text-white">
               <Zap className="size-3.5 fill-current" />
             </span>
-            <span className="text-xs font-bold tracking-tight text-[#e2f0d4]">FitMenu Live AI Swap</span>
+            <span className="text-xs font-bold tracking-tight text-[#17251c]">FitMenu Live AI Swap</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full border border-[#3e5628] bg-[#162211] px-2.5 py-0.5 text-[10px] font-bold text-[#b7ff2a]">
-            <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
+          <div className="flex items-center gap-1.5 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-2.5 py-0.5 text-[10px] font-bold text-[#244b35]">
+            <span className="size-1.5 rounded-full bg-[#244b35]" />
             <span>{scenario.restaurant}</span>
           </div>
         </div>
 
         {/* Conversational Bubble 1: User Craving / Goal */}
-        <div className="relative mb-3 rounded-2xl border border-[#394a2c] bg-[#141d11]/95 p-3.5 backdrop-blur-md shadow-lg">
+        <div className="relative mb-3 rounded-2xl border border-[#fed7d7] bg-[#fff8f8] p-3.5 shadow-xs">
           <div className="flex items-start gap-2.5">
             <span className="mt-1 size-2 shrink-0 rounded-full bg-[#e66767]" />
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#a4b59b]">Your Craving / Goal</p>
-              <p className="mt-0.5 text-xs sm:text-sm font-semibold text-[#f1f6ed] leading-snug">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#8b302b]">Your Craving / Goal</p>
+              <p className="mt-0.5 text-xs sm:text-sm font-semibold text-[#17251c] leading-snug">
                 {`"${scenario.userPrompt}"`}
               </p>
             </div>
@@ -160,53 +160,53 @@ export function FitMenuHero() {
         </div>
 
         {/* Conversational Bubble 2: AI Smart Pick Solution */}
-        <div className="relative mb-3.5 rounded-2xl border-2 border-[#b7ff2a] bg-[#f8faf6] p-4 text-[#111312] shadow-[0_12px_36px_rgba(183,255,42,0.15)]">
+        <div className="relative mb-3.5 rounded-2xl border-2 border-[#244b35] bg-[#f8faf6] p-4 text-[#17251c] shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#2e5008]">
-              <Check className="size-4 stroke-[3] text-[#4d850e]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#244b35]">
+              <Check className="size-4 stroke-[3] text-[#244b35]" />
               FitMenu Smart Pick
             </span>
-            <span className="rounded-full bg-[#1b3005] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#c4ff47]">
+            <span className="rounded-full bg-[#244b35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
               -{scenario.smart.savedCal} kcal saved
             </span>
           </div>
 
-          <h3 className="mt-1.5 text-base sm:text-lg font-black text-[#111827]">
+          <h3 className="mt-1.5 text-base sm:text-lg font-black text-[#17251c]">
             {scenario.smart.name}
           </h3>
 
-          <p className="mt-1 text-xs text-[#4b5563] leading-relaxed">
+          <p className="mt-1 text-xs text-[#465b4c] leading-relaxed">
             {scenario.aiResponse}
           </p>
 
           <div className="mt-3 flex items-center justify-between border-t border-[#e2e8dc] pt-2.5">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-[#1b3404]">{scenario.smart.calories}</span>
-              <span className="text-xs font-bold uppercase text-[#4d6b1d]">kcal</span>
+              <span className="text-2xl sm:text-3xl font-black text-[#244b35]">{scenario.smart.calories}</span>
+              <span className="text-xs font-bold uppercase text-[#465b4c]">kcal</span>
               <span className="text-[#a3b88b]">•</span>
-              <span className="text-2xl sm:text-3xl font-black text-[#1b3404]">{scenario.smart.protein}g</span>
-              <span className="text-xs font-bold uppercase text-[#4d6b1d]">Protein</span>
+              <span className="text-2xl sm:text-3xl font-black text-[#244b35]">{scenario.smart.protein}g</span>
+              <span className="text-xs font-bold uppercase text-[#465b4c]">Protein</span>
             </div>
 
-            <div className="text-right text-[11px] text-[#6b7280]">
+            <div className="text-right text-[11px] text-[#465b4c]">
               <span>Replaces: </span>
-              <span className="font-bold line-through text-[#991b1b]">{scenario.standard.calories} kcal</span>
+              <span className="font-bold line-through text-[#8b302b]">{scenario.standard.calories} kcal</span>
             </div>
           </div>
         </div>
 
-        {/* Clean Footer Input Bar without sound waves */}
-        <div className="flex items-center justify-between gap-3 rounded-full border border-[#3e562a] bg-[#121c0e] px-4 py-2 text-xs text-[#e4f3cb] shadow-sm">
+        {/* Clean Footer Input Bar */}
+        <div className="flex items-center justify-between gap-3 rounded-full border border-[#d5ded4] bg-[#f7f8f4] px-4 py-2 text-xs text-[#17251c] shadow-xs">
           <div className="flex items-center gap-2 truncate">
-            <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
-            <span className="truncate text-[11px] sm:text-xs font-medium text-[#c4dcad]">
+            <span className="size-1.5 rounded-full bg-[#244b35]" />
+            <span className="truncate text-[11px] sm:text-xs font-medium text-[#465b4c]">
               {scenario.inputPrompt}
             </span>
           </div>
 
           <a
             href="#menu"
-            className="shrink-0 font-bold text-[#b7ff2a] hover:underline"
+            className="shrink-0 font-bold text-[#244b35] hover:underline"
           >
             Search →
           </a>
@@ -216,32 +216,32 @@ export function FitMenuHero() {
   )
 }
 
-export function FitMenuPricing() {
+export function FitMenuPricing({ isPro }: { isPro?: boolean }) {
   return (
-    <section id="pricing" className="my-10 scroll-mt-6 rounded-[1.75rem] bg-[#f7f8f5] p-5 text-[#111312] shadow-xl shadow-black/10 sm:p-8 lg:p-10" aria-labelledby="pricing-heading">
-      <div className="flex flex-col gap-5 border-b border-[#daddd6] pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <section id="pricing" className="my-10 scroll-mt-6 rounded-[1.75rem] border border-[#d5ded4] bg-white p-5 text-[#17251c] shadow-xs sm:p-8 lg:p-10" aria-labelledby="pricing-heading">
+      <div className="flex flex-col gap-5 border-b border-[#eef2eb] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#526d23]">Your next better choice starts here</p>
-          <h2 id="pricing-heading" className="mt-2 text-3xl font-black tracking-[-0.055em] sm:text-4xl">Start free. Get more from every meal with Pro.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#555c54]">Free includes restaurant menus, calories and basic macros. Pro unlocks advanced nutrition, daily tracking, personalized targets and photo estimates.</p>
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#465b4c]">Your next better choice starts here</p>
+          <h2 id="pricing-heading" className="mt-2 text-3xl font-black tracking-[-0.055em] text-[#17251c] sm:text-4xl">Start free. Get more from every meal with Pro.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#465b4c]">Free includes restaurant menus, calories and basic macros. Pro unlocks advanced nutrition, daily tracking, personalized targets and photo estimates.</p>
         </div>
-        <a href="/pro" className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-bold text-[#344b12] underline decoration-[#a6bd75] underline-offset-4 transition hover:text-[#111312] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#577c18]">
+        <a href="/pro" className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-bold text-[#244b35] underline decoration-[#244b35]/40 underline-offset-4 transition hover:text-[#1a3726] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]">
           Pro dashboard <ArrowRight aria-hidden="true" className="size-4" />
         </a>
       </div>
 
       <ul className="mt-6 grid items-stretch gap-4 lg:grid-cols-3">
         <li className="list-none h-full flex flex-col">
-          <Card className="relative flex h-full flex-col justify-between rounded-2xl border border-[#daddd6] dark:border-border bg-white dark:bg-card p-6 sm:p-7 text-[#17251c] dark:text-card-foreground shadow-sm">
+          <Card className="relative flex h-full flex-col justify-between rounded-2xl border border-[#d5ded4] bg-white p-6 sm:p-7 text-[#17251c] shadow-xs">
             <CardHeader className="p-0">
               <div className="flex flex-col gap-3 self-stretch">
-                <span className="text-xs font-black uppercase tracking-[0.15em] text-[#60685d] dark:text-muted-foreground">
+                <span className="text-xs font-black uppercase tracking-[0.15em] text-[#465b4c]">
                   FitMenu Free
                 </span>
-                <CardTitle className="text-2xl font-black tracking-tight text-[#17251c] dark:text-foreground">
+                <CardTitle className="text-2xl font-black tracking-tight text-[#17251c]">
                   Free forever
                 </CardTitle>
-                <CardDescription className="text-sm font-normal text-[#555c54] dark:text-muted-foreground">
+                <CardDescription className="text-sm font-normal text-[#465b4c]">
                   Everything you need to find a meal that fits—without a subscription.
                 </CardDescription>
               </div>
@@ -249,44 +249,43 @@ export function FitMenuPricing() {
 
             <CardContent className="flex flex-col flex-1 gap-5 p-0 mt-6">
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl sm:text-5xl font-black text-[#17251c] dark:text-foreground tracking-[-0.06em]">
+                <span className="text-4xl sm:text-5xl font-black text-[#17251c] tracking-[-0.06em]">
                   $0
                 </span>
-                <span className="text-muted-foreground text-sm font-semibold">
+                <span className="text-[#465b4c] text-sm font-semibold">
                   / forever
                 </span>
               </div>
 
-              <div className="rounded-xl border border-transparent bg-[#f7f8f5] dark:bg-muted/30 px-3 py-2 text-xs leading-5 text-[#555c54] dark:text-muted-foreground">
+              <div className="rounded-xl border border-transparent bg-[#f7f8f4] px-3 py-2 text-xs leading-5 text-[#465b4c]">
                 <p className="font-medium">No credit card required. Free search & menu browsing.</p>
               </div>
 
-              <Separator className="bg-[#daddd6] dark:bg-border my-1" />
+              <Separator className="bg-[#eef2eb] my-1" />
 
-              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#363c35] dark:text-muted-foreground">
+              <ul className="flex flex-col gap-3 flex-1 text-sm text-[#17251c]">
                 {featureRows.filter((row) => row.free !== '—').map((row) => (
                   <li key={row.feature} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#52731c] text-white">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#244b35] text-white">
                       <Check className="size-2.5" strokeWidth={3.5} />
                     </span>
-                    <span className="leading-snug">{row.feature}: <strong>{row.free}</strong></span>
+                    <span className="leading-snug text-[#465b4c]">{row.feature}: <strong className="text-[#17251c]">{row.free}</strong></span>
                   </li>
                 ))}
               </ul>
 
               <a
                 href="#menu"
-                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#c9d0c4] bg-[#f7f8f5] dark:bg-muted/40 text-[#17251c] dark:text-foreground hover:bg-[#eaece5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#577c18] text-sm font-black transition"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#d5ded4] bg-[#f7f8f4] text-[#17251c] hover:bg-[#eef2eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#244b35] text-sm font-black transition"
               >
-                Browse menu free <ArrowRight className="size-4" />
+                Browse menus free
               </a>
             </CardContent>
           </Card>
         </li>
-        <FitMenuPricingPlans />
-      </ul>
 
-      <p className="mt-5 text-center text-[11px] leading-5 text-[#62685f] sm:text-left">Photo nutrition values are estimates, not laboratory measurements or medical advice.</p>
+        <FitMenuPricingPlans isPro={isPro} />
+      </ul>
     </section>
   )
 }
