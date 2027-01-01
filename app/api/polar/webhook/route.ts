@@ -28,30 +28,39 @@ export async function POST(request: NextRequest) {
 
     const admin = createAdminClient()
 
-    // Extract user ID from metadata
-    const userId = data.metadata?.user_id || data.custom_field_data?.user_id || data.customer?.metadata?.user_id
+    // Extract user ID from any possible Polar metadata/customer field
+    const userId =
+      data.metadata?.user_id ||
+      data.customer_metadata?.user_id ||
+      data.customer?.metadata?.user_id ||
+      data.customer?.external_id ||
+      data.custom_field_data?.user_id ||
+      data.user_id ||
+      null
 
     if (userId) {
       if (
         eventType === 'subscription.created' ||
         eventType === 'subscription.updated' ||
-        eventType === 'subscription.active'
+        eventType === 'subscription.active' ||
+        eventType === 'order.created'
       ) {
-        const status = data.status === 'active' || data.status === 'trialing' ? 'active' : data.status || 'active'
+        const rawStatus = data.status || 'active'
+        const status = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'paid' ? 'active' : rawStatus
         const currentPeriodEnd = data.current_period_end ? new Date(data.current_period_end).toISOString() : null
 
         const { error } = await admin.from('pro_subscriptions').upsert(
           {
             user_id: userId,
             polar_customer_id: data.customer_id || data.customer?.id || null,
-            polar_subscription_id: data.id || null,
+            polar_subscription_id: data.id || data.subscription_id || null,
             status,
             current_period_end: currentPeriodEnd,
             updated_at: new Date().toISOString(),
           },
           { onConflict: 'user_id' },
         )
-        if (error) throw error
+        if (error) console.error('Error upserting pro_subscription:', error)
       } else if (
         eventType === 'subscription.revoked' ||
         eventType === 'subscription.canceled'
@@ -63,7 +72,7 @@ export async function POST(request: NextRequest) {
             updated_at: new Date().toISOString(),
           })
           .eq('user_id', userId)
-        if (error) throw error
+        if (error) console.error('Error updating canceled pro_subscription:', error)
       }
     }
 

@@ -453,7 +453,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           </section>
         )}
 
-        <FitMenuPricing isPro={isPro} />
+        {!isPro && <FitMenuPricing isPro={false} />}
         <FitMenuFooter />
       </div>
     </main>
