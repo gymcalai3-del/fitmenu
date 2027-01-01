@@ -117,6 +117,13 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
           return
         }
 
+        // Trigger welcome email via background API call
+        fetch('/api/auth/welcome-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedEmail }),
+        }).catch((err) => console.warn('Welcome email trigger error:', err))
+
         if (signUpData?.session) {
           await handleSuccessfulAuth(nextPath)
           return
