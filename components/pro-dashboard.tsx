@@ -6,6 +6,12 @@ import useSWR from 'swr'
 
 import { AccountControls } from '@/components/account-controls'
 import { MealPhotoAnalyzer } from '@/components/meal-photo-analyzer'
+import {
+  ProDailyDiary,
+  type DailyDiaryResponse,
+  type DiaryEntryInput,
+  type ProfileInput,
+} from '@/components/pro-daily-diary'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowLeft, Check, Crown, LoaderCircle, RefreshCw } from 'lucide-react'
 
@@ -36,9 +42,22 @@ async function fetchProAccess(): Promise<ProAccessResponse> {
   }
 }
 
+async function fetchDiary(url: string): Promise<DailyDiaryResponse | null> {
+  try {
+    const response = await fetch(url, { cache: 'no-store' })
+    if (!response.ok) return null
+    const data = await response.json().catch(() => null)
+    return data as DailyDiaryResponse
+  } catch {
+    return null
+  }
+}
+
 export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkoutReturned, checkoutError }: DashboardProps) {
   const [sessionChecking, setSessionChecking] = useState(!initialIsPro)
   const [resolvedEmail, setResolvedEmail] = useState<string | null>(userEmail)
+  const [diarySaving, setDiarySaving] = useState(false)
+  const [diaryActionError, setDiaryActionError] = useState('')
 
   const { data, error, isLoading, isValidating, mutate } = useSWR('fitmenu-pro-access', fetchProAccess, {
     fallbackData: initialIsPro ? { isPro: initialIsPro, isAdmin: initialIsAdmin, email: userEmail } : undefined,
@@ -89,8 +108,48 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
   const isAdmin = data?.isAdmin ?? initialIsAdmin
   const isChecking = (sessionChecking || isLoading) && !active
 
+  const {
+    data: diary,
+    error: diaryError,
+    isLoading: diaryLoading,
+    mutate: mutateDiary,
+  } = useSWR<DailyDiaryResponse | null>(active ? '/api/pro/diary' : null, fetchDiary, {
+    refreshInterval: 60_000,
+    revalidateOnFocus: true,
+  })
+
+  async function postDiary(body: DiaryEntryInput | ProfileInput) {
+    setDiarySaving(true)
+    setDiaryActionError('')
+    try {
+      const response = await fetch('/api/pro/diary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const resData = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(resData?.error ?? 'Günlük güncellenemedi.')
+      await mutateDiary()
+    } finally {
+      setDiarySaving(false)
+    }
+  }
+
+  async function deleteDiaryEntry(id: string) {
+    setDiarySaving(true)
+    setDiaryActionError('')
+    try {
+      const response = await fetch(`/api/pro/diary?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+      const resData = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(resData?.error ?? 'Öğün silinemedi.')
+      await mutateDiary()
+    } finally {
+      setDiarySaving(false)
+    }
+  }
+
   return (
-    <main className="fitmenu-shell mx-auto min-h-screen max-w-6xl bg-[#f7f8f4] px-5 py-8 text-[#17251c] sm:px-8 sm:py-12">
+    <main className="fitmenu-shell mx-auto min-h-screen max-w-6xl bg-[#f7f8f4] px-4 py-8 text-[#17251c] sm:px-8 sm:py-12">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-black tracking-[-0.04em] text-[#17251c]" aria-label="FitMenu home">
           <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-9 rounded-xl object-cover ring-1 ring-[#244b35]/20" />
@@ -107,12 +166,12 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
       <section className="mt-8 rounded-[2rem] border border-[#d5ded4] bg-white p-6 sm:p-9 shadow-xs" aria-labelledby="dashboard-heading">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-black uppercase tracking-[0.18em] text-[#244b35]">Pro Kitchen</span>
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-[#244b35]">Pro Kitchen & Rutin</span>
             <h1 id="dashboard-heading" className="mt-2 text-3xl font-black tracking-[-0.05em] text-[#17251c] sm:text-4xl">
-              Make every menu choice count.
+              Hedef odaklı beslenme yönetimi.
             </h1>
             <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-[#465b4c]">
-              Upload a meal photo to see estimated nutrition values directly below it. Photo-based values are estimates and can differ from the meal&apos;s actual recipe and portion.
+              Yapay zeka tabak analizi ile makro değerlerini anında görüntüleyin ve günlük rutininize işleyin.
             </p>
           </div>
           <button
@@ -127,59 +186,74 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
             ) : (
               <RefreshCw aria-hidden="true" className="size-4 text-[#244b35]" />
             )}{' '}
-            Refresh
+            Yenile
           </button>
         </div>
 
         {checkoutError && (
           <p className="mt-6 rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-4 text-sm font-medium text-[#b91c1c]" role="alert">
-            Secure checkout is temporarily unavailable. No payment was taken. Please try again later.
+            Güvenli ödeme işlemi tamamlanamadı. Lütfen tekrar deneyiniz.
           </p>
         )}
 
         {isChecking ? (
           <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-12 text-center" role="status">
             <LoaderCircle aria-hidden="true" className="size-8 animate-spin text-[#244b35]" />
-            <p className="mt-4 text-base font-bold text-[#17251c]">Checking your Pro access…</p>
-            <p className="mt-1 text-xs text-[#60685d]">Verifying your account session</p>
+            <p className="mt-4 text-base font-bold text-[#17251c]">Pro erişiminiz doğrulanıyor…</p>
+            <p className="mt-1 text-xs text-[#60685d]">Hesap oturumu kontrol ediliyor</p>
           </div>
         ) : error && !active ? (
           <div className="mt-6 rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-4 text-sm text-[#b91c1c]" role="alert">
-            <p className="font-bold">We could not verify your subscription right now.</p>
+            <p className="font-bold">Abonelik durumunuz şu anda doğrulanamadı.</p>
             <button
               type="button"
               onClick={() => void mutate()}
               className="mt-2 text-xs font-bold text-[#244b35] underline underline-offset-4 hover:text-[#1a3726]"
             >
-              Try again
+              Tekrar dene
             </button>
           </div>
         ) : !active ? (
           <div className="mt-7 rounded-2xl border border-[#cbe0d0] bg-[#f3f9f4] p-6 sm:p-7">
             <p className="text-base font-black text-[#244b35]">
-              {checkoutReturned ? 'Payment received? We’re waiting for Polar to confirm it.' : 'Activate FitMenu Pro to unlock full access.'}
+              {checkoutReturned ? 'Ödeme onayınız bekleniyor…' : 'FitMenu Pro ile tüm özellikleri açın.'}
             </p>
             <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-[#35412c]">
-              After checkout, Polar securely confirms your subscription and this page updates automatically.
+              Günlük kalori/makro rutini, sınırsız tabak analizi ve menü eşleştiriciyi hemen kullanmaya başlayın.
             </p>
             <a
               href="/api/pro/checkout?billing=yearly"
               className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-6 text-sm font-bold text-white transition hover:bg-[#1a3726] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
             >
-              Continue to secure checkout <span aria-hidden="true">→</span>
+              Güvenli Ödemeye Devam Et <span aria-hidden="true">→</span>
             </a>
           </div>
         ) : (
-          <div className="mt-7">
-            <MealPhotoAnalyzer isPro={true} />
+          <div className="mt-7 space-y-8">
+            <MealPhotoAnalyzer
+              isPro={true}
+              onLogMeal={(meal) => postDiary({ type: 'entry', source: 'photo', ...meal })}
+            />
+
+            <ProDailyDiary
+              isPro={active}
+              email={effectiveEmail}
+              data={diary ?? undefined}
+              loading={diaryLoading}
+              error={diaryError?.message ?? diaryActionError}
+              saving={diarySaving}
+              onSaveProfile={postDiary}
+              onLogEntry={postDiary}
+              onDeleteEntry={deleteDiaryEntry}
+            />
           </div>
         )}
       </section>
 
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#60685d]">
-        <p>Nutrition details shown when available.</p>
+        <p>FitMenu Pro · Yüksek Hızlı Optimize Veri Altyapısı</p>
         <span className="inline-flex items-center gap-1.5 font-medium">
-          <Check aria-hidden="true" className="size-4 text-[#244b35]" /> Account secured by Supabase
+          <Check aria-hidden="true" className="size-4 text-[#244b35]" /> Supabase ile Güvenli Oturum
         </span>
       </footer>
     </main>
