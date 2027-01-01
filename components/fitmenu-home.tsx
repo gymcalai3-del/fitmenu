@@ -1,7 +1,8 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import useSWR from 'swr'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Flame, Heart, Search } from 'lucide-react'
 
 import { AccountControls } from '@/components/account-controls'
@@ -137,10 +138,16 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
     <main className="fitmenu-shell min-h-screen bg-[#090b0a] text-[#f4f7f2]">
       <div className="mx-auto min-h-screen max-w-6xl px-4 pb-12 sm:px-8">
         <header className="flex items-center justify-between gap-3 py-3 sm:py-6">
-          <a href="#top" className="flex items-center gap-2.5 sm:gap-3" aria-label="FitMenu home">
+          <motion.a
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            href="#top"
+            className="flex items-center gap-2.5 sm:gap-3"
+            aria-label="FitMenu home"
+          >
             <img src="/fitmenu-logo.jpeg" alt="FitMenu Logo" className="size-9 rounded-xl object-cover ring-1 ring-primary/40 sm:size-11" />
             <span className="text-lg font-black tracking-[-0.04em] sm:text-xl">Fit<span className="text-[#b7ff2a]">Menu</span></span>
-          </a>
+          </motion.a>
           <AccountControls email={userEmail} isPro={isPro} isAdmin={isAdmin} />
         </header>
 
@@ -160,7 +167,14 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           />
         )}
 
-        <section id="menu" className="scroll-mt-6 rounded-[1.75rem] border border-[#293029] bg-[#151816] p-5 shadow-sm sm:p-7" aria-labelledby="filter-heading">
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          id="menu"
+          className="scroll-mt-6 rounded-[1.75rem] border border-[#293029] bg-[#151816] p-5 shadow-sm sm:p-7"
+          aria-labelledby="filter-heading"
+        >
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8aa24f]">Build your plate</p>
@@ -216,7 +230,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               />
             </label>
             <Button
-              className="h-12 rounded-xl bg-[#111312] px-6 font-bold text-[#f6f8ed] hover:bg-[#28583c]"
+              className="h-12 rounded-xl bg-[#111312] px-6 font-bold text-[#f6f8ed] transition hover:bg-[#28583c]"
               onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Search data-icon="inline-start" /> Find meals
@@ -238,18 +252,18 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                   key={preset.value}
                   type="button"
                   onClick={() => setMinProtein(preset.value === '0' ? '' : preset.value)}
-                  className={`rounded-full px-3 py-1 font-bold transition ${
+                  className={`relative rounded-full px-3 py-1 font-bold transition-all ${
                     active
-                      ? 'bg-[#b7ff2a] text-[#111312]'
+                      ? 'bg-[#b7ff2a] text-[#111312] shadow-xs'
                       : 'border border-[#303830] bg-[#0f120f] text-[#aeb7aa] hover:border-[#8eaf42] hover:text-[#f4f7f2]'
                   }`}
                 >
-                  {preset.label}
+                  <span className="relative z-10">{preset.label}</span>
                 </button>
               )
             })}
           </div>
-        </section>
+        </motion.section>
 
         <section id="results" className="pt-10" aria-labelledby="results-heading">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -289,9 +303,14 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               {matches.map((item) => {
                 const isSaved = savedItems.some((saved) => saved.id === item.id)
                 return (
-                  <article
+                  <motion.article
                     key={item.id}
-                    className="group rounded-2xl border border-[#293029] bg-[#151816] p-5 transition hover:-translate-y-1 hover:border-[#566d33] hover:shadow-lg hover:shadow-black/20"
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    whileHover={{ y: -3, transition: { duration: 0.2 } }}
+                    className="group rounded-2xl border border-[#293029] bg-[#151816] p-5 transition-colors hover:border-[#566d33] hover:shadow-lg hover:shadow-black/20"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -306,19 +325,20 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                         </h3>
                       </div>
                       {isPro ? (
-                        <button
+                        <motion.button
+                          whileTap={{ scale: 0.85 }}
                           type="button"
                           aria-label={`${isSaved ? 'Remove' : 'Save'} ${item.title}`}
                           onClick={() => toggleSaved(item)}
                           className="rounded-full bg-white p-2 text-[#247449] transition hover:bg-[#e9f8ee] hover:text-[#185a37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
                         >
                           <Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />
-                        </button>
+                        </motion.button>
                       ) : (
                         <a
                           href="#pricing"
                           aria-label="Save favorites with FitMenu Pro"
-                          className="rounded-full bg-white p-2 text-[#247449] hover:bg-[#e9f8ee] hover:text-[#185a37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
+                          className="rounded-full bg-white p-2 text-[#247449] transition hover:bg-[#e9f8ee] hover:text-[#185a37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7ff2a]"
                         >
                           <Heart size={18} />
                         </a>
@@ -369,7 +389,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                           type="button"
                           disabled={loggingItemId === item.id || item.calories === null}
                           onClick={() => void logArchiveItem(item)}
-                          className="h-9 rounded-lg bg-[#b7ff2a] px-3 text-xs font-bold text-[#111312] hover:bg-[#d1ff78] disabled:opacity-50"
+                          className="h-9 rounded-lg bg-[#b7ff2a] px-3 text-xs font-bold text-[#111312] transition hover:bg-[#d1ff78] disabled:opacity-50"
                         >
                           {loggingItemId === item.id ? 'Adding…' : 'Add to today'}
                         </Button>
@@ -379,7 +399,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                         </a>
                       )}
                     </div>
-                  </article>
+                  </motion.article>
                 )
               })}
             </div>

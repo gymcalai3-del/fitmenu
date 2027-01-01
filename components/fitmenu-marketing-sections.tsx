@@ -1,4 +1,8 @@
-import { ArrowDown, ArrowRight, Check, Sparkles } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowDown, ArrowRight, Check, Sparkles, Activity } from 'lucide-react'
 import { FitMenuPricingPlans } from '@/components/fitmenu-pricing-plans'
 import { ARCHIVE_MENU_ITEM_COUNT } from '@/lib/menu-types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,99 +15,264 @@ const featureRows = [
   { feature: 'Daily calorie and protein diary', free: '—', pro: 'Set targets and log meals from menus or photos' },
 ]
 
+const sampleSwaps = [
+  {
+    id: 'cfa',
+    restaurant: 'Chick-fil-A',
+    standard: {
+      name: 'Chick-fil-A Sandwich + Medium Fries',
+      calories: 960,
+      protein: 32,
+      tag: 'High calorie combo',
+    },
+    smart: {
+      name: '12-ct Grilled Nuggets + Side Salad',
+      calories: 320,
+      protein: 38,
+      savedCal: 640,
+      gainedProtein: 6,
+    },
+    message: 'Craving fast food post-workout? Cut 640 kcal without losing protein.',
+  },
+  {
+    id: 'mcd',
+    restaurant: "McDonald's",
+    standard: {
+      name: 'Big Mac + Large French Fries',
+      calories: 1080,
+      protein: 29,
+      tag: 'High fat & carbs',
+    },
+    smart: {
+      name: 'Double Cheeseburger (no mayo) + Apple Slices',
+      calories: 430,
+      protein: 25,
+      savedCal: 650,
+      gainedProtein: -4,
+    },
+    message: 'Quick drive-thru stop: Keep it under 450 kcal with 25g protein.',
+  },
+  {
+    id: 'chipotle',
+    restaurant: 'Chipotle',
+    standard: {
+      name: 'Carnitas Burrito + White Rice & Sour Cream',
+      calories: 1140,
+      protein: 42,
+      tag: 'High calorie wrap',
+    },
+    smart: {
+      name: 'Chicken Salad Bowl + Pinto Beans & Fajitas',
+      calories: 460,
+      protein: 48,
+      savedCal: 680,
+      gainedProtein: 6,
+    },
+    message: 'Chipotle pro tip: ditch the flour tortilla to save 320 kcal instantly.',
+  },
+]
+
 export function FitMenuHero() {
+  const [activeSwapIndex, setActiveSwapIndex] = useState(0)
+  const currentSwap = sampleSwaps[activeSwapIndex]
+
   return (
-    <section id="top" className="grid gap-4 pb-6 pt-0 sm:gap-7 sm:pb-10 sm:pt-4 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
-      <div className="py-0 sm:py-4">
-        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#35412c] bg-[#151a16] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#b7ff2a] sm:mb-4 sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.16em]">
-          <Sparkles aria-hidden="true" className="size-3 sm:size-3.5" /> Eat smarter, wherever you are
-        </p>
-        <h1 className="max-w-2xl text-[1.85rem] font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl sm:leading-[1.02] lg:text-6xl lg:leading-[0.98]">
+    <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
+      {/* Left Column: Hero Content with Staggered Entrance Transitions */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="py-0 sm:py-4"
+      >
+        {/* Top Interactive Announcement Pill with animated glowing dot */}
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+          className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#35412c] bg-[#151a16] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#b7ff2a] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        >
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b7ff2a] opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-[#b7ff2a]" />
+          </span>
+          <Sparkles aria-hidden="true" className="size-3.5" />
+          <span>Eat smarter, wherever you are</span>
+        </motion.div>
+
+        <h1 className="max-w-2xl text-[2rem] font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl sm:leading-[1.02] lg:text-6xl lg:leading-[0.98]">
           See the calories and protein in any restaurant meal, <span className="text-[#b7ff2a]">in seconds.</span>
         </h1>
-        <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed text-[#b5c0b4] sm:mt-4 sm:text-base sm:leading-7">
+
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#b5c0b4] sm:mt-4 sm:text-base sm:leading-7">
           Search 21,618+ restaurant meals or analyze your plate with AI in seconds. Start free, upgrade anytime for daily tracking and unlimited scans.
         </p>
-        <div className="mt-3.5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
-          <a href="#menu" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-4 text-xs font-black text-[#111312] transition hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0a] focus-visible:ring-[#b7ff2a] sm:min-h-12 sm:px-5 sm:text-sm">
-            Find a meal <ArrowRight aria-hidden="true" data-icon="inline-end" />
-          </a>
-          <span className="inline-flex items-center rounded-xl border border-[#303a2c] bg-[#111412] px-2.5 py-1.5 text-[11px] font-semibold text-[#d6dfd2] sm:px-3 sm:py-2 sm:text-xs">
+
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+          <motion.a
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+            href="#menu"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#b7ff2a] px-5 text-xs font-black text-[#111312] shadow-md shadow-[#b7ff2a]/10 transition-colors hover:bg-[#d1ff78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0a] focus-visible:ring-[#b7ff2a] sm:min-h-12 sm:px-6 sm:text-sm"
+          >
+            Find a meal <ArrowRight aria-hidden="true" className="size-4" />
+          </motion.a>
+
+          <motion.span
+            whileHover={{ scale: 1.02 }}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#303a2c] bg-[#111412] px-3 py-2 text-xs font-semibold text-[#d6dfd2]"
+          >
+            <span className="size-1.5 rounded-full bg-[#b7ff2a]" />
             {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
+          </motion.span>
+        </div>
+      </motion.div>
+
+      {/* Right Column: Smart Meal Swap Comparison Card with Floating Interactive Transition Effects */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+        className="relative overflow-hidden rounded-2xl border border-[#e2e8dc] bg-[#f8faf6] p-4 text-[#111312] shadow-[0_24px_70px_rgba(0,0,0,0.18)] sm:rounded-[1.75rem] sm:p-7"
+      >
+        {/* Floating Conversational Speech Bubble (inspired by the 21st.dev reference) */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSwap.id + '-msg'}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.25 }}
+            className="mb-3.5 flex items-center justify-between gap-2 rounded-xl border border-[#1b2314]/10 bg-[#161d12] px-3.5 py-2 text-xs text-[#e4f3cb] shadow-sm"
+          >
+            <div className="flex items-center gap-2">
+              <span className="size-1.5 shrink-0 rounded-full bg-[#b7ff2a] animate-pulse" />
+              <span className="font-medium text-[11px] sm:text-xs leading-tight">{currentSwap.message}</span>
+            </div>
+            {/* Live Audio/Equalizer Bars Animation */}
+            <div className="flex items-center gap-0.5" aria-hidden="true">
+              <span className="h-2 w-0.5 animate-[pulse_1s_ease-in-out_infinite] rounded-full bg-[#b7ff2a]" />
+              <span className="h-3.5 w-0.5 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-[#b7ff2a]" />
+              <span className="h-2.5 w-0.5 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-[#b7ff2a]" />
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Restaurant Switcher Pills */}
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg bg-[#ebf0e4] p-1">
+            {sampleSwaps.map((swap, idx) => {
+              const active = idx === activeSwapIndex
+              return (
+                <button
+                  key={swap.id}
+                  type="button"
+                  onClick={() => setActiveSwapIndex(idx)}
+                  className={`relative rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
+                    active ? 'text-[#182a06]' : 'text-[#62705e] hover:text-[#111312]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="activeSwapTab"
+                      className="absolute inset-0 rounded-md bg-white shadow-xs"
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative z-10">{swap.restaurant}</span>
+                </button>
+              )
+            })}
+          </div>
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#4c7514]">
+            <Sparkles className="size-3 text-[#4c7514]" /> Smart Swap
           </span>
         </div>
-      </div>
 
-      {/* Smart Meal Swap Comparison Card */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#e2e8dc] bg-[#f8faf6] p-3.5 text-[#111312] shadow-[0_24px_70px_rgba(0,0,0,0.18)] sm:rounded-[1.75rem] sm:p-7">
-        <div className="flex flex-col gap-2 sm:gap-3.5">
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 sm:gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#34510c] sm:px-3 sm:py-1 sm:text-[11px]">
-              <Sparkles aria-hidden="true" className="size-3 text-[#4c7514]" /> Smart Swap Example
-            </span>
-            <span className="text-xs font-bold text-[#62705e]">Chick-fil-A</span>
-          </div>
+        {/* Animated Swap Content */}
+        <div className="flex flex-col gap-2.5 sm:gap-3.5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentSwap.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+              className="flex flex-col gap-2.5 sm:gap-3.5"
+            >
+              {/* Top Box: Standard Order */}
+              <div className="rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-3 shadow-xs transition-all duration-200 sm:rounded-2xl sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#dc2626] sm:text-xs">
+                    <span className="size-1.5 rounded-full bg-[#ef4444] sm:size-2" aria-hidden="true" /> Standard Order
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#8b4c47] sm:text-[11px]">{currentSwap.standard.tag}</span>
+                </div>
+                <h3 className="mt-1 text-sm font-bold text-[#1f2937] sm:mt-2 sm:text-lg">
+                  {currentSwap.standard.name}
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-[#4b5563] sm:mt-2 sm:text-sm">
+                  <span className="font-extrabold text-[#111827]">{currentSwap.standard.calories} kcal</span> <span className="text-[#9ca3af]">•</span> <span className="font-extrabold text-[#111827]">{currentSwap.standard.protein}g</span> Protein
+                </p>
+              </div>
 
-          {/* Top Box: Standard Order */}
-          <div className="rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-2.5 shadow-xs transition sm:rounded-2xl sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#dc2626] sm:text-xs">
-                <span className="size-1.5 rounded-full bg-[#ef4444] sm:size-2" aria-hidden="true" /> Standard Order
-              </span>
-              <span className="text-[10px] font-semibold text-[#8b4c47] sm:text-[11px]">High calorie</span>
+              {/* Middle Divider: Savings Badge with Smooth Spring Transition */}
+              <div className="relative my-0.5 flex items-center justify-center">
+                <div className="absolute inset-x-0 h-px bg-[#d8e1d3]" aria-hidden="true" />
+                <motion.div
+                  key={currentSwap.id + '-badge'}
+                  initial={{ scale: 0.85, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                  className="relative flex items-center gap-1.5 rounded-full border border-[#84cc16] bg-[#172207] px-3.5 py-1 text-xs font-extrabold text-[#c4ff47] shadow-md"
+                >
+                  <ArrowDown aria-hidden="true" className="size-3.5 shrink-0 stroke-[2.5]" />
+                  <span>
+                    -{currentSwap.smart.savedCal} kcal saved {currentSwap.smart.gainedProtein > 0 ? `• +${currentSwap.smart.gainedProtein}g Protein` : ''}
+                  </span>
+                </motion.div>
+              </div>
+
+              {/* Bottom Box: FitMenu Smart Pick */}
+              <div className="rounded-xl border-2 border-[#84cc16] bg-[#f0f9e4] p-3 shadow-[0_8px_28px_rgba(132,204,22,0.18)] transition-all sm:rounded-2xl sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#284407] sm:text-xs">
+                    <Check aria-hidden="true" className="size-3.5 stroke-[3] text-[#3f6d0c] sm:size-4" /> FitMenu Smart Pick
+                  </span>
+                  <span className="rounded-full bg-[#284407] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#c4ff47] sm:px-2.5 sm:text-[10px]">
+                    Better Choice
+                  </span>
+                </div>
+                <h3 className="mt-1 text-sm font-black text-[#111827] sm:mt-2 sm:text-lg">
+                  {currentSwap.smart.name}
+                </h3>
+                <div className="mt-1 flex items-baseline gap-1.5 sm:mt-2 sm:gap-2">
+                  <span className="text-xl font-black text-[#1b3404] sm:text-3xl">{currentSwap.smart.calories}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#4d6b1d] sm:text-xs">kcal</span>
+                  <span className="text-[#a3b88b]">•</span>
+                  <span className="text-xl font-black text-[#1b3404] sm:text-3xl">{currentSwap.smart.protein}g</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#4d6b1d] sm:text-xs">Protein</span>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Footer CTA & Waveform Indicator */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#5a6e4d]">
+              <Activity className="size-3 text-[#70a126]" />
+              <span>Instant nutrition comparison</span>
             </div>
-            <h3 className="mt-1 text-sm font-bold text-[#1f2937] sm:mt-2 sm:text-lg">
-              Chick-fil-A Sandwich + Medium Fries
-            </h3>
-            <p className="mt-1 text-xs font-semibold text-[#4b5563] sm:mt-2 sm:text-sm">
-              <span className="font-extrabold text-[#111827]">960 kcal</span> <span className="text-[#9ca3af]">•</span> <span className="font-extrabold text-[#111827]">32g</span> Protein
-            </p>
-          </div>
-
-          {/* Middle Divider: Savings Badge */}
-          <div className="relative my-0.5 flex items-center justify-center">
-            <div className="absolute inset-x-0 h-px bg-[#d8e1d3]" aria-hidden="true" />
-            <div className="relative flex items-center gap-1.5 rounded-full border border-[#84cc16] bg-[#172207] px-3 py-0.5 text-[10px] font-extrabold text-[#c4ff47] shadow-md sm:px-3.5 sm:py-1 sm:text-xs">
-              <ArrowDown aria-hidden="true" className="size-3 shrink-0 stroke-[2.5] sm:size-3.5" />
-              <span>-640 kcal saved • +6g Protein</span>
-            </div>
-          </div>
-
-          {/* Bottom Box: FitMenu Smart Pick */}
-          <div className="rounded-xl border-2 border-[#84cc16] bg-[#f0f9e4] p-2.5 shadow-[0_8px_28px_rgba(132,204,22,0.18)] transition sm:rounded-2xl sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#284407] sm:text-xs">
-                <Check aria-hidden="true" className="size-3.5 stroke-[3] text-[#3f6d0c] sm:size-4" /> FitMenu Smart Pick
-              </span>
-              <span className="rounded-full bg-[#284407] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#c4ff47] sm:px-2.5 sm:text-[10px]">
-                Better Choice
-              </span>
-            </div>
-            <h3 className="mt-1 text-sm font-black text-[#111827] sm:mt-2 sm:text-lg">
-              12-ct Grilled Nuggets + Side Salad
-            </h3>
-            <div className="mt-1 flex items-baseline gap-1.5 sm:mt-2 sm:gap-2">
-              <span className="text-xl font-black text-[#1b3404] sm:text-3xl">320</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#4d6b1d] sm:text-xs">kcal</span>
-              <span className="text-[#a3b88b]">•</span>
-              <span className="text-xl font-black text-[#1b3404] sm:text-3xl">38g</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#4d6b1d] sm:text-xs">Protein</span>
-            </div>
-          </div>
-
-          {/* Footer CTA */}
-          <div className="pt-0.5 text-center sm:pt-1">
             <a
               href="#menu"
-              className="group inline-flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#34510c] transition hover:text-[#182804] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#84cc16]"
+              className="group inline-flex items-center justify-center gap-1 text-xs font-extrabold text-[#34510c] transition hover:text-[#182804] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#84cc16]"
             >
-              <span>Find more high-protein swaps</span>
-              <ArrowRight aria-hidden="true" className="size-3.5 transition group-hover:translate-x-1" />
+              <span>Explore all swaps</span>
+              <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
@@ -118,7 +287,7 @@ export function FitMenuPricing() {
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#555c54]">Free includes restaurant menus, calories and basic macros. Pro unlocks advanced nutrition, daily tracking, personalized targets and photo estimates.</p>
         </div>
         <a href="/pro" className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-bold text-[#344b12] underline decoration-[#a6bd75] underline-offset-4 transition hover:text-[#111312] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#577c18]">
-          Pro dashboard <ArrowRight aria-hidden="true" data-icon="inline-end" />
+          Pro dashboard <ArrowRight aria-hidden="true" className="size-4" />
         </a>
       </div>
 
@@ -178,33 +347,6 @@ export function FitMenuPricing() {
         <FitMenuPricingPlans />
       </ul>
 
-      <div className="hidden">
-        <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-          <caption className="sr-only">Features available in FitMenu Free and Pro plans</caption>
-          <thead>
-            <tr className="border-b-2 border-[#cdd2c8] text-xs font-black uppercase tracking-[0.12em] text-[#50574e]">
-              <th scope="col" className="w-[55%] px-3 py-4">Feature</th>
-              <th scope="col" className="px-3 py-4">Free</th>
-              <th scope="col" className="px-3 py-4 text-[#344b12]">FitMenu Pro <span className="ml-1 normal-case tracking-normal">$5.99/mo or $34.99/yr</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {featureRows.map((row) => (
-              <tr key={row.feature} className="border-b border-[#daddd6] last:border-b-0">
-                <th scope="row" className="px-3 py-4 font-semibold text-[#21251f]">{row.feature}</th>
-                <td className="px-3 py-4 text-[#555c54]">{row.free === '—' ? <span aria-label="Available with FitMenu Pro">—</span> : row.free}</td>
-                <td className="px-3 py-4 font-semibold text-[#21251f]">{row.pro}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#daddd6] pt-5">
-          <p className="text-xs leading-5 text-[#62685f]">Secure checkout and subscription management are handled by Polar.</p>
-          <a href="/api/pro/checkout" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111312] px-5 text-sm font-bold text-white transition hover:bg-[#2e3b21] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#577c18]">
-            Unlock FitMenu Pro <ArrowRight aria-hidden="true" data-icon="inline-end" />
-          </a>
-        </div>
-      </div>
       <p className="mt-5 text-center text-[11px] leading-5 text-[#62685f] sm:text-left">Photo nutrition values are estimates, not laboratory measurements or medical advice.</p>
     </section>
   )
