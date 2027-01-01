@@ -149,7 +149,7 @@ function PricePlanCard({ billing }: { billing: BillingPlan }) {
   )
 }
 
-export function FitMenuPricingPlans() {
+export function FitMenuPricingPlans({ isPro }: { isPro?: boolean } = {}) {
   return (
     <>
       <PricePlanCard billing="yearly" />
