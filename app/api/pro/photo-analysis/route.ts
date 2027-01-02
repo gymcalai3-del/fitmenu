@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { getCurrentUserAndProAccess } from '@/lib/pro-access'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { createHash } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,10 @@ const ALLOWED_MIME_TYPES = new Set([
 ])
 
 const MAX_BASE64_LENGTH = 4 * 1024 * 1024 // 4MB safe payload cap for compressed photos
+
+// In-memory server-side LRU analysis cache for duplicate image deduplication & maximum data/token savings (TTL 24 hours)
+const analysisServerCache = new Map<string, { result: any; timestamp: number }>()
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
 // In-memory rate limiting map for IP brute-force & guest abuse prevention
 const ipRequestHistory = new Map<string, { timestamps: number[]; lastWeeklyUsage: number }>()
@@ -437,25 +442,41 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const systemPrompt = buildSystemPrompt()
+    // 3. Cache Lookup: Check in-memory image hash cache for ultra data & API token savings
+    const imageHash = createHash('sha256').update(cleanBase64.slice(0, 10000) + cleanBase64.length).digest('hex')
+    const cachedEntry = analysisServerCache.get(imageHash)
+    const now = Date.now()
+
     let parsedResult: any = null
 
-    // 3. Primary Engine: Ultra-Fast & Resource-Efficient Google Gemini Vision with GEMINI_API_KEY
-    const geminiApiKey = process.env.GEMINI_API_KEY
+    if (cachedEntry && now - cachedEntry.timestamp < CACHE_TTL_MS) {
+      parsedResult = cachedEntry.result
+    }
 
-    const geminiModels = [
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-1.5-flash-8b',
-      'gemini-2.5-pro',
-      'gemini-flash-latest',
-    ]
+    // 4. Primary & Exclusive Engine: Google Gemini AI Studio with GEMINI_API_KEY
+    if (!parsedResult) {
+      const geminiApiKey = process.env.GEMINI_API_KEY
 
-    let lastGeminiError = ''
+      if (!geminiApiKey) {
+        return NextResponse.json(
+          { error: 'Google Gemini API key (GEMINI_API_KEY) is not configured in project environment variables.' },
+          { status: 500 },
+        )
+      }
 
-    if (geminiApiKey) {
+      const systemPrompt = buildSystemPrompt()
+      const geminiModels = [
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-1.5-flash-8b',
+        'gemini-2.5-pro',
+        'gemini-flash-latest',
+      ]
+
+      let lastGeminiError = ''
+
       for (const model of geminiModels) {
         try {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
@@ -485,6 +506,7 @@ export async function POST(request: NextRequest) {
               ],
               generationConfig: {
                 temperature: 0.1,
+                maxOutputTokens: 800,
                 responseMimeType: 'application/json',
               },
             }),
@@ -498,6 +520,12 @@ export async function POST(request: NextRequest) {
               if (extracted) {
                 parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
                 if (parsedResult && typeof parsedResult === 'object') {
+                  // Save to cache for future requests to save quota & CPU
+                  analysisServerCache.set(imageHash, { result: parsedResult, timestamp: now })
+                  if (analysisServerCache.size > 500) {
+                    const firstKey = analysisServerCache.keys().next().value
+                    if (firstKey) analysisServerCache.delete(firstKey)
+                  }
                   break
                 }
               }
@@ -512,71 +540,18 @@ export async function POST(request: NextRequest) {
           console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
         }
       }
-    }
 
-    // High-speed fallback to Groq Vision if configured and Gemini did not return a result
-    if (!parsedResult && process.env.GROQ_API_KEY) {
-      try {
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          signal: AbortSignal.timeout(12000),
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      if (!parsedResult) {
+        console.error('Gemini AI Studio analysis failed. Error:', lastGeminiError)
+        return NextResponse.json(
+          {
+            error: lastGeminiError
+              ? `Google Gemini AI could not analyze this photo: ${lastGeminiError}`
+              : 'Could not analyze the meal photo with Google Gemini AI. Please upload a clear photo of your food.',
           },
-          body: JSON.stringify({
-            model: 'llama-3.2-11b-vision-preview',
-            temperature: 0.1,
-            response_format: { type: 'json_object' },
-            messages: [
-              {
-                role: 'system',
-                content: systemPrompt,
-              },
-              {
-                role: 'user',
-                content: [
-                  {
-                    type: 'text',
-                    text: 'Analyze this meal photo and return raw valid JSON matching the schema.',
-                  },
-                  {
-                    type: 'image_url',
-                    image_url: {
-                      url: `data:${mimeType || 'image/jpeg'};base64,${cleanBase64}`,
-                    },
-                  },
-                ],
-              },
-            ],
-          }),
-        })
-
-        if (groqRes.ok) {
-          const groqData = await groqRes.json()
-          const text = groqData?.choices?.[0]?.message?.content
-          if (text) {
-            const extracted = extractJsonFromText(text)
-            if (extracted && typeof extracted === 'object') {
-              parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-            }
-          }
-        }
-      } catch (groqErr) {
-        console.warn('Groq Vision fallback call error:', groqErr)
+          { status: 422 },
+        )
       }
-    }
-
-    if (!parsedResult) {
-      console.error('Gemini AI Studio analysis failed without fallback. Error:', lastGeminiError)
-      return NextResponse.json(
-        {
-          error: lastGeminiError
-            ? `Google Gemini AI could not analyze this photo: ${lastGeminiError}`
-            : 'Could not analyze the meal photo with Google Gemini AI. Please upload a clear photo of your food.',
-        },
-        { status: 422 },
-      )
     }
 
     // 4. Record usage after successful analysis

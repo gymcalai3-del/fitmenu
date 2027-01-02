@@ -32,9 +32,12 @@ type MealAnalysis = {
   estimateNote: string
 }
 
-const MAX_UPLOAD_BYTES = 180_000
+const MAX_UPLOAD_BYTES = 160_000
 const MAX_SOURCE_BYTES = 50 * 1024 * 1024
-const MAX_IMAGE_EDGE = 800
+const MAX_IMAGE_EDGE = 720
+
+// Client-side in-memory session cache for duplicate photo scans (zero network consumption)
+const clientPhotoCache = new Map<string, MealAnalysis>()
 
 type DecodedMealPhoto = {
   source: CanvasImageSource
@@ -387,6 +390,16 @@ export function MealPhotoAnalyzer({
     async (targetPhoto: { base64: string; preview: string; size: number; originalSize?: number; width: number; height: number }) => {
       if (!targetPhoto) return
 
+      // Client Cache Lookup: Instant result if photo was already analyzed in this session
+      const cacheKey = targetPhoto.base64.slice(0, 80) + '_' + targetPhoto.size
+      const cached = clientPhotoCache.get(cacheKey)
+      if (cached) {
+        setResult(cached)
+        setBusy(false)
+        setError('')
+        return
+      }
+
       if (!isPro && isLimitReached) {
         setError('You have used your free weekly photo analysis (1 scan per week). Upgrade to FitMenu Pro for 10 scans every day.')
         setAccessPrompt('pro')
@@ -439,6 +452,11 @@ export function MealPhotoAnalyzer({
         }
 
         const normalized = normalizeAnalysisResponse(data)
+        clientPhotoCache.set(cacheKey, normalized)
+        if (clientPhotoCache.size > 50) {
+          const firstKey = clientPhotoCache.keys().next().value
+          if (firstKey) clientPhotoCache.delete(firstKey)
+        }
         setResult(normalized)
       } catch (analysisError) {
         if (!isMountedRef.current) return
