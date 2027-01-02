@@ -103,7 +103,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
 
   function handleProLockedFeatureClick(featureLabel: string) {
     if (isPro) return
-    setProNotice(`${featureLabel} filtresi FitMenu Pro özelliğidir. Pro pakete yönlendiriliyorsunuz...`)
+    setProNotice(`${featureLabel} filter is a FitMenu Pro feature. Redirecting to Pro plans...`)
     const pricingEl = document.getElementById('pricing')
     if (pricingEl) {
       pricingEl.scrollIntoView({ behavior: 'smooth' })
@@ -222,7 +222,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                     href="#pricing"
                     onClick={(e) => {
                       e.preventDefault()
-                      handleProLockedFeatureClick('Makro')
+                      handleProLockedFeatureClick('Macro')
                     }}
                     className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f2] border border-[#d5ded4] px-2.5 py-0.5 text-[11px] font-bold text-[#465b4c] transition hover:border-[#244b35] hover:text-[#244b35]"
                   >
@@ -265,7 +265,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                     href="#pricing"
                     className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#244b35] px-3.5 py-2 font-black text-white shadow-xs transition hover:bg-[#1a3726]"
                   >
-                    <span>Pro Pakete Geç</span>
+                    <span>Upgrade to Pro</span>
                     <ArrowRight className="size-3.5" />
                   </a>
                 </div>
@@ -338,7 +338,7 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                   onClick={() => handleProLockedFeatureClick('Protein')}
                   className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
                 >
-                  <span className="text-xs">Kilidi Aç (Pro)</span>
+                  <span className="text-xs">Unlock (Pro)</span>
                   <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
                 </button>
               )}
@@ -371,10 +371,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleProLockedFeatureClick('Karbonhidrat')}
+                  onClick={() => handleProLockedFeatureClick('Carbs')}
                   className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
                 >
-                  <span className="text-xs">Kilidi Aç (Pro)</span>
+                  <span className="text-xs">Unlock (Pro)</span>
                   <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
                 </button>
               )}
@@ -407,10 +407,10 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleProLockedFeatureClick('Yağ')}
+                  onClick={() => handleProLockedFeatureClick('Fat')}
                   className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
                 >
-                  <span className="text-xs">Kilidi Aç (Pro)</span>
+                  <span className="text-xs">Unlock (Pro)</span>
                   <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
                 </button>
               )}
