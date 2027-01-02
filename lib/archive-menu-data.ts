@@ -63,13 +63,60 @@ export function getArchiveMenuItemBySeoSlug(restaurantSlug: string, itemSlug: st
   return archiveMenuItems.find((item) => item.restaurantId === restaurant.id && item.seoSlug === itemSlug) ?? null
 }
 
-export function searchArchiveMenu(restaurantId: string | null, maxCalories: number, minProtein = 0, limit = 60) {
-  const matching = archiveMenuItems.filter((item) =>
-    (!restaurantId || item.restaurantId === restaurantId)
-    && item.calories !== null
-    && item.calories <= maxCalories
-    && (minProtein <= 0 || (item.protein !== null && item.protein >= minProtein)),
-  )
+export type MacroFilterOptions = {
+  minProtein?: number
+  maxProtein?: number
+  minCarbs?: number
+  maxCarbs?: number
+  minFat?: number
+  maxFat?: number
+}
+
+export function searchArchiveMenu(
+  restaurantId: string | null,
+  maxCalories: number,
+  proteinOrOptions: number | MacroFilterOptions = 0,
+  limit = 60,
+  extraOptions?: MacroFilterOptions,
+) {
+  let minProtein = 0
+  let maxProtein: number | undefined
+  let minCarbs: number | undefined
+  let maxCarbs: number | undefined
+  let minFat: number | undefined
+  let maxFat: number | undefined
+
+  if (typeof proteinOrOptions === 'object' && proteinOrOptions !== null) {
+    minProtein = proteinOrOptions.minProtein ?? 0
+    maxProtein = proteinOrOptions.maxProtein
+    minCarbs = proteinOrOptions.minCarbs
+    maxCarbs = proteinOrOptions.maxCarbs
+    minFat = proteinOrOptions.minFat
+    maxFat = proteinOrOptions.maxFat
+  } else {
+    minProtein = proteinOrOptions
+    if (extraOptions) {
+      maxProtein = extraOptions.maxProtein
+      minCarbs = extraOptions.minCarbs
+      maxCarbs = extraOptions.maxCarbs
+      minFat = extraOptions.minFat
+      maxFat = extraOptions.maxFat
+    }
+  }
+
+  const safeMinProtein = Number.isNaN(minProtein) || minProtein < 0 ? 0 : Math.min(minProtein, 300)
+
+  const matching = archiveMenuItems.filter((item) => {
+    if (restaurantId && item.restaurantId !== restaurantId) return false
+    if (item.calories === null || item.calories > maxCalories) return false
+    if (safeMinProtein > 0 && (item.protein === null || item.protein < safeMinProtein)) return false
+    if (maxProtein !== undefined && (item.protein === null || item.protein > maxProtein)) return false
+    if (maxCarbs !== undefined && (item.carbs === null || item.carbs > maxCarbs)) return false
+    if (minCarbs !== undefined && (item.carbs === null || item.carbs < minCarbs)) return false
+    if (maxFat !== undefined && (item.fat === null || item.fat > maxFat)) return false
+    if (minFat !== undefined && (item.fat === null || item.fat < minFat)) return false
+    return true
+  })
   const itemsByRestaurant = new Map<string, ArchiveMenuItem[]>()
   for (const item of matching) {
     const restaurantItems = itemsByRestaurant.get(item.restaurantId) ?? []
