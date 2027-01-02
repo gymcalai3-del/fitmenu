@@ -466,13 +466,12 @@ export async function POST(request: NextRequest) {
 
       const systemPrompt = buildSystemPrompt()
       const geminiModels = [
-        'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash-lite',
-        'gemini-1.5-flash-8b',
-        'gemini-2.5-pro',
         'gemini-flash-latest',
+        'gemini-3.5-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-3.5-flash-lite',
+        'gemini-flash-lite-latest',
+        'gemini-pro-latest',
       ]
 
       let lastGeminiError = ''
@@ -482,7 +481,7 @@ export async function POST(request: NextRequest) {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
           const geminiRes = await fetch(endpoint, {
             method: 'POST',
-            signal: AbortSignal.timeout(12000),
+            signal: AbortSignal.timeout(8500),
             headers: {
               'Content-Type': 'application/json',
               'x-goog-api-key': geminiApiKey,
