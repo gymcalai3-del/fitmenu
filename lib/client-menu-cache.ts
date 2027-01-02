@@ -148,20 +148,61 @@ export async function loadMenuArchive(): Promise<ArchiveMenuItem[]> {
   return fetchPromise
 }
 
+export type MacroFilterOptions = {
+  minProtein?: number
+  maxProtein?: number
+  minCarbs?: number
+  maxCarbs?: number
+  minFat?: number
+  maxFat?: number
+}
+
 export function searchClientMenuItems(
   allItems: ArchiveMenuItem[],
   restaurantId: string | null,
   maxCalories: number,
-  minProtein = 0,
+  proteinOrOptions: number | MacroFilterOptions = 0,
   limit = 60,
+  extraOptions?: MacroFilterOptions,
 ): { totalMatches: number; truncated: boolean; items: ArchiveMenuItem[] } {
   if (!allItems || allItems.length === 0) {
     return { totalMatches: 0, truncated: false, items: [] }
   }
 
   const safeMax = Number.isNaN(maxCalories) || maxCalories <= 0 ? 3000 : maxCalories
-  const safeMinProtein = Number.isNaN(minProtein) || minProtein < 0 ? 0 : Math.min(minProtein, 300)
   const safeLimit = Number.isNaN(limit) || limit <= 0 ? 60 : Math.min(limit, 200)
+
+  let minProtein = 0
+  let maxProtein: number | undefined
+  let minCarbs: number | undefined
+  let maxCarbs: number | undefined
+  let minFat: number | undefined
+  let maxFat: number | undefined
+
+  if (typeof proteinOrOptions === 'object' && proteinOrOptions !== null) {
+    minProtein = proteinOrOptions.minProtein ?? 0
+    maxProtein = proteinOrOptions.maxProtein
+    minCarbs = proteinOrOptions.minCarbs
+    maxCarbs = proteinOrOptions.maxCarbs
+    minFat = proteinOrOptions.minFat
+    maxFat = proteinOrOptions.maxFat
+  } else {
+    minProtein = proteinOrOptions
+    if (extraOptions) {
+      maxProtein = extraOptions.maxProtein
+      minCarbs = extraOptions.minCarbs
+      maxCarbs = extraOptions.maxCarbs
+      minFat = extraOptions.minFat
+      maxFat = extraOptions.maxFat
+    }
+  }
+
+  const safeMinProtein = Number.isNaN(minProtein) || minProtein < 0 ? 0 : Math.min(minProtein, 300)
+  const safeMaxProtein = maxProtein && !Number.isNaN(maxProtein) && maxProtein > 0 ? maxProtein : undefined
+  const safeMaxCarbs = maxCarbs !== undefined && !Number.isNaN(maxCarbs) && maxCarbs >= 0 ? maxCarbs : undefined
+  const safeMinCarbs = minCarbs !== undefined && !Number.isNaN(minCarbs) && minCarbs > 0 ? minCarbs : undefined
+  const safeMaxFat = maxFat !== undefined && !Number.isNaN(maxFat) && maxFat >= 0 ? maxFat : undefined
+  const safeMinFat = minFat !== undefined && !Number.isNaN(minFat) && minFat > 0 ? minFat : undefined
 
   const matching: ArchiveMenuItem[] = []
   const itemsByRestaurant = new Map<string, ArchiveMenuItem[]>()
@@ -175,6 +216,21 @@ export function searchClientMenuItems(
       continue
     }
     if (safeMinProtein > 0 && (item.protein === null || item.protein < safeMinProtein)) {
+      continue
+    }
+    if (safeMaxProtein !== undefined && (item.protein === null || item.protein > safeMaxProtein)) {
+      continue
+    }
+    if (safeMaxCarbs !== undefined && (item.carbs === null || item.carbs > safeMaxCarbs)) {
+      continue
+    }
+    if (safeMinCarbs !== undefined && (item.carbs === null || item.carbs < safeMinCarbs)) {
+      continue
+    }
+    if (safeMaxFat !== undefined && (item.fat === null || item.fat > safeMaxFat)) {
+      continue
+    }
+    if (safeMinFat !== undefined && (item.fat === null || item.fat < safeMinFat)) {
       continue
     }
 

@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   try {
     const { email, userName } = await request.json()
     if (!email || typeof email !== 'string' || !email.includes('@')) {
-      return NextResponse.json({ error: 'Geçerli bir e-posta adresi gereklidir.' }, { status: 400 })
+      return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 })
     }
 
     const normalizedEmail = email.trim().toLowerCase()
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[Welcome Email API] Error:', error)
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'E-posta gönderilemedi.' },
+      { error: error instanceof Error ? error.message : 'Failed to send welcome email.' },
       { status: 500 },
     )
   }

@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { motion } from 'framer-motion'
-import { Flame, Heart, Search } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowRight, Flame, Heart, Lock, RotateCcw, Search, Sparkles } from 'lucide-react'
 
 import { AccountControls } from '@/components/account-controls'
 import { Button } from '@/components/ui/button'
@@ -46,6 +46,9 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
   const [restaurant, setRestaurant] = useState('all')
   const [target, setTarget] = useState('600')
   const [minProtein, setMinProtein] = useState('')
+  const [maxCarbs, setMaxCarbs] = useState('')
+  const [maxFat, setMaxFat] = useState('')
+  const [proNotice, setProNotice] = useState<string | null>(null)
   const [savedItems, setSavedItems] = useState<ArchiveMenuItem[]>([])
   const [loggingItemId, setLoggingItemId] = useState<string | null>(null)
   const [diaryActionError, setDiaryActionError] = useState('')
@@ -64,7 +67,9 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
   )
 
   const targetCalories = Number(target) || 0
-  const minProteinTarget = Number(minProtein) || 0
+  const minProteinTarget = isPro && minProtein !== '' ? Number(minProtein) || 0 : 0
+  const maxCarbsTarget = isPro && maxCarbs !== '' ? Number(maxCarbs) : undefined
+  const maxFatTarget = isPro && maxFat !== '' ? Number(maxFat) : undefined
 
   // 100% Instant Client-Side Search: 0 server executions, 0 network bandwidth on filtering
   const archiveResult = useMemo(() => {
@@ -75,11 +80,37 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
     const safeProtein = minProteinTarget > 0 ? Math.min(300, minProteinTarget) : 0
     const safeMaxCalories = Math.min(3000, calories)
 
-    return searchClientMenuItems(allArchiveItems, restaurant, safeMaxCalories, safeProtein, 60)
-  }, [allArchiveItems, targetCalories, minProteinTarget, restaurant])
+    return searchClientMenuItems(allArchiveItems, restaurant, safeMaxCalories, {
+      minProtein: safeProtein,
+      maxCarbs: maxCarbsTarget !== undefined && !Number.isNaN(maxCarbsTarget) ? Math.min(400, Math.max(0, maxCarbsTarget)) : undefined,
+      maxFat: maxFatTarget !== undefined && !Number.isNaN(maxFatTarget) ? Math.min(200, Math.max(0, maxFatTarget)) : undefined,
+    }, 60)
+  }, [allArchiveItems, targetCalories, minProteinTarget, maxCarbsTarget, maxFatTarget, restaurant])
 
   const matches = archiveResult.items
   const favoriteItems = savedItems
+
+  const hasActiveFilters = restaurant !== 'all' || target !== '600' || Boolean(minProtein) || Boolean(maxCarbs) || Boolean(maxFat)
+
+  function resetFilters() {
+    setRestaurant('all')
+    setTarget('600')
+    setMinProtein('')
+    setMaxCarbs('')
+    setMaxFat('')
+    setProNotice(null)
+  }
+
+  function handleProLockedFeatureClick(featureLabel: string) {
+    if (isPro) return
+    setProNotice(`${featureLabel} filter is a FitMenu Pro feature. Redirecting to Pro plans...`)
+    const pricingEl = document.getElementById('pricing')
+    if (pricingEl) {
+      pricingEl.scrollIntoView({ behavior: 'smooth' })
+    } else {
+      window.location.href = '#pricing'
+    }
+  }
 
   async function postDiary(body: DiaryEntryInput | ProfileInput) {
     setDiarySaving(true)
@@ -178,23 +209,79 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
           className="scroll-mt-6 rounded-[1.75rem] border border-[#d5ded4] bg-white p-5 shadow-xs sm:p-7"
           aria-labelledby="filter-heading"
         >
-          <div className="mb-5 flex items-end justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Build your plate</p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Build your plate</p>
+                {isPro ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#eef7f0] border border-[#cbe0d0] px-2.5 py-0.5 text-[11px] font-black text-[#244b35]">
+                    <Sparkles className="size-3" /> PRO Macro Filters
+                  </span>
+                ) : (
+                  <a
+                    href="#pricing"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleProLockedFeatureClick('Macro')
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f2] border border-[#d5ded4] px-2.5 py-0.5 text-[11px] font-bold text-[#465b4c] transition hover:border-[#244b35] hover:text-[#244b35]"
+                  >
+                    <Lock className="size-3 text-[#244b35]" /> Unlock Pro Macros
+                  </a>
+                )}
+              </div>
               <h2 id="filter-heading" className="mt-1 text-2xl font-black tracking-[-0.04em]">What are you craving?</h2>
             </div>
-            <span className="hidden rounded-full bg-[#eef2eb] px-3 py-1.5 text-xs font-bold text-[#244b35] sm:block">
-              {archiveResult.totalMatches} matches
-            </span>
+            <div className="flex items-center gap-2">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d5ded4] bg-[#fbfcf9] px-3 py-1.5 text-xs font-semibold text-[#465b4c] transition hover:bg-[#f2f5ef] hover:text-[#17251c]"
+                >
+                  <RotateCcw className="size-3.5" /> Reset
+                </button>
+              )}
+              <span className="rounded-full bg-[#eef2eb] px-3 py-1.5 text-xs font-bold text-[#244b35]">
+                {archiveResult.totalMatches} matches
+              </span>
+            </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end">
-            <label className="grid gap-2 text-sm font-bold" htmlFor="restaurant">
+
+          <AnimatePresence>
+            {proNotice && !isPro && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-4 overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#244b35]/20 bg-[#eef7f0] p-4 text-xs text-[#244b35]">
+                  <div className="flex items-center gap-2.5 font-bold">
+                    <Lock className="size-4 shrink-0" />
+                    <span>{proNotice}</span>
+                  </div>
+                  <a
+                    href="#pricing"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#244b35] px-3.5 py-2 font-black text-white shadow-xs transition hover:bg-[#1a3726]"
+                  >
+                    <span>Upgrade to Pro</span>
+                    <ArrowRight className="size-3.5" />
+                  </a>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+            {/* 1. Restaurant (Free & Pro) */}
+            <label className="grid gap-1.5 text-sm font-bold" htmlFor="restaurant">
               Restaurant
               <select
                 id="restaurant"
                 value={restaurant}
                 onChange={(event) => setRestaurant(event.target.value)}
-                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
+                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-sm font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
               >
                 <option value="all">All restaurants</option>
                 {archiveRestaurants.map(({ id, name }) => (
@@ -204,7 +291,9 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 ))}
               </select>
             </label>
-            <label className="grid gap-2 text-sm font-bold" htmlFor="calories">
+
+            {/* 2. Max calories (Free & Pro) */}
+            <label className="grid gap-1.5 text-sm font-bold" htmlFor="calories">
               Max calories (kcal)
               <input
                 id="calories"
@@ -212,59 +301,179 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                 type="number"
                 min="1"
                 max="3000"
-                placeholder="e.g. 500"
+                placeholder="e.g. 600"
                 value={target}
                 onChange={(event) => setTarget(event.target.value)}
-                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
+                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-sm font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
               />
             </label>
-            <label className="grid gap-2 text-sm font-bold" htmlFor="protein">
-              Min protein (g)
-              <input
-                id="protein"
-                inputMode="numeric"
-                type="number"
-                min="0"
-                max="300"
-                placeholder="e.g. 20"
-                value={minProtein}
-                onChange={(event) => setMinProtein(event.target.value)}
-                className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-4 font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
-              />
-            </label>
-            <Button
-              className="h-12 rounded-xl bg-[#244b35] px-6 font-bold text-white shadow-xs transition hover:bg-[#1a3726]"
-              onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              <Search data-icon="inline-start" /> Find meals
-            </Button>
+
+            {/* 3. Min protein (PRO ONLY) */}
+            <div className="grid gap-1.5 text-sm font-bold">
+              <div className="flex items-center justify-between">
+                <label htmlFor="protein" className="cursor-pointer">Min protein (g)</label>
+                {isPro ? (
+                  <span className="rounded bg-[#eef7f0] px-1.5 py-0.5 text-[10px] font-black text-[#244b35]">PRO</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded bg-[#f0f3ed] px-1.5 py-0.5 text-[10px] font-bold text-[#465b4c]">
+                    <Lock className="size-2.5 text-[#244b35]" /> PRO
+                  </span>
+                )}
+              </div>
+              {isPro ? (
+                <input
+                  id="protein"
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  max="300"
+                  placeholder="e.g. 25"
+                  value={minProtein}
+                  onChange={(event) => setMinProtein(event.target.value)}
+                  className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-sm font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleProLockedFeatureClick('Protein')}
+                  className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
+                >
+                  <span className="text-xs">Unlock (Pro)</span>
+                  <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
+                </button>
+              )}
+            </div>
+
+            {/* 4. Max carbs (PRO ONLY) */}
+            <div className="grid gap-1.5 text-sm font-bold">
+              <div className="flex items-center justify-between">
+                <label htmlFor="carbs" className="cursor-pointer">Max carbs (g)</label>
+                {isPro ? (
+                  <span className="rounded bg-[#eef7f0] px-1.5 py-0.5 text-[10px] font-black text-[#244b35]">PRO</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded bg-[#f0f3ed] px-1.5 py-0.5 text-[10px] font-bold text-[#465b4c]">
+                    <Lock className="size-2.5 text-[#244b35]" /> PRO
+                  </span>
+                )}
+              </div>
+              {isPro ? (
+                <input
+                  id="carbs"
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  max="400"
+                  placeholder="e.g. 40"
+                  value={maxCarbs}
+                  onChange={(event) => setMaxCarbs(event.target.value)}
+                  className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-sm font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleProLockedFeatureClick('Carbs')}
+                  className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
+                >
+                  <span className="text-xs">Unlock (Pro)</span>
+                  <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
+                </button>
+              )}
+            </div>
+
+            {/* 5. Max fat (PRO ONLY) */}
+            <div className="grid gap-1.5 text-sm font-bold">
+              <div className="flex items-center justify-between">
+                <label htmlFor="fat" className="cursor-pointer">Max fat (g)</label>
+                {isPro ? (
+                  <span className="rounded bg-[#eef7f0] px-1.5 py-0.5 text-[10px] font-black text-[#244b35]">PRO</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded bg-[#f0f3ed] px-1.5 py-0.5 text-[10px] font-bold text-[#465b4c]">
+                    <Lock className="size-2.5 text-[#244b35]" /> PRO
+                  </span>
+                )}
+              </div>
+              {isPro ? (
+                <input
+                  id="fat"
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  max="200"
+                  placeholder="e.g. 15"
+                  value={maxFat}
+                  onChange={(event) => setMaxFat(event.target.value)}
+                  className="h-12 rounded-xl border border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-sm font-medium outline-none transition focus:border-[#244b35] focus:ring-4 focus:ring-[#244b35]/15"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleProLockedFeatureClick('Fat')}
+                  className="group relative flex h-12 w-full items-center justify-between rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] px-3.5 text-left text-sm font-medium text-[#708072] transition hover:border-[#244b35] hover:bg-[#f4f7f2]"
+                >
+                  <span className="text-xs">Unlock (Pro)</span>
+                  <Lock className="size-4 text-[#244b35] transition-transform group-hover:scale-110" />
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#eef2eb] pt-4 text-xs">
-            <span className="font-semibold text-[#465b4c]">Quick protein:</span>
-            {[
-              { label: 'Any', value: '0' },
-              { label: '15g+ protein', value: '15' },
-              { label: '25g+ protein', value: '25' },
-              { label: '35g+ high protein', value: '35' },
-              { label: '50g+ athlete', value: '50' },
-            ].map((preset) => {
-              const active = (preset.value === '0' && (!minProtein || minProtein === '0')) || minProtein === preset.value
-              return (
-                <button
-                  key={preset.value}
-                  type="button"
-                  onClick={() => setMinProtein(preset.value === '0' ? '' : preset.value)}
-                  className={`relative rounded-full px-3 py-1 font-bold transition-all ${
-                    active
-                      ? 'bg-[#244b35] text-white shadow-xs'
-                      : 'border border-[#d5ded4] bg-[#fbfcf9] text-[#465b4c] hover:border-[#244b35] hover:text-[#17251c]'
-                  }`}
-                >
-                  <span className="relative z-10">{preset.label}</span>
-                </button>
-              )
-            })}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#eef2eb] pt-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-[#465b4c]">Quick macros:</span>
+              {[
+                { label: 'Any', protein: '', carbs: '', fat: '' },
+                { label: 'High Protein (30g+)', protein: '30', carbs: '', fat: '' },
+                { label: 'Low Carb (<20g)', protein: '', carbs: '20', fat: '' },
+                { label: 'Low Fat (<12g)', protein: '', carbs: '', fat: '12' },
+                { label: 'Keto (<10g C, 25g+ P)', protein: '25', carbs: '10', fat: '' },
+                { label: 'Athlete (40g+ P, <15g F)', protein: '40', carbs: '', fat: '15' },
+              ].map((preset) => {
+                const active = isPro && (
+                  (preset.label === 'Any' && !minProtein && !maxCarbs && !maxFat) ||
+                  (preset.protein === minProtein && preset.carbs === maxCarbs && preset.fat === maxFat && (minProtein || maxCarbs || maxFat))
+                )
+
+                if (!isPro) {
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => handleProLockedFeatureClick(preset.label)}
+                      className="group inline-flex items-center gap-1.5 rounded-full border border-[#d5ded4] bg-[#fbfcf9] px-3 py-1 font-semibold text-[#465b4c] transition hover:border-[#244b35] hover:text-[#17251c]"
+                    >
+                      <span>{preset.label}</span>
+                      <Lock className="size-3 text-[#244b35]" />
+                    </button>
+                  )
+                }
+
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setMinProtein(preset.protein)
+                      setMaxCarbs(preset.carbs)
+                      setMaxFat(preset.fat)
+                    }}
+                    className={`relative rounded-full px-3 py-1 font-bold transition-all ${
+                      active
+                        ? 'bg-[#244b35] text-white shadow-xs'
+                        : 'border border-[#d5ded4] bg-[#fbfcf9] text-[#465b4c] hover:border-[#244b35] hover:text-[#17251c]'
+                    }`}
+                  >
+                    <span>{preset.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <Button
+              className="h-10 rounded-xl bg-[#244b35] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a3726]"
+              onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              <Search data-icon="inline-start" className="size-3.5" /> Find meals
+            </Button>
           </div>
         </section>
 
@@ -274,8 +483,11 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#465b4c]">Your shortlist</p>
               <h2 id="results-heading" className="mt-1 text-3xl font-black tracking-[-0.05em]">Meals that fit</h2>
             </div>
-            <p className="text-sm text-[#465b4c]">
-              Under {targetCalories} calories{minProteinTarget > 0 ? ` · At least ${minProteinTarget}g protein` : ''}
+            <p className="text-sm font-medium text-[#465b4c]">
+              Under {targetCalories} calories
+              {isPro && minProteinTarget > 0 ? ` · At least ${minProteinTarget}g protein` : ''}
+              {isPro && maxCarbsTarget !== undefined ? ` · Max ${maxCarbsTarget}g carbs` : ''}
+              {isPro && maxFatTarget !== undefined ? ` · Max ${maxFatTarget}g fat` : ''}
             </p>
           </div>
           {archiveLoading && (
@@ -357,8 +569,16 @@ export function FitMenuHome({ archiveRestaurants, isPro, isAdmin, userEmail }: F
                         value={item.protein}
                         highlight={minProteinTarget > 0 && item.protein !== null && item.protein >= minProteinTarget}
                       />
-                      <Macro label={item.carbsLabel ?? 'Carbs'} value={item.carbs} />
-                      <Macro label="Fat" value={item.fat} />
+                      <Macro
+                        label={item.carbsLabel ?? 'Carbs'}
+                        value={item.carbs}
+                        highlight={maxCarbsTarget !== undefined && item.carbs !== null && item.carbs <= maxCarbsTarget}
+                      />
+                      <Macro
+                        label="Fat"
+                        value={item.fat}
+                        highlight={maxFatTarget !== undefined && item.fat !== null && item.fat <= maxFatTarget}
+                      />
                     </div>
                     {isPro ? (
                       <details open className="mt-3 border-t border-[#eef2eb] pt-3">

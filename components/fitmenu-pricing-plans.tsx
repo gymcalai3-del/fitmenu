@@ -10,6 +10,7 @@ const annualSavings = monthlyPrice * 12 - annualPrice
 const annualDiscount = Math.round((annualSavings / (monthlyPrice * 12)) * 100)
 
 const features = [
+  'Advanced macro filters (Protein, Carbs, Fat)',
   'Personalized daily calorie and macro estimates',
   'Restaurant and manual meal diary',
   'AI meal photo nutrition estimates',
