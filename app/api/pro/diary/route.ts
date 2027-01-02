@@ -83,9 +83,9 @@ export async function GET() {
         fat_g: fatTarget,
         carbohydrate_g: carbTarget,
         status: hasStrictMedicalFlags ? 'professional_guidance_required' : 'estimate',
-        message_tr: hasStrictMedicalFlags
-          ? 'Belirtilen sağlık durumları için otomatik hedef yerine uzman diyetisyen rehberliği önerilir.'
-          : 'Kişisel profilinize ve hedefinize göre hesaplanmış günlük kalori ve makro hedefleriniz.',
+        message_en: hasStrictMedicalFlags
+          ? 'For the indicated health conditions, professional clinical nutrition guidance is recommended.'
+          : 'Personalized daily calorie and macro targets calculated for your body metrics and fitness goal.',
       }
     }
 
