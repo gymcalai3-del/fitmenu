@@ -10,14 +10,14 @@ export function FitMenuFooter() {
     <footer className="mt-14 border-t border-[#d5ded4] pt-6 text-xs text-[#465b4c]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium tracking-tight">FitMenu · Founder: Enes Cinar Ulus</span>
+          <span className="font-medium tracking-tight">FitMenu · Founder: Enes Çınar Ulus</span>
           <div className="flex items-center gap-2 text-[#465b4c]">
             <a
               href={TIKTOK_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold transition hover:text-[#244b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
-              aria-label="Enes Cinar Ulus TikTok Profile"
+              aria-label="Enes Çınar Ulus TikTok Profile"
             >
               · TikTok
             </a>
@@ -26,7 +26,7 @@ export function FitMenuFooter() {
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold transition hover:text-[#244b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
-              aria-label="Enes Cinar Ulus Instagram Profile"
+              aria-label="Enes Çınar Ulus Instagram Profile"
             >
               · Instagram
             </a>
@@ -35,7 +35,7 @@ export function FitMenuFooter() {
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold transition hover:text-[#244b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
-              aria-label="Enes Cinar Ulus YouTube Profile"
+              aria-label="Enes Çınar Ulus YouTube Profile"
             >
               · YouTube
             </a>

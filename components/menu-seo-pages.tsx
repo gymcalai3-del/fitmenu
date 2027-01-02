@@ -24,7 +24,7 @@ function PageHeader() {
 }
 
 function PageFooter() {
-  return <footer className="mt-10 border-t border-[#293029] py-6 text-xs leading-5 text-[#879087]">Nutrition values reflect published menu data when available. Portions, recipes, and restaurant offerings may vary. Information is for general reference and is not medical advice. <Link href="/about" className="text-[#d4ff86] underline underline-offset-4">About FitMenu and its founder, Enes Cinar Ulus</Link>.</footer>
+  return <footer className="mt-10 border-t border-[#293029] py-6 text-xs leading-5 text-[#879087]">Nutrition values reflect published menu data when available. Portions, recipes, and restaurant offerings may vary. Information is for general reference and is not medical advice. <Link href="/about" className="text-[#d4ff86] underline underline-offset-4">About FitMenu and its founder, Enes Çınar Ulus</Link>.</footer>
 }
 
 export function RestaurantSeoPage({ restaurant, items }: { restaurant: { name: string; slug: string }; items: ArchiveMenuItem[] }) {

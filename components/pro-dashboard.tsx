@@ -128,7 +128,7 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
         body: JSON.stringify(body),
       })
       const resData = await response.json().catch(() => null)
-      if (!response.ok) throw new Error(resData?.error ?? 'The daily diary could not be updated.')
+      if (!response.ok) throw new Error(resData?.error ?? 'Günlük güncellenemedi.')
       await mutateDiary()
     } finally {
       setDiarySaving(false)
@@ -141,7 +141,7 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
     try {
       const response = await fetch(`/api/pro/diary?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
       const resData = await response.json().catch(() => null)
-      if (!response.ok) throw new Error(resData?.error ?? 'The meal could not be removed.')
+      if (!response.ok) throw new Error(resData?.error ?? 'Öğün silinemedi.')
       await mutateDiary()
     } finally {
       setDiarySaving(false)
@@ -166,12 +166,12 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
       <section className="mt-8 rounded-[2rem] border border-[#d5ded4] bg-white p-6 sm:p-9 shadow-xs" aria-labelledby="dashboard-heading">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-black uppercase tracking-[0.18em] text-[#244b35]">Pro Kitchen & Dashboard</span>
+            <span className="text-xs font-black uppercase tracking-[0.18em] text-[#244b35]">Pro Kitchen & Rutin</span>
             <h1 id="dashboard-heading" className="mt-2 text-3xl font-black tracking-[-0.05em] text-[#17251c] sm:text-4xl">
-              Goal-Driven Nutrition Management
+              Hedef odaklı beslenme yönetimi.
             </h1>
             <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-[#465b4c]">
-              Analyze any meal with AI vision, view verified macro values instantly, and track your daily calorie targets.
+              Yapay zeka tabak analizi ile makro değerlerini anında görüntüleyin ve günlük rutininize işleyin.
             </p>
           </div>
           <button
@@ -186,46 +186,46 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
             ) : (
               <RefreshCw aria-hidden="true" className="size-4 text-[#244b35]" />
             )}{' '}
-            Refresh
+            Yenile
           </button>
         </div>
 
         {checkoutError && (
           <p className="mt-6 rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-4 text-sm font-medium text-[#b91c1c]" role="alert">
-            Secure checkout could not be completed. Please try again.
+            Güvenli ödeme işlemi tamamlanamadı. Lütfen tekrar deneyiniz.
           </p>
         )}
 
         {isChecking ? (
           <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-12 text-center" role="status">
             <LoaderCircle aria-hidden="true" className="size-8 animate-spin text-[#244b35]" />
-            <p className="mt-4 text-base font-bold text-[#17251c]">Verifying your Pro access…</p>
-            <p className="mt-1 text-xs text-[#60685d]">Checking account session status</p>
+            <p className="mt-4 text-base font-bold text-[#17251c]">Pro erişiminiz doğrulanıyor…</p>
+            <p className="mt-1 text-xs text-[#60685d]">Hesap oturumu kontrol ediliyor</p>
           </div>
         ) : error && !active ? (
           <div className="mt-6 rounded-xl border border-[#fed7d7] bg-[#fff5f5] p-4 text-sm text-[#b91c1c]" role="alert">
-            <p className="font-bold">Your subscription status could not be verified.</p>
+            <p className="font-bold">Abonelik durumunuz şu anda doğrulanamadı.</p>
             <button
               type="button"
               onClick={() => void mutate()}
               className="mt-2 text-xs font-bold text-[#244b35] underline underline-offset-4 hover:text-[#1a3726]"
             >
-              Try again
+              Tekrar dene
             </button>
           </div>
         ) : !active ? (
           <div className="mt-7 rounded-2xl border border-[#cbe0d0] bg-[#f3f9f4] p-6 sm:p-7">
             <p className="text-base font-black text-[#244b35]">
-              {checkoutReturned ? 'Awaiting payment confirmation…' : 'Unlock full features with FitMenu Pro.'}
+              {checkoutReturned ? 'Ödeme onayınız bekleniyor…' : 'FitMenu Pro ile tüm özellikleri açın.'}
             </p>
             <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-[#35412c]">
-              Get unlimited AI meal scans, complete 22,000+ restaurant nutrition, and daily macro tracking.
+              Günlük kalori/makro rutini, sınırsız tabak analizi ve menü eşleştiriciyi hemen kullanmaya başlayın.
             </p>
             <a
               href="/api/pro/checkout?billing=yearly"
               className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-6 text-sm font-bold text-white transition hover:bg-[#1a3726] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35]"
             >
-              Continue to Secure Checkout <span aria-hidden="true">→</span>
+              Güvenli Ödemeye Devam Et <span aria-hidden="true">→</span>
             </a>
           </div>
         ) : (
@@ -251,9 +251,9 @@ export function ProDashboard({ initialIsPro, initialIsAdmin, userEmail, checkout
       </section>
 
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#60685d]">
-        <p>FitMenu Pro · High-Speed Optimized Nutrition Infrastructure</p>
+        <p>FitMenu Pro · Yüksek Hızlı Optimize Veri Altyapısı</p>
         <span className="inline-flex items-center gap-1.5 font-medium">
-          <Check aria-hidden="true" className="size-4 text-[#244b35]" /> Secure Session with Supabase
+          <Check aria-hidden="true" className="size-4 text-[#244b35]" /> Supabase ile Güvenli Oturum
         </span>
       </footer>
     </main>

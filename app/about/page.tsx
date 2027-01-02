@@ -11,12 +11,12 @@ const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ciko.build?fqnt=MTh1anp
 const YOUTUBE_PROFILE_URL = 'https://www.youtube.com/@ciko.build01?si=LEWrJhULauyWZE6v'
 
 export const metadata: Metadata = {
-  title: 'About FitMenu | Founder Enes Cinar Ulus (born December 2011)',
-  description: 'Learn about FitMenu and its founder, Enes Cinar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis. Contact: gymcalai3@gmail.com.',
+  title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
+  description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis. Contact: gymcalai3@gmail.com.',
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
-    title: 'About FitMenu | Founder Enes Cinar Ulus (born December 2011)',
-    description: 'Learn about FitMenu and its founder, Enes Cinar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis.',
+    title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
+    description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011). FitMenu provides restaurant calorie comparisons and AI meal photo analysis.',
     url: `${SITE_URL}/about`,
     siteName: 'FitMenu',
     images: [
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         url: FOUNDER_PHOTO_BLOB,
         width: 1200,
         height: 1200,
-        alt: 'Enes Cinar Ulus - Founder of FitMenu (Born December 2011)',
+        alt: 'Enes Çınar Ulus - Founder of FitMenu (Born December 2011)',
       },
       {
         url: `${SITE_URL}/fitmenu-logo.jpeg`,
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About FitMenu | Founder Enes Cinar Ulus (born December 2011)',
-    description: 'Learn about FitMenu and its founder, Enes Cinar Ulus (born December 2011).',
+    title: 'About FitMenu | Founder Enes Çınar Ulus (born December 2011)',
+    description: 'Learn about FitMenu and its founder, Enes Çınar Ulus (born December 2011).',
     images: [FOUNDER_PHOTO_BLOB],
   },
 }
@@ -48,19 +48,19 @@ const aboutStructuredData = {
   '@type': 'AboutPage',
   name: 'About FitMenu',
   url: `${SITE_URL}/about`,
-  description: 'FitMenu was founded by Enes Cinar Ulus (born December 2011) to simplify restaurant calories, macros, and healthy dining decisions with AI-powered meal analysis.',
+  description: 'FitMenu was founded by Enes Çınar Ulus (born December 2011) to simplify restaurant calories, macros, and healthy dining decisions with AI-powered meal analysis.',
   mainEntity: {
     '@type': 'Person',
-    name: 'Enes Cinar Ulus',
+    name: 'Enes Çınar Ulus',
     alternateName: ['Enes Cinar Ulus', 'ciko.build', 'cikobuild'],
     birthDate: '2011-12',
     jobTitle: 'Founder and Developer',
-    description: 'Enes Cinar Ulus is a young entrepreneur born in December 2011 and the creator and lead developer of FitMenu.',
+    description: 'Enes Çınar Ulus is a young entrepreneur born in December 2011 and the creator and lead developer of FitMenu.',
     image: {
       '@type': 'ImageObject',
       url: FOUNDER_PHOTO_BLOB,
       contentUrl: FOUNDER_PHOTO_BLOB,
-      caption: 'Enes Cinar Ulus - Founder and Creator of FitMenu',
+      caption: 'Enes Çınar Ulus - Founder and Creator of FitMenu',
       author: 'FitMenu',
     },
     worksFor: {
@@ -104,8 +104,8 @@ const sections = [
             <div className="relative size-28 shrink-0 overflow-hidden rounded-2xl border-2 border-[#b7ff2a]/40 bg-[#1a201a] shadow-md sm:size-32">
               <img
                 src={FOUNDER_PHOTO_LOCAL}
-                alt="Enes Cinar Ulus - Founder of FitMenu (Born December 2011)"
-                title="Enes Cinar Ulus - FitMenu Founder"
+                alt="Enes Çınar Ulus - Founder of FitMenu (Born December 2011)"
+                title="Enes Çınar Ulus - FitMenu Founder"
                 className="size-full object-cover"
                 loading="eager"
               />
@@ -115,7 +115,7 @@ const sections = [
                 Founder & Developer
               </div>
               <h3 className="text-xl font-black tracking-tight text-[#f4f7f2] sm:text-2xl">
-                Enes Cinar Ulus
+                Enes Çınar Ulus
               </h3>
               <p className="text-xs font-semibold text-[#8ca080]">
                 Born December 2011 · Software Developer & Entrepreneur

@@ -74,8 +74,8 @@ export type DiaryProfile = {
   fat_g?: number | null
   carbohydrate_g?: number | null
   status?: 'estimate' | 'professional_guidance_required'
-  message_en?: string
-  caution_en?: string
+  message_tr?: string
+  caution_tr?: string
 }
 
 export type DiaryEntry = {
@@ -113,48 +113,48 @@ const goalDetails: Record<
   { label: string; desc: string; icon: typeof TrendingDown; badge: string; color: string }
 > = {
   lose_weight: {
-    label: 'Fat Loss & Deficit',
-    desc: 'Controlled calorie deficit (-450 kcal) with high protein retention',
+    label: 'Kilo Verme & Yağ Yakımı',
+    desc: 'Kontrollü kalori açığı (-450 kcal), yüksek protein koruması',
     icon: TrendingDown,
-    badge: 'Fat Loss (Deficit)',
+    badge: 'Yağ Yakımı (Defisit)',
     color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
   },
   maintain: {
-    label: 'Maintenance & Energy',
-    desc: 'Optimal energy balance, stable lean mass, and metabolic vitality',
+    label: 'Kilo Koruma & Performans',
+    desc: 'Enerji dengesi, stabil kas kütlesi ve optimal metabolizma',
     icon: Scale,
-    badge: 'Balance (Maintenance)',
+    badge: 'Denge (Bakım)',
     color: 'text-blue-700 bg-blue-50 border-blue-200',
   },
   build_muscle: {
-    label: 'Muscle Growth & Hypertrophy',
-    desc: 'Clean surplus (+350 kcal) focused on hypertrophy and strength gains',
+    label: 'Kas Kazanımı & Hacim',
+    desc: 'Temiz kalori fazlası (+350 kcal), hipertrofi odaklı protein',
     icon: Dumbbell,
-    badge: 'Hypertrophy (Surplus)',
+    badge: 'Kas Gelişimi (Surplus)',
     color: 'text-amber-700 bg-amber-50 border-amber-200',
   },
 }
 
 const activityLabels: Record<ActivityLevel, { label: string; sub: string }> = {
-  sedentary: { label: 'Sedentary / Desk Job', sub: 'Little or no exercise (BMR x 1.2)' },
-  light: { label: 'Light Activity', sub: '1-3 days/week light training (BMR x 1.375)' },
-  moderate: { label: 'Moderate Training', sub: '3-5 days/week workouts (BMR x 1.55)' },
-  high: { label: 'High Intensity', sub: '6-7 days/week hard training (BMR x 1.725)' },
-  very_high: { label: 'Athlete / Heavy Physical Labor', sub: '2x training or heavy labor (BMR x 1.9)' },
+  sedentary: { label: 'Hareketsiz / Masa Başı', sub: 'Haftada 0-1 hafif egzersiz (BMR x 1.2)' },
+  light: { label: 'Hafif Hareketli', sub: 'Haftada 1-3 gün spor / yürüyüş (BMR x 1.375)' },
+  moderate: { label: 'Orta Düzey Spor', sub: 'Haftada 3-5 gün antrenman (BMR x 1.55)' },
+  high: { label: 'Yüksek Aktivite', sub: 'Haftada 6-7 gün yoğun antrenman (BMR x 1.725)' },
+  very_high: { label: 'Profesyonel Atlet / Ağır İş', sub: 'Günde çift antrenman veya ağır fiziksel iş (BMR x 1.9)' },
 }
 
 const medicalFlagOptions: Array<{ value: MedicalFlag; label: string }> = [
-  { value: 'pregnancy', label: 'Pregnancy' },
-  { value: 'breastfeeding', label: 'Breastfeeding' },
-  { value: 'eating_disorder_or_concern', label: 'History of eating concerns' },
-  { value: 'kidney_disease', label: 'Renal / Kidney considerations' },
-  { value: 'liver_disease', label: 'Hepatic / Liver condition' },
-  { value: 'diabetes_or_glucose_lowering_medicine', label: 'Diabetes / Glucose regulation' },
-  { value: 'cancer_or_active_treatment', label: 'Active medical therapy' },
-  { value: 'malabsorption_or_gastrointestinal_disease', label: 'GI / Malabsorption sensitive' },
-  { value: 'bariatric_surgery', label: 'Bariatric surgery history' },
-  { value: 'unintentional_weight_change', label: 'Rapid unintentional weight shift' },
-  { value: 'other_medical_diet', label: 'Specialized clinical diet' },
+  { value: 'pregnancy', label: 'Hamilelik' },
+  { value: 'breastfeeding', label: 'Emzirme Dönemi' },
+  { value: 'eating_disorder_or_concern', label: 'Yeme bozukluğu geçmişi' },
+  { value: 'kidney_disease', label: 'Böbrek rahatsızlığı' },
+  { value: 'liver_disease', label: 'Karaciğer rahatsızlığı' },
+  { value: 'diabetes_or_glucose_lowering_medicine', label: 'Diyabet / İnsülin kullanımı' },
+  { value: 'cancer_or_active_treatment', label: 'Aktif tedavi süreci' },
+  { value: 'malabsorption_or_gastrointestinal_disease', label: 'Sindirim / Emilim hassasiyeti' },
+  { value: 'bariatric_surgery', label: 'Bariyatrik cerrahi' },
+  { value: 'unintentional_weight_change', label: 'İstemsiz hızlı kilo değişimi' },
+  { value: 'other_medical_diet', label: 'Özel tıbbi diyet gereksinimi' },
 ]
 
 export function ProDailyDiary({
@@ -238,9 +238,9 @@ export function ProDailyDiary({
         medicalFlags: selectedMedicalFlags,
       })
       setEditing(false)
-      setMessage('Daily calorie and macro targets updated successfully.')
+      setMessage('Günlük kalori ve makro hedefleriniz başarıyla güncellendi.')
     } catch (saveError) {
-      setMessage(saveError instanceof Error ? saveError.message : 'Targets could not be saved.')
+      setMessage(saveError instanceof Error ? saveError.message : 'Hedefleriniz kaydedilemedi.')
     }
   }
 
@@ -263,9 +263,9 @@ export function ProDailyDiary({
       setProtein('')
       setCarbs('')
       setFat('')
-      setMessage('Meal successfully logged to your daily diary.')
+      setMessage('Öğün günlük rutine eklendi.')
     } catch (saveError) {
-      setMessage(saveError instanceof Error ? saveError.message : 'An error occurred while logging the meal.')
+      setMessage(saveError instanceof Error ? saveError.message : 'Öğün eklenirken hata oluştu.')
     }
   }
 
@@ -273,12 +273,13 @@ export function ProDailyDiary({
     try {
       await onDeleteEntry(id)
     } catch (deleteError) {
-      setMessage(deleteError instanceof Error ? deleteError.message : 'The meal could not be removed.')
+      setMessage(deleteError instanceof Error ? deleteError.message : 'Öğün silinemedi.')
     }
   }
 
   const profile = data?.profile
 
+  // Robust target resolution: NEVER NULL when goal or profile exists
   const activeGoal = profile?.goal ?? goal ?? 'lose_weight'
   const calorieTarget =
     profile?.calorie_target ??
@@ -311,18 +312,18 @@ export function ProDailyDiary({
   const activeGoalInfo = goalDetails[activeGoal] || goalDetails.maintain
 
   const dayLabel = data?.date
-    ? new Date(`${data.date}T12:00:00Z`).toLocaleDateString('en-US', {
+    ? new Date(`${data.date}T12:00:00Z`).toLocaleDateString('tr-TR', {
         weekday: 'long',
-        month: 'short',
+        month: 'long',
         day: 'numeric',
         timeZone: 'UTC',
       })
-    : 'Today'
+    : 'Bugün'
 
   return (
     <section
       id="daily-diary"
-      className="my-6 scroll-mt-6 rounded-[2rem] border border-[#d5ded4] bg-white p-5 sm:p-8 shadow-xs text-[#17251c] max-w-full overflow-hidden"
+      className="my-8 scroll-mt-6 rounded-[2rem] border border-[#d5ded4] bg-white p-5 sm:p-8 shadow-xs text-[#17251c] max-w-full overflow-hidden"
       aria-labelledby="daily-diary-heading"
     >
       {/* Top Bar Header */}
@@ -335,17 +336,17 @@ export function ProDailyDiary({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#244b35]">FitMenu Pro</span>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#eef7f0] px-2.5 py-0.5 text-[11px] font-bold text-[#244b35]">
-                <CheckCircle2 className="size-3" /> Daily Diary
+                <CheckCircle2 className="size-3" /> Günlük Rutin
               </span>
               <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${activeGoalInfo.color}`}>
                 <activeGoalInfo.icon className="size-3" /> {activeGoalInfo.badge}
               </span>
             </div>
             <h2 id="daily-diary-heading" className="mt-1 text-2xl sm:text-3xl font-black tracking-[-0.04em] text-[#17251c] truncate">
-              Daily Macro & Nutrition Tracker
+              Günlük Beslenme & Kalori Rutini
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-[#465b4c]">
-              {dayLabel} · Real-time synchronization with 22,000+ restaurant items and AI plate scans
+              {dayLabel} · Veriler ve hedefler her gün otomatik senkronize edilir
             </p>
           </div>
         </div>
@@ -363,7 +364,7 @@ export function ProDailyDiary({
             className="h-9 rounded-xl border-[#d5ded4] text-xs font-bold text-[#244b35] hover:bg-[#eef7f0] hover:border-[#244b35]"
           >
             <Target className="mr-1.5 size-3.5" />
-            {editing ? 'Show Summary' : 'Edit Target Goals'}
+            {editing ? 'Özeti Göster' : 'Hedefi Düzenle'}
           </Button>
         </div>
       </div>
@@ -372,41 +373,41 @@ export function ProDailyDiary({
         <div className="mt-6 rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-6 text-sm text-[#465b4c]">
           <div className="flex items-center gap-2 text-base font-bold text-[#17251c]">
             <Sparkles className="size-5 text-[#244b35]" />
-            <span>Personalize Your Daily Nutrition Diary with FitMenu Pro</span>
+            <span>FitMenu Pro ile Günlük Rutininizi Kişiselleştirin</span>
           </div>
           <p className="mt-2 leading-6">
-            Calculate clinical calorie and macro targets using your basal metabolic rate, activity level, and specific fitness goals (fat loss, muscle building, maintenance). Log meals instantly with one click from 21,618+ restaurant menus or AI photo scans.
+            Kişisel bazal metabolizma hızınıza, hedefinize (yağ yakımı, kas kazanımı, kilo koruma) ve aktivitenize göre akıllı makro/kalori hedeflerinizi belirleyin ve restoran menülerinden tek tıkla öğün kaydedin.
           </p>
           <a
             href="#pricing"
             className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#244b35] px-6 text-sm font-bold text-white transition hover:bg-[#1a3726] shadow-xs"
           >
-            Unlock FitMenu Pro
+            FitMenu Pro&apos;ya Geçiş Yap
           </a>
         </div>
       ) : loading ? (
         <div className="mt-6 rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-8 text-center text-sm text-[#465b4c]" role="status">
           <Activity className="mx-auto size-6 animate-pulse text-[#244b35]" />
-          <p className="mt-2 font-bold text-[#17251c]">Loading your daily diary…</p>
+          <p className="mt-2 font-bold text-[#17251c]">Günlük rutininiz yükleniyor…</p>
         </div>
       ) : editing ? (
         /* Target & Profile Form */
         <form onSubmit={saveProfile} className="mt-6 rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-5 sm:p-7 max-w-full">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-black text-[#17251c]">Configure Your Body Metrics & Fitness Goal</h3>
+              <h3 className="text-lg font-black text-[#17251c]">Hedef ve Fiziksel Profilinizi Belirleyin</h3>
               <p className="mt-1 text-xs sm:text-sm text-[#465b4c]">
-                Calculated using the clinical Mifflin–St Jeor formula and activity multipliers for accurate macro distribution.
+                Mifflin–St Jeor klinik formülü ve aktivite çarpanı ile kişiye özel kalori & protein hedefi hesaplanır.
               </p>
             </div>
             <span className="rounded-full bg-[#eef7f0] px-3 py-1 text-xs font-bold text-[#244b35]">
-              Live Target: ~{previewTargets.calories} kcal
+              Canlı Hesaplama: ~{previewTargets.calories} kcal
             </span>
           </div>
 
           {/* Goal Selector Cards */}
           <div className="mt-5">
-            <label className="text-xs font-bold text-[#35412c]">Primary Goal</label>
+            <label className="text-xs font-bold text-[#35412c]">Ana Hedefiniz</label>
             <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(['lose_weight', 'maintain', 'build_muscle'] as DiaryGoal[]).map((g) => {
                 const details = goalDetails[g]
@@ -436,7 +437,7 @@ export function ProDailyDiary({
           {/* Metric Inputs */}
           <div className="mt-5 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             <label className="grid gap-1.5 text-xs font-bold text-[#35412c]">
-              Height (cm)
+              Boy (cm)
               <input
                 required
                 type="number"
@@ -450,7 +451,7 @@ export function ProDailyDiary({
             </label>
 
             <label className="grid gap-1.5 text-xs font-bold text-[#35412c]">
-              Weight (kg)
+              Kilo (kg)
               <input
                 required
                 type="number"
@@ -464,7 +465,7 @@ export function ProDailyDiary({
             </label>
 
             <label className="grid gap-1.5 text-xs font-bold text-[#35412c]">
-              Age (years)
+              Yaş
               <input
                 required
                 type="number"
@@ -478,19 +479,19 @@ export function ProDailyDiary({
             </label>
 
             <label className="grid gap-1.5 text-xs font-bold text-[#35412c]">
-              Biological Equation Factor
+              Biyolojik Cinsiyet (Formül Katsayısı)
               <select
                 value={sexForEquation}
                 onChange={(event) => setSexForEquation(event.target.value as EquationSex)}
                 className="h-11 rounded-xl border border-[#d5ded4] bg-white px-3.5 text-sm font-medium text-[#17251c] outline-none transition focus:border-[#244b35] focus:ring-2 focus:ring-[#244b35]/15"
               >
-                <option value="male">Male Coefficient (+5)</option>
-                <option value="female">Female Coefficient (-161)</option>
+                <option value="male">Erkek Formülü (+5)</option>
+                <option value="female">Kadın Formülü (-161)</option>
               </select>
             </label>
 
             <label className="grid gap-1.5 text-xs font-bold text-[#35412c] sm:col-span-2">
-              Daily Activity Level
+              Günlük Aktivite Seviyesi
               <select
                 required
                 value={activityLevel}
@@ -508,9 +509,9 @@ export function ProDailyDiary({
 
           {/* Special Health Considerations */}
           <fieldset className="mt-5 rounded-xl border border-[#d5ded4] bg-white p-4">
-            <legend className="px-1 text-xs font-bold text-[#35412c]">Clinical or Dietary Considerations (Optional)</legend>
+            <legend className="px-1 text-xs font-bold text-[#35412c]">Özel Sağlık veya Diyet Durumu (Opsiyonel)</legend>
             <p className="mb-3 text-xs leading-5 text-[#60685d]">
-              Select any conditions that require tailored nutritional boundaries.
+              Herhangi bir klinik durum seçildiğinde sistem kişiselleştirilmiş rehberlik önerisi ekler.
             </p>
             <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {medicalFlagOptions.map(({ value, label }) => (
@@ -538,14 +539,14 @@ export function ProDailyDiary({
               disabled={saving}
               className="min-h-11 rounded-xl bg-[#244b35] px-6 font-bold text-white hover:bg-[#1a3726] shadow-xs disabled:opacity-60"
             >
-              {saving ? 'Calculating & Saving…' : 'Update Macro Targets'}
+              {saving ? 'Hesaplanıyor & Kaydediliyor…' : 'Hedeflerimi Güncelle'}
             </Button>
             <button
               type="button"
               onClick={() => setEditing(false)}
               className="min-h-11 px-4 text-sm font-bold text-[#465b4c] hover:text-[#17251c]"
             >
-              Cancel
+              Vazgeç
             </button>
           </div>
         </form>
@@ -558,7 +559,7 @@ export function ProDailyDiary({
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#60685d]">
                   <Flame className="size-4 text-[#244b35]" />
-                  <span>Daily Calorie Balance</span>
+                  <span>Günlük Kalori Dengesi</span>
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="text-3xl sm:text-4xl font-black tracking-tight text-[#17251c]">
@@ -567,15 +568,15 @@ export function ProDailyDiary({
                   <span className="text-base font-bold text-[#60685d]">/ {calorieTarget.toLocaleString()} kcal</span>
                 </div>
                 <p className="mt-1 text-xs font-semibold text-[#465b4c]">
-                  Goal Strategy: <span className="font-bold text-[#17251c]">{activeGoalInfo.label}</span>
+                  Hedef: <span className="font-bold text-[#17251c]">{activeGoalInfo.label}</span>
                 </p>
               </div>
 
               <div className="sm:text-right">
                 <div className="inline-block rounded-2xl bg-white px-4 py-3 border border-[#d5ded4] shadow-2xs">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#60685d]">Remaining Budget</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#60685d]">Kalan Enerji</p>
                   <p className={`text-2xl sm:text-3xl font-black tracking-tight ${isOverCalories ? 'text-red-600' : 'text-[#244b35]'}`}>
-                    {isOverCalories ? `+${(caloriesLogged - calorieTarget).toLocaleString()} kcal Over` : `${remainingCalories.toLocaleString()} kcal`}
+                    {isOverCalories ? `+${(caloriesLogged - calorieTarget).toLocaleString()} kcal Aşıldı` : `${remainingCalories.toLocaleString()} kcal`}
                   </p>
                 </div>
               </div>
@@ -584,13 +585,13 @@ export function ProDailyDiary({
             {/* Calorie Progress Bar */}
             <div className="mt-5">
               <div className="flex justify-between text-xs font-bold text-[#465b4c] mb-1.5">
-                <span>Consumed: {calorieProgress}%</span>
-                <span>{isOverCalories ? 'Target Exceeded' : `${remainingCalories} kcal Remaining`}</span>
+                <span>Tamamlanan: %{calorieProgress}</span>
+                <span>{isOverCalories ? 'Hedef Aşıldı' : `${remainingCalories} kcal Kalan`}</span>
               </div>
               <div
                 className="h-3.5 overflow-hidden rounded-full bg-[#e3eae1]"
                 role="progressbar"
-                aria-label="Daily Calorie Target Progress"
+                aria-label="Günlük Kalori Hedefi İlerlemesi"
                 aria-valuemin={0}
                 aria-valuemax={calorieTarget}
                 aria-valuenow={Math.min(caloriesLogged, calorieTarget)}
@@ -611,7 +612,7 @@ export function ProDailyDiary({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#1e4830]">Protein</span>
                   <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
-                    {proteinProgress}%
+                    %{proteinProgress}
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-1.5">
@@ -626,9 +627,9 @@ export function ProDailyDiary({
               {/* Carbs */}
               <div className="rounded-xl border border-[#d5ded4] bg-white p-4 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#60685d]">Carbohydrates</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#60685d]">Karbonhidrat</span>
                   <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-700">
-                    {carbsProgress}%
+                    %{carbsProgress}
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-1.5">
@@ -643,9 +644,9 @@ export function ProDailyDiary({
               {/* Fat */}
               <div className="rounded-xl border border-[#d5ded4] bg-white p-4 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#60685d]">Healthy Fats</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#60685d]">Sağlıklı Yağ</span>
                   <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-700">
-                    {fatProgress}%
+                    %{fatProgress}
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-1.5">
@@ -659,32 +660,32 @@ export function ProDailyDiary({
             </div>
           </div>
 
-          {/* Quick Meal Entry Form */}
+          {/* Quick Meal Entry Form - Fully Responsive & Overflow Proof */}
           <div className="rounded-2xl border border-[#d5ded4] bg-[#fbfcf9] p-5 sm:p-6 shadow-2xs">
             <div className="flex items-center gap-2 text-[#244b35]">
               <Zap aria-hidden="true" className="size-5" />
-              <h3 className="font-black text-base text-[#17251c]">Quick Meal & Calorie Logger</h3>
+              <h3 className="font-black text-base text-[#17251c]">Hızlı Öğün & Kalori Girişi</h3>
             </div>
             <p className="mt-1 text-xs text-[#465b4c]">
-              Add any custom meal or snack to your daily diary. Protein, carbs, and fat are optional.
+              Yediğiniz yemeğin adını ve kalorisini yazarak günlüğünüze ekleyin. Makro değerleri isteğe bağlıdır.
             </p>
 
             <form onSubmit={addManualMeal} className="mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-end">
                 <label className="grid gap-1.5 text-xs font-bold text-[#35412c] sm:col-span-2 lg:col-span-1 xl:col-span-2 min-w-0">
-                  Meal Name
+                  Öğün Adı
                   <input
                     required
                     maxLength={160}
                     value={mealName}
                     onChange={(event) => setMealName(event.target.value)}
-                    placeholder="e.g. Homemade Grilled Chicken Salad"
+                    placeholder="Örn: Ev yapımı tavuklu salata"
                     className="h-11 w-full rounded-xl border border-[#d5ded4] bg-white px-3 text-sm text-[#17251c] outline-none transition focus:border-[#244b35] focus:ring-2 focus:ring-[#244b35]/15"
                   />
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-[#35412c] min-w-0">
-                  Calories (kcal)
+                  Kalori (kcal)
                   <input
                     required
                     type="number"
@@ -693,7 +694,7 @@ export function ProDailyDiary({
                     step="1"
                     value={calories}
                     onChange={(event) => setCalories(event.target.value)}
-                    placeholder="e.g. 450"
+                    placeholder="Örn: 450"
                     className="h-11 w-full rounded-xl border border-[#d5ded4] bg-white px-3 text-sm text-[#17251c] outline-none transition focus:border-[#244b35] focus:ring-2 focus:ring-[#244b35]/15"
                   />
                 </label>
@@ -707,13 +708,13 @@ export function ProDailyDiary({
                     step="1"
                     value={protein}
                     onChange={(event) => setProtein(event.target.value)}
-                    placeholder="Optional"
+                    placeholder="İsteğe bağlı"
                     className="h-11 w-full rounded-xl border border-[#d5ded4] bg-white px-3 text-sm text-[#17251c] outline-none transition focus:border-[#244b35] focus:ring-2 focus:ring-[#244b35]/15"
                   />
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-[#35412c] min-w-0">
-                  Carbs (g)
+                  Karb (g)
                   <input
                     type="number"
                     min="0"
@@ -721,7 +722,7 @@ export function ProDailyDiary({
                     step="1"
                     value={carbs}
                     onChange={(event) => setCarbs(event.target.value)}
-                    placeholder="Optional"
+                    placeholder="İsteğe bağlı"
                     className="h-11 w-full rounded-xl border border-[#d5ded4] bg-white px-3 text-sm text-[#17251c] outline-none transition focus:border-[#244b35] focus:ring-2 focus:ring-[#244b35]/15"
                   />
                 </label>
@@ -732,7 +733,7 @@ export function ProDailyDiary({
                     disabled={saving || !mealName.trim() || !calories}
                     className="h-11 w-full rounded-xl bg-[#244b35] px-4 font-bold text-white hover:bg-[#1a3726] shadow-xs disabled:opacity-50 shrink-0"
                   >
-                    <Plus className="mr-1.5 size-4" /> Add Meal
+                    <Plus className="mr-1.5 size-4" /> Öğünü Ekle
                   </Button>
                 </div>
               </div>
@@ -744,19 +745,19 @@ export function ProDailyDiary({
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Utensils className="size-4 text-[#244b35]" />
-                <h3 className="font-black text-base text-[#17251c]">Today&apos;s Logged Meals</h3>
+                <h3 className="font-black text-base text-[#17251c]">Bugün Kaydedilen Öğünler</h3>
               </div>
               <span className="rounded-full bg-[#eef7f0] px-3 py-1 text-xs font-bold text-[#244b35]">
-                {data?.entries.length ?? 0} meals
+                {data?.entries.length ?? 0} öğün
               </span>
             </div>
 
             {!data?.entries.length ? (
               <div className="rounded-xl border border-dashed border-[#d5ded4] bg-[#fbfcf9] p-8 text-center text-sm text-[#60685d]">
                 <Utensils className="mx-auto size-6 text-[#94a398] mb-2" />
-                <p className="font-bold text-[#17251c]">No meals logged yet today.</p>
+                <p className="font-bold text-[#17251c]">Bugün henüz bir öğün eklenmedi.</p>
                 <p className="mt-1 text-xs text-[#60685d]">
-                  Use the quick form above or click &quot;Log to Diary&quot; on any item from the 22K+ restaurant menu database or photo AI analysis.
+                  Yukarıdaki hızlı girişten veya menü aramasından öğünlerinizi günlüğünüze ekleyebilirsiniz.
                 </p>
               </div>
             ) : (
@@ -769,31 +770,45 @@ export function ProDailyDiary({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="rounded-md bg-white border border-[#d5ded4] px-2 py-0.5 text-[10px] font-bold text-[#465b4c] uppercase">
-                          {entry.restaurant || 'Meal'}
+                          {entry.restaurant || 'Öğün'}
                         </span>
                         <p className="truncate text-sm font-bold text-[#17251c]">{entry.meal_name}</p>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#60685d]">
                         <span className="font-extrabold text-[#244b35]">{entry.calories.toLocaleString()} kcal</span>
                         {entry.protein_g > 0 && <span>· {Math.round(entry.protein_g)}g protein</span>}
-                        {entry.carbs_g > 0 && <span>· {Math.round(entry.carbs_g)}g carbs</span>}
-                        {entry.fat_g > 0 && <span>· {Math.round(entry.fat_g)}g fat</span>}
+                        {entry.carbs_g > 0 && <span>· {Math.round(entry.carbs_g)}g karb</span>}
+                        {entry.fat_g > 0 && <span>· {Math.round(entry.fat_g)}g yağ</span>}
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => void removeEntry(entry.id)}
-                      aria-label={`Remove ${entry.meal_name} entry`}
+                      aria-label={`${entry.meal_name} öğününü sil`}
                       className="grid size-9 shrink-0 place-items-center rounded-lg text-[#859487] hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244b35] transition"
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 aria-hidden="true" className="size-4" />
                     </button>
                   </li>
                 ))}
               </ul>
             )}
           </div>
+        </div>
+      )}
+
+      {message && (
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#eef7f0] border border-[#cbe0d0] p-3 text-xs sm:text-sm font-bold text-[#244b35]" role="status">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>{message}</span>
+        </div>
+      )}
+
+      {error && !editing && (
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-xs sm:text-sm font-bold text-red-700" role="alert">
+          <Info className="size-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
     </section>
