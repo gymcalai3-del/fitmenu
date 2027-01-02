@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { getCurrentUserAndProAccess } from '@/lib/pro-access'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { createHash } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,10 @@ const ALLOWED_MIME_TYPES = new Set([
 ])
 
 const MAX_BASE64_LENGTH = 4 * 1024 * 1024 // 4MB safe payload cap for compressed photos
+
+// In-memory server-side LRU analysis cache for duplicate image deduplication & maximum data/token savings (TTL 24 hours)
+const analysisServerCache = new Map<string, { result: any; timestamp: number }>()
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
 // In-memory rate limiting map for IP brute-force & guest abuse prevention
 const ipRequestHistory = new Map<string, { timestamps: number[]; lastWeeklyUsage: number }>()
@@ -437,96 +442,116 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const systemPrompt = buildSystemPrompt()
+    // 3. Cache Lookup: Check in-memory image hash cache for ultra data & API token savings
+    const imageHash = createHash('sha256').update(cleanBase64.slice(0, 10000) + cleanBase64.length).digest('hex')
+    const cachedEntry = analysisServerCache.get(imageHash)
+    const now = Date.now()
+
     let parsedResult: any = null
 
-    // 3. Primary & Exclusive Engine: Gemini AI Studio with user-configured API key
-    const geminiApiKey = process.env.GEMINI_API_KEY
-
-    if (!geminiApiKey) {
-      return NextResponse.json(
-        { error: 'Google Gemini API key (GEMINI_API_KEY) is not configured in project environment variables.' },
-        { status: 500 },
-      )
+    if (cachedEntry && now - cachedEntry.timestamp < CACHE_TTL_MS) {
+      parsedResult = cachedEntry.result
     }
 
-    const geminiModels = [
-      'gemini-3.1-flash-lite',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest',
-      'gemini-3.1-flash-lite-preview',
-      'gemini-3.5-flash',
-    ]
+    // 4. Primary & Exclusive Engine: Google Gemini AI Studio with GEMINI_API_KEY
+    if (!parsedResult) {
+      const geminiApiKey = process.env.GEMINI_API_KEY
 
-    let lastGeminiError = ''
+      if (!geminiApiKey) {
+        return NextResponse.json(
+          { error: 'Google Gemini API key (GEMINI_API_KEY) is not configured in project environment variables.' },
+          { status: 500 },
+        )
+      }
 
-    for (const model of geminiModels) {
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
-        const geminiRes = await fetch(endpoint, {
-          method: 'POST',
-          signal: AbortSignal.timeout(12000),
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': geminiApiKey,
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    inlineData: {
-                      mimeType: mimeType || 'image/jpeg',
-                      data: cleanBase64,
-                    },
-                  },
-                  {
-                    text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
-                  },
-                ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json',
+      const systemPrompt = buildSystemPrompt()
+      const geminiModels = [
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-1.5-flash-8b',
+        'gemini-2.5-pro',
+        'gemini-flash-latest',
+      ]
+
+      let lastGeminiError = ''
+
+      for (const model of geminiModels) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
+          const geminiRes = await fetch(endpoint, {
+            method: 'POST',
+            signal: AbortSignal.timeout(12000),
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiApiKey,
             },
-          }),
-        })
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: mimeType || 'image/jpeg',
+                        data: cleanBase64,
+                      },
+                    },
+                    {
+                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                temperature: 0.1,
+                maxOutputTokens: 800,
+                responseMimeType: 'application/json',
+              },
+            }),
+          })
 
-        if (geminiRes.ok) {
-          const data = await geminiRes.json()
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
-          if (text) {
-            const extracted = extractJsonFromText(text)
-            if (extracted) {
-              parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-              if (parsedResult && typeof parsedResult === 'object') {
-                break
+          if (geminiRes.ok) {
+            const data = await geminiRes.json()
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
+            if (text) {
+              const extracted = extractJsonFromText(text)
+              if (extracted) {
+                parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
+                if (parsedResult && typeof parsedResult === 'object') {
+                  // Save to cache for future requests to save quota & CPU
+                  analysisServerCache.set(imageHash, { result: parsedResult, timestamp: now })
+                  if (analysisServerCache.size > 500) {
+                    const firstKey = analysisServerCache.keys().next().value
+                    if (firstKey) analysisServerCache.delete(firstKey)
+                  }
+                  break
+                }
               }
             }
+          } else {
+            const errData = await geminiRes.json().catch(() => null)
+            lastGeminiError = errData?.error?.message || `Gemini status ${geminiRes.status}`
+            console.warn(`Gemini AI Studio ${model} responded with error:`, lastGeminiError)
           }
-        } else {
-          const errData = await geminiRes.json().catch(() => null)
-          lastGeminiError = errData?.error?.message || `Gemini status ${geminiRes.status}`
-          console.warn(`Gemini AI Studio ${model} responded with error:`, lastGeminiError)
+        } catch (geminiErr) {
+          lastGeminiError = geminiErr instanceof Error ? geminiErr.message : 'Connection timeout'
+          console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
         }
-      } catch (geminiErr) {
-        lastGeminiError = geminiErr instanceof Error ? geminiErr.message : 'Connection timeout'
-        console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
       }
-    }
 
-    if (!parsedResult) {
-      console.error('Gemini AI Studio analysis failed without fallback. Error:', lastGeminiError)
-      return NextResponse.json(
-        {
-          error: lastGeminiError
-            ? `Google Gemini AI could not analyze this photo: ${lastGeminiError}`
-            : 'Could not analyze the meal photo with Google Gemini AI. Please upload a clear photo of your food.',
-        },
-        { status: 422 },
-      )
+      if (!parsedResult) {
+        console.error('Gemini AI Studio analysis failed. Error:', lastGeminiError)
+        return NextResponse.json(
+          {
+            error: lastGeminiError
+              ? `Google Gemini AI could not analyze this photo: ${lastGeminiError}`
+              : 'Could not analyze the meal photo with Google Gemini AI. Please upload a clear photo of your food.',
+          },
+          { status: 422 },
+        )
+      }
     }
 
     // 4. Record usage after successful analysis

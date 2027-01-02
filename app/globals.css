@@ -85,7 +85,14 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-weight: 400;
+    letter-spacing: -0.011em;
+  }
 }
 
 .macro-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
