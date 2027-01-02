@@ -440,80 +440,130 @@ export async function POST(request: NextRequest) {
     const systemPrompt = buildSystemPrompt()
     let parsedResult: any = null
 
-    // 3. Primary & Exclusive Engine: Gemini AI Studio with user-configured API key
+    // 3. Primary Engine: Ultra-Fast & Resource-Efficient Google Gemini Vision with GEMINI_API_KEY
     const geminiApiKey = process.env.GEMINI_API_KEY
 
-    if (!geminiApiKey) {
-      return NextResponse.json(
-        { error: 'Google Gemini API key (GEMINI_API_KEY) is not configured in project environment variables.' },
-        { status: 500 },
-      )
-    }
-
     const geminiModels = [
-      'gemini-3.1-flash-lite',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest',
-      'gemini-3.1-flash-lite-preview',
-      'gemini-3.5-flash',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-1.5-flash-8b',
+      'gemini-2.5-pro',
+      'gemini-flash-latest',
     ]
 
     let lastGeminiError = ''
 
-    for (const model of geminiModels) {
+    if (geminiApiKey) {
+      for (const model of geminiModels) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
+          const geminiRes = await fetch(endpoint, {
+            method: 'POST',
+            signal: AbortSignal.timeout(12000),
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiApiKey,
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: mimeType || 'image/jpeg',
+                        data: cleanBase64,
+                      },
+                    },
+                    {
+                      text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: 'application/json',
+              },
+            }),
+          })
+
+          if (geminiRes.ok) {
+            const data = await geminiRes.json()
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
+            if (text) {
+              const extracted = extractJsonFromText(text)
+              if (extracted) {
+                parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
+                if (parsedResult && typeof parsedResult === 'object') {
+                  break
+                }
+              }
+            }
+          } else {
+            const errData = await geminiRes.json().catch(() => null)
+            lastGeminiError = errData?.error?.message || `Gemini status ${geminiRes.status}`
+            console.warn(`Gemini AI Studio ${model} responded with error:`, lastGeminiError)
+          }
+        } catch (geminiErr) {
+          lastGeminiError = geminiErr instanceof Error ? geminiErr.message : 'Connection timeout'
+          console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
+        }
+      }
+    }
+
+    // High-speed fallback to Groq Vision if configured and Gemini did not return a result
+    if (!parsedResult && process.env.GROQ_API_KEY) {
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
-        const geminiRes = await fetch(endpoint, {
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           signal: AbortSignal.timeout(12000),
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': geminiApiKey,
+            Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
           },
           body: JSON.stringify({
-            contents: [
+            model: 'llama-3.2-11b-vision-preview',
+            temperature: 0.1,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'system',
+                content: systemPrompt,
+              },
               {
                 role: 'user',
-                parts: [
+                content: [
                   {
-                    inlineData: {
-                      mimeType: mimeType || 'image/jpeg',
-                      data: cleanBase64,
-                    },
+                    type: 'text',
+                    text: 'Analyze this meal photo and return raw valid JSON matching the schema.',
                   },
                   {
-                    text: `${systemPrompt}\n\nAnalyze this food image accurately and return raw valid JSON matching the schema.`,
+                    type: 'image_url',
+                    image_url: {
+                      url: `data:${mimeType || 'image/jpeg'};base64,${cleanBase64}`,
+                    },
                   },
                 ],
               },
             ],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json',
-            },
           }),
         })
 
-        if (geminiRes.ok) {
-          const data = await geminiRes.json()
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
+        if (groqRes.ok) {
+          const groqData = await groqRes.json()
+          const text = groqData?.choices?.[0]?.message?.content
           if (text) {
             const extracted = extractJsonFromText(text)
-            if (extracted) {
+            if (extracted && typeof extracted === 'object') {
               parsedResult = Array.isArray(extracted) ? extracted[0] : extracted
-              if (parsedResult && typeof parsedResult === 'object') {
-                break
-              }
             }
           }
-        } else {
-          const errData = await geminiRes.json().catch(() => null)
-          lastGeminiError = errData?.error?.message || `Gemini status ${geminiRes.status}`
-          console.warn(`Gemini AI Studio ${model} responded with error:`, lastGeminiError)
         }
-      } catch (geminiErr) {
-        lastGeminiError = geminiErr instanceof Error ? geminiErr.message : 'Connection timeout'
-        console.warn(`Gemini AI Studio ${model} call error:`, geminiErr)
+      } catch (groqErr) {
+        console.warn('Groq Vision fallback call error:', groqErr)
       }
     }
 

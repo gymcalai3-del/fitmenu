@@ -127,11 +127,11 @@ export function FitMenuHero() {
   const calorieSavingsPercent = Math.round((scenario.smart.savedCal / scenario.standard.calories) * 100)
 
   return (
-    <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-8 lg:pb-12 lg:pt-6">
-      {/* Left Column: Hero Content */}
-      <div className="py-0 sm:py-3">
+    <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
+      {/* Left Column: Hero Content (Restored to original full impactful typography) */}
+      <div className="py-0 sm:py-4">
         {/* Top Announcement Pill */}
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#244b35] shadow-xs sm:mb-4 sm:px-3.5 sm:py-1.5 sm:text-xs">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#244b35] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs">
           <span className="relative flex size-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244b35] opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-[#244b35]" />
@@ -140,32 +140,32 @@ export function FitMenuHero() {
           <span>AI SMART SWAPS & REAL-TIME NUTRITION</span>
         </div>
 
-        <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#17251c] sm:text-4.5xl sm:leading-[1.03] lg:text-5.5xl lg:leading-[1.01]">
+        <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#17251c] sm:text-5xl sm:leading-[1.03] lg:text-6xl lg:leading-[0.99]">
           See the calories and protein in any restaurant meal, <span className="text-[#244b35]">in seconds.</span>
         </h1>
 
-        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#465b4c] font-normal sm:mt-3.5 sm:text-base sm:leading-7">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#465b4c] font-normal sm:mt-4 sm:text-base sm:leading-7">
           Search 21,618+ verified restaurant meals or analyze your plate with AI in seconds. Start free, upgrade anytime for daily tracking and unlimited scans.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+        <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
           <a
             href="#menu"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-4.5 text-xs font-bold text-white shadow-md shadow-[#244b35]/15 transition hover:bg-[#1a3726] hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f8f4] focus-visible:ring-[#244b35] sm:min-h-11 sm:px-5.5 sm:text-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-5 text-xs font-bold text-white shadow-md shadow-[#244b35]/15 transition hover:bg-[#1a3726] hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f8f4] focus-visible:ring-[#244b35] sm:min-h-12 sm:px-6 sm:text-sm"
           >
             Find a meal <ArrowRight aria-hidden="true" className="size-4" />
           </a>
 
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5ded4] bg-white px-3 py-1.5 text-xs font-medium text-[#465b4c] shadow-xs">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5ded4] bg-white px-3.5 py-2 text-xs font-medium text-[#465b4c] shadow-xs">
             <span className="size-1.5 rounded-full bg-[#244b35]" />
             {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
           </span>
         </div>
       </div>
 
-      {/* Right Column: Ultra-Professional Live AI Swap Terminal */}
+      {/* Right Column: Ultra-Professional Live AI Swap Terminal (Compact, Sleek & Reduced Size) */}
       <div
-        className="relative overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-[#d5ded4] bg-white p-3.5 sm:p-5 text-[#17251c] shadow-sm transition"
+        className="relative mx-auto w-full max-w-[460px] overflow-hidden rounded-2xl sm:rounded-[1.5rem] border border-[#d5ded4] bg-white p-3.5 sm:p-4.5 text-[#17251c] shadow-sm transition lg:mx-0 lg:ml-auto"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -174,7 +174,7 @@ export function FitMenuHero() {
         <div className="absolute -left-20 -bottom-20 size-72 rounded-full bg-[#ecf8d6]/50 blur-3xl pointer-events-none" />
 
         {/* Top Header with Status & Mode */}
-        <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#eef2eb] pb-2.5">
+        <div className="relative mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#eef2eb] pb-2">
           <div className="flex items-center gap-2">
             <span className="grid size-5.5 place-items-center rounded-lg bg-[#244b35] text-white shadow-xs">
               <Zap className="size-3 fill-current" />
@@ -220,7 +220,7 @@ export function FitMenuHero() {
         </div>
 
         {/* User Prompt Box */}
-        <div className="relative mb-2.5 rounded-lg sm:rounded-xl border border-[#e2e8dc] bg-[#fbfcf9] p-2.5 shadow-2xs">
+        <div className="relative mb-2 rounded-lg sm:rounded-xl border border-[#e2e8dc] bg-[#fbfcf9] p-2.5 shadow-2xs">
           <div className="flex items-start gap-2">
             <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#244b35]" />
             <div className="min-w-0">
@@ -266,7 +266,7 @@ export function FitMenuHero() {
             </div>
 
             {/* Smart Swap (After - Highlighted) */}
-            <div className="relative rounded-xl sm:rounded-2xl border-[1.5px] border-[#244b35] bg-[#f8faf6] p-3 sm:p-3.5 text-[#17251c] shadow-2xs">
+            <div className="relative rounded-xl sm:rounded-2xl border-[1.5px] border-[#244b35] bg-[#f8faf6] p-3 text-[#17251c] shadow-2xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#244b35]">
                   <Check className="size-3.5 stroke-[3] text-[#244b35]" />
