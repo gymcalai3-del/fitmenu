@@ -6,16 +6,16 @@ interface SendWelcomeEmailOptions {
 }
 
 export function renderWelcomeEmailHtml(toEmail: string, userName?: string): string {
-  const greeting = userName ? `Merhaba ${userName},` : 'Merhaba,'
+  const greeting = userName ? `Hi ${userName},` : 'Hello,'
   const logoUrl = `${SITE_URL}/fitmenu-logo.jpeg`
   const proUrl = `${SITE_URL}/pro`
 
   return `<!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FitMenu'ye Hoş Geldiniz!</title>
+  <title>Welcome to FitMenu!</title>
   <!--[if mso]>
   <style type="text/css">
     body, table, td {font-family: Arial, Helvetica, sans-serif !important;}
@@ -41,7 +41,7 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
                           <img src="${logoUrl}" alt="FitMenu Logo" width="44" height="44" style="display: block; border-radius: 10px; border: 1px solid rgba(36, 75, 53, 0.2); object-fit: cover;" />
                         </td>
                         <td style="vertical-align: middle; padding-left: 12px; text-align: left;">
-                          <span style="font-size: 22px; font-weight: 900; letter-spacing: -0.04em; color: #17251c; text-decoration: none;">Fit<span style="color: #244b35;">Menu</span></span>
+                          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.04em; color: #17251c; text-decoration: none;">Fit<span style="color: #244b35;">Menu</span></span>
                         </td>
                       </tr>
                     </table>
@@ -54,14 +54,14 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
           <!-- Hero Section -->
           <tr>
             <td style="padding: 32px 32px 16px 32px; text-align: left;">
-              <div style="display: inline-block; background-color: #ecf8d6; color: #244b35; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; padding: 6px 14px; border-radius: 9999px; margin-bottom: 16px;">
-                Aramıza Hoş Geldiniz 🥗
+              <div style="display: inline-block; background-color: #ecf8d6; color: #244b35; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; padding: 6px 14px; border-radius: 9999px; margin-bottom: 16px;">
+                Welcome Onboard 🥗
               </div>
-              <h1 style="margin: 0 0 14px 0; font-size: 26px; font-weight: 900; line-height: 1.25; color: #17251c; letter-spacing: -0.04em;">
-                Bizi tercih ettiğiniz için çok mutluyuz!
+              <h1 style="margin: 0 0 14px 0; font-size: 26px; font-weight: 800; line-height: 1.25; color: #17251c; letter-spacing: -0.04em;">
+                We&apos;re thrilled to have you with us!
               </h1>
               <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #465b4c;">
-                ${greeting} Beslenme hedeflerinize ulaşırken sosyal hayatınızdan ve lezzetli yemeklerden vazgeçmek zorunda değilsiniz. FitMenu, dışarıda veya evde yerken en akıllı seçimleri yapmanız için yanınızda.
+                ${greeting} Reaching your fitness and nutrition goals doesn&apos;t mean giving up on social dinners or delicious meals. FitMenu is your smart companion to make optimal choices whether dining out or cooking at home.
               </p>
             </td>
           </tr>
@@ -78,11 +78,11 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
                           📸
                         </td>
                         <td style="vertical-align: top; padding-left: 12px;">
-                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 800; color: #17251c;">
-                            Her Yerde Yapay Zeka Fotoğraf Analizi
+                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #17251c;">
+                            Instant AI Meal Photo Analysis
                           </h3>
                           <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #465b4c;">
-                            Nerede yemek yerseniz yiyin, tabağınızın fotoğrafını yükleyin. FitMenu anında porsiyon, kalori ve protein-karb-yağ makrolarını hesaplar.
+                            Snap or upload a photo of any plate. FitMenu instantly estimates portions, calories, and protein-carb-fat macros.
                           </p>
                         </td>
                       </tr>
@@ -100,11 +100,11 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
                           🍽️
                         </td>
                         <td style="vertical-align: top; padding-left: 12px;">
-                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 800; color: #17251c;">
-                            Restoran Menü Filtresi: Daha Az Kalori, Daha Çok Protein
+                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #17251c;">
+                            Restaurant Menu Filter: High Protein, Low Calorie
                           </h3>
                           <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #465b4c;">
-                            Dışarıda sipariş verirken kararsız kalmayın. Menüdeki en yüksek proteinli ve en düşük kalorili temiz alternatifleri tek tıkla listeleyin.
+                            Never guess when ordering out. Filter menus from top restaurant chains to find high-protein, calorie-smart picks in seconds.
                           </p>
                         </td>
                       </tr>
@@ -122,11 +122,11 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
                           💡
                         </td>
                         <td style="vertical-align: top; padding-left: 12px;">
-                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 800; color: #17251c;">
-                            Küçük Bir İpucu: Her Öğünde Kullanmayı Unutmayın!
+                          <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #17251c;">
+                            Pro Tip: Check FitMenu Before Ordering!
                           </h3>
                           <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #465b4c;">
-                            Yemek yemeden önce FitMenu'yü açıp analiz yapmak sadece 5 saniyenizi alır ama günün sonunda yüzlerce gereksiz kaloriden kurtarır.
+                            Taking 5 seconds to check restaurant items before eating saves hundreds of hidden calories every week.
                           </p>
                         </td>
                       </tr>
@@ -143,8 +143,8 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td align="center" style="border-radius: 12px; background-color: #244b35;">
-                    <a href="${SITE_URL}" target="_blank" style="font-size: 15px; font-weight: 800; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 12px; display: inline-block; border: 1px solid #244b35;">
-                      FitMenu'yü Hemen Kullanmaya Başla &rarr;
+                    <a href="${SITE_URL}" target="_blank" style="font-size: 15px; font-weight: 700; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 12px; display: inline-block; border: 1px solid #244b35;">
+                      Start Exploring FitMenu &rarr;
                     </a>
                   </td>
                 </tr>
@@ -158,17 +158,17 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #ecf8d6; border: 1px solid #cbe1a8; border-radius: 16px;">
                 <tr>
                   <td style="padding: 22px 24px; text-align: left;">
-                    <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #244b35;">
+                    <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #244b35;">
                       ★ FitMenu Pro
                     </p>
-                    <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 900; color: #17251c; letter-spacing: -0.02em;">
-                      İstediğiniz Zaman Gönül Rahatlığıyla Pro'ya Geçin
+                    <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 800; color: #17251c; letter-spacing: -0.02em;">
+                      Upgrade Anytime for Unlimited Power
                     </h3>
                     <p style="margin: 0 0 16px 0; font-size: 13px; line-height: 1.5; color: #35503e;">
-                      Sınırsız yapay zeka fotoğraf analizi, günlük beslenme günlüğü ve kişisel makro hedefleri için hazır hissettiğinizde dilediğiniz an Pro plana geçiş yapabilirsiniz. Hiçbir gizli ücret veya zorlama yok!
+                      When you&apos;re ready for unlimited daily AI photo scans, detailed daily nutrition tracking, and personalized macro targets, upgrade to Pro anytime.
                     </p>
-                    <a href="${proUrl}" target="_blank" style="font-size: 13px; font-weight: 800; color: #244b35; text-decoration: underline;">
-                      Pro Özellikleri ve Avantajları İnceleyin &rarr;
+                    <a href="${proUrl}" target="_blank" style="font-size: 13px; font-weight: 700; color: #244b35; text-decoration: underline;">
+                      Explore Pro Features & Plans &rarr;
                     </a>
                   </td>
                 </tr>
@@ -179,14 +179,14 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
           <!-- Sign-off & Footer -->
           <tr>
             <td style="padding: 24px 32px 32px 32px; background-color: #fcfdfa; border-top: 1px solid #edf2eb; text-align: center;">
-              <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #17251c;">
-                Sağlıklı ve yüksek proteinli günler dileriz!
+              <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #17251c;">
+                Here&apos;s to healthy, high-protein dining!
               </p>
               <p style="margin: 0 0 16px 0; font-size: 13px; color: #465b4c;">
-                FitMenu Ekibi &bull; <a href="${SITE_URL}" style="color: #244b35; text-decoration: none; font-weight: 600;">fitmenu-ai.com</a>
+                The FitMenu Team &bull; <a href="${SITE_URL}" style="color: #244b35; text-decoration: none; font-weight: 600;">fitmenu-ai.com</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #87968b; line-height: 1.4;">
-                Bu e-posta ${toEmail} adresiyle FitMenu'de yeni bir hesap açıldığı için gönderilmiştir.
+                You received this email because an account was created on FitMenu with ${toEmail}.
               </p>
             </td>
           </tr>
@@ -200,34 +200,28 @@ export function renderWelcomeEmailHtml(toEmail: string, userName?: string): stri
 }
 
 export function renderWelcomeEmailText(toEmail: string, userName?: string): string {
-  const greeting = userName ? `Merhaba ${userName},` : 'Merhaba,'
+  const greeting = userName ? `Hi ${userName},` : 'Hello,'
   return `${greeting}
 
-FitMenu ailesine hoş geldiniz! Bizi tercih ettiğiniz için çok mutluyuz.
+Welcome to the FitMenu community! We're thrilled to have you with us.
 
-Beslenme hedeflerinize ulaşırken sosyal hayatınızdan ve lezzetli yemeklerden vazgeçmek zorunda değilsiniz. FitMenu, dışarıda veya evde yerken en akıllı seçimleri yapmanız için yanınızda.
+Reaching your fitness and nutrition goals doesn't mean giving up on social dinners or delicious meals. FitMenu is your smart companion to make optimal choices whether dining out or cooking at home.
 
-FİTMENU İLE NELER YAPABİLİRSİNİZ?
-1. Her Yerde Yapay Zeka Fotoğraf Analizi:
-   Nerede olursanız olun, tabağınızın fotoğrafını yükleyin; anında kalori, protein, karbonhidrat ve yağ değerlerini öğrenin.
-   
-2. Restoran Menü Filtresi:
-   Dışarıda sipariş verirken menüyü FitMenu ile filtreleyin. En az kaloriyle en yüksek proteini alabileceğiniz temiz alternatifleri anında keşfedin.
+WHAT YOU CAN DO WITH FITMENU:
+1. Instant AI Meal Photo Analysis:
+   Snap or upload a photo of any plate to instantly estimate portions, calories, and macros.
 
-3. Kullanmayı Alışkanlık Haline Getirin:
-   Yemek yemeden önce FitMenu'yü açmayı unutmayın! Küçük tercihler, büyük fiziksel değişimler yaratır.
+2. Restaurant Menu Filter:
+   Filter top restaurant menus to find high-protein, calorie-smart picks in seconds.
 
-FİTMENU PRO'YU KEŞFEDİN:
-İhtiyaç duyduğunuz her an, gönül rahatlığıyla FitMenu Pro'ya geçebilirsiniz. Sınırsız fotoğraf analizi ve günlük beslenme günlüğü için:
-${SITE_URL}/pro
+3. Build the Habit:
+   Check FitMenu before ordering to save hundreds of hidden calories every week.
 
-FitMenu'yü hemen kullanmaya başlayın:
-${SITE_URL}
+Explore FitMenu: ${SITE_URL}
+Upgrade to Pro: ${SITE_URL}/pro
 
-Sağlıklı ve yüksek proteinli günler dileriz,
-FitMenu Ekibi
-${SITE_URL}
-`
+Wishing you healthy, high-protein days,
+The FitMenu Team`
 }
 
 export async function sendWelcomeEmail({ toEmail, userName }: SendWelcomeEmailOptions) {
