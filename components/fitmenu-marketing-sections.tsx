@@ -127,11 +127,11 @@ export function FitMenuHero() {
   const calorieSavingsPercent = Math.round((scenario.smart.savedCal / scenario.standard.calories) * 100)
 
   return (
-    <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-10 lg:pb-14 lg:pt-8">
+    <section id="top" className="grid gap-6 pb-6 pt-0 sm:gap-8 sm:pb-10 sm:pt-4 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-8 lg:pb-12 lg:pt-6">
       {/* Left Column: Hero Content */}
-      <div className="py-0 sm:py-4">
+      <div className="py-0 sm:py-3">
         {/* Top Announcement Pill */}
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#244b35] shadow-xs sm:mb-5 sm:px-3.5 sm:py-1.5 sm:text-xs">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cbe1a8] bg-[#ecf8d6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#244b35] shadow-xs sm:mb-4 sm:px-3.5 sm:py-1.5 sm:text-xs">
           <span className="relative flex size-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244b35] opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-[#244b35]" />
@@ -140,23 +140,23 @@ export function FitMenuHero() {
           <span>AI SMART SWAPS & REAL-TIME NUTRITION</span>
         </div>
 
-        <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#17251c] sm:text-5xl sm:leading-[1.03] lg:text-6xl lg:leading-[0.99]">
+        <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#17251c] sm:text-4.5xl sm:leading-[1.03] lg:text-5.5xl lg:leading-[1.01]">
           See the calories and protein in any restaurant meal, <span className="text-[#244b35]">in seconds.</span>
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#465b4c] font-normal sm:mt-4 sm:text-base sm:leading-7">
+        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#465b4c] font-normal sm:mt-3.5 sm:text-base sm:leading-7">
           Search 21,618+ verified restaurant meals or analyze your plate with AI in seconds. Start free, upgrade anytime for daily tracking and unlimited scans.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
           <a
             href="#menu"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-5 text-xs font-bold text-white shadow-md shadow-[#244b35]/15 transition hover:bg-[#1a3726] hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f8f4] focus-visible:ring-[#244b35] sm:min-h-12 sm:px-6 sm:text-sm"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#244b35] px-4.5 text-xs font-bold text-white shadow-md shadow-[#244b35]/15 transition hover:bg-[#1a3726] hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f8f4] focus-visible:ring-[#244b35] sm:min-h-11 sm:px-5.5 sm:text-sm"
           >
             Find a meal <ArrowRight aria-hidden="true" className="size-4" />
           </a>
 
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5ded4] bg-white px-3.5 py-2 text-xs font-medium text-[#465b4c] shadow-xs">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-[#d5ded4] bg-white px-3 py-1.5 text-xs font-medium text-[#465b4c] shadow-xs">
             <span className="size-1.5 rounded-full bg-[#244b35]" />
             {String(ARCHIVE_MENU_ITEM_COUNT).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} meals indexed
           </span>
@@ -165,7 +165,7 @@ export function FitMenuHero() {
 
       {/* Right Column: Ultra-Professional Live AI Swap Terminal */}
       <div
-        className="relative overflow-hidden rounded-[2rem] border border-[#d5ded4] bg-white p-4.5 sm:p-6 text-[#17251c] shadow-sm transition"
+        className="relative overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-[#d5ded4] bg-white p-3.5 sm:p-5 text-[#17251c] shadow-sm transition"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -174,10 +174,10 @@ export function FitMenuHero() {
         <div className="absolute -left-20 -bottom-20 size-72 rounded-full bg-[#ecf8d6]/50 blur-3xl pointer-events-none" />
 
         {/* Top Header with Status & Mode */}
-        <div className="relative mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#eef2eb] pb-3">
+        <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#eef2eb] pb-2.5">
           <div className="flex items-center gap-2">
-            <span className="grid size-6 place-items-center rounded-lg bg-[#244b35] text-white shadow-xs">
-              <Zap className="size-3.5 fill-current" />
+            <span className="grid size-5.5 place-items-center rounded-lg bg-[#244b35] text-white shadow-xs">
+              <Zap className="size-3 fill-current" />
             </span>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-bold tracking-tight text-[#17251c]">FitMenu AI Smart Swap</span>
@@ -194,7 +194,7 @@ export function FitMenuHero() {
         </div>
 
         {/* Interactive Restaurant Switcher Tabs */}
-        <div className="relative mb-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <div className="relative mb-2.5 flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
           {interactiveScenarios.map((sc, idx) => {
             const isActive = idx === activeScenarioIndex
             return (
@@ -202,7 +202,7 @@ export function FitMenuHero() {
                 key={sc.id}
                 type="button"
                 onClick={() => setActiveScenarioIndex(idx)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-semibold transition-all ${
                   isActive
                     ? 'bg-[#244b35] text-white shadow-xs'
                     : 'bg-[#f7f8f4] text-[#465b4c] hover:bg-[#eef2eb] hover:text-[#17251c]'
@@ -220,17 +220,17 @@ export function FitMenuHero() {
         </div>
 
         {/* User Prompt Box */}
-        <div className="relative mb-3 rounded-xl border border-[#e2e8dc] bg-[#fbfcf9] p-3 shadow-2xs">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-1 size-2 shrink-0 rounded-full bg-[#244b35]" />
+        <div className="relative mb-2.5 rounded-lg sm:rounded-xl border border-[#e2e8dc] bg-[#fbfcf9] p-2.5 shadow-2xs">
+          <div className="flex items-start gap-2">
+            <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#244b35]" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#60685d]">User Goal</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[#60685d]">User Goal</span>
                 <span className="rounded-md bg-[#ecf8d6] px-1.5 py-0.2 text-[9px] font-bold text-[#244b35]">
                   {scenario.category}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs sm:text-[13px] font-medium text-[#17251c] leading-snug">
+              <p className="mt-0.5 text-xs font-medium text-[#17251c] leading-snug">
                 &ldquo;{scenario.userPrompt}&rdquo;
               </p>
             </div>
@@ -241,23 +241,23 @@ export function FitMenuHero() {
         <AnimatePresence mode="wait">
           <motion.div
             key={scenario.id}
-            initial={{ opacity: 0, y: 4 }}
+            initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="space-y-2.5"
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-2"
           >
             {/* Standard Order (Before) */}
-            <div className="rounded-xl border border-[#eedad8] bg-[#fffcfc] p-3 text-xs">
+            <div className="rounded-lg sm:rounded-xl border border-[#eedad8] bg-[#fffcfc] p-2 sm:p-2.5 text-xs">
               <div className="flex items-center justify-between text-[#8b302b]">
-                <span className="text-[10px] font-bold uppercase tracking-wider">Traditional Order</span>
-                <span className="font-semibold text-[11px] line-through text-[#8b302b]/80">
+                <span className="text-[9px] font-bold uppercase tracking-wider">Traditional Order</span>
+                <span className="font-semibold text-[10px] sm:text-[11px] line-through text-[#8b302b]/80">
                   {scenario.standard.calories} kcal
                 </span>
               </div>
-              <div className="mt-1 flex items-center justify-between">
-                <p className="font-medium text-[#17251c] truncate">{scenario.standard.name}</p>
-                <div className="flex items-center gap-2 text-[11px] text-[#60685d] shrink-0 font-medium">
+              <div className="mt-0.5 flex items-center justify-between gap-2">
+                <p className="font-medium text-[#17251c] text-[11px] sm:text-xs truncate">{scenario.standard.name}</p>
+                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#60685d] shrink-0 font-medium">
                   <span>{scenario.standard.protein}g protein</span>
                   <span>·</span>
                   <span>{scenario.standard.fat}g fat</span>
@@ -266,41 +266,41 @@ export function FitMenuHero() {
             </div>
 
             {/* Smart Swap (After - Highlighted) */}
-            <div className="relative rounded-2xl border-2 border-[#244b35] bg-[#f8faf6] p-4 text-[#17251c] shadow-xs">
+            <div className="relative rounded-xl sm:rounded-2xl border-[1.5px] border-[#244b35] bg-[#f8faf6] p-3 sm:p-3.5 text-[#17251c] shadow-2xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#244b35]">
-                  <Check className="size-4 stroke-[3] text-[#244b35]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#244b35]">
+                  <Check className="size-3.5 stroke-[3] text-[#244b35]" />
                   FitMenu Smart Pick
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#244b35] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#244b35] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">
                   <TrendingDown className="size-3" /> -{scenario.smart.savedCal} kcal ({calorieSavingsPercent}% less)
                 </span>
               </div>
 
-              <h3 className="mt-1.5 text-base sm:text-lg font-bold text-[#17251c]">
+              <h3 className="mt-1 text-sm sm:text-base font-bold text-[#17251c]">
                 {scenario.smart.name}
               </h3>
 
-              <p className="mt-1 text-xs text-[#465b4c] leading-relaxed font-normal">
+              <p className="mt-0.5 text-[11px] sm:text-xs text-[#465b4c] leading-normal font-normal">
                 {scenario.strategy}
               </p>
 
               {/* Macro Bar Counters */}
-              <div className="mt-3.5 flex items-center justify-between border-t border-[#e2e8dc] pt-3">
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#e2e8dc] pt-2">
                 <div className="flex items-baseline gap-2">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#244b35]">{scenario.smart.calories}</span>
-                    <span className="text-[11px] font-semibold uppercase text-[#465b4c]">kcal</span>
+                    <span className="text-xl sm:text-2xl font-extrabold text-[#244b35]">{scenario.smart.calories}</span>
+                    <span className="text-[10px] font-semibold uppercase text-[#465b4c]">kcal</span>
                   </div>
                   <span className="text-[#a3b88b]">•</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#244b35]">{scenario.smart.protein}g</span>
-                    <span className="text-[11px] font-semibold uppercase text-[#465b4c]">Protein</span>
+                    <span className="text-xl sm:text-2xl font-extrabold text-[#244b35]">{scenario.smart.protein}g</span>
+                    <span className="text-[10px] font-semibold uppercase text-[#465b4c]">Protein</span>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <span className="rounded-md bg-[#eef7f0] border border-[#cbe0d0] px-2 py-0.5 text-[11px] font-bold text-[#244b35]">
+                  <span className="rounded-md bg-[#eef7f0] border border-[#cbe0d0] px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#244b35]">
                     {scenario.smart.gainedProtein >= 0 ? `+${scenario.smart.gainedProtein}g` : `${scenario.smart.gainedProtein}g`} Protein
                   </span>
                 </div>
@@ -310,20 +310,20 @@ export function FitMenuHero() {
         </AnimatePresence>
 
         {/* Footer Interactive Search Bar */}
-        <div className="mt-3.5 flex items-center justify-between gap-3 rounded-full border border-[#d5ded4] bg-[#f7f8f4] px-4 py-2 text-xs text-[#17251c] shadow-2xs">
-          <div className="flex items-center gap-2 truncate">
+        <div className="mt-2.5 flex items-center justify-between gap-2.5 rounded-full border border-[#d5ded4] bg-[#f7f8f4] px-3.5 py-1.5 text-xs text-[#17251c] shadow-2xs">
+          <div className="flex items-center gap-1.5 truncate">
             <span className="size-1.5 rounded-full bg-[#244b35]" />
-            <span className="truncate text-[11px] sm:text-xs font-normal text-[#465b4c]">
+            <span className="truncate text-[10px] sm:text-[11px] font-normal text-[#465b4c]">
               Explore all macro-friendly swaps for {scenario.restaurant}
             </span>
           </div>
 
           <a
             href="#menu"
-            className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#244b35] hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#244b35] hover:underline"
           >
             <span>Search</span>
-            <ChevronRight className="size-3.5" />
+            <ChevronRight className="size-3" />
           </a>
         </div>
       </div>

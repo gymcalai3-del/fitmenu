@@ -120,25 +120,18 @@ export const metadata: Metadata = {
         type: 'image/jpeg',
       },
       {
-        url: '/icon.png',
-        type: 'image/png',
-      },
-      {
         url: '/favicon.ico',
+        type: 'image/x-icon',
       },
     ],
     apple: [
       {
-        url: '/apple-icon.png',
-        sizes: '180x180',
-        type: 'image/png',
-      },
-      {
         url: '/fitmenu-logo.jpeg',
+        sizes: '180x180',
         type: 'image/jpeg',
       },
     ],
-    shortcut: '/favicon.ico',
+    shortcut: '/fitmenu-logo.jpeg',
   },
   openGraph: {
     title: 'FitMenu | Restaurant Nutrition Facts & AI Meal Photo Analysis',
